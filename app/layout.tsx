@@ -3,9 +3,10 @@ import { Titillium_Web } from "next/font/google";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import "./home.css";
 import BootScript from "@/components/BootScript";
 import Loader from "@/components/loader/Loader";
-import FooterMin from "@/components/shell/FooterMin";
+import Footer from "@/components/shell/Footer";
 import Shell from "@/components/shell/Shell";
 import { HOME_COPY, PROFILE } from "@/lib/data/profile";
 import { SITE_URL, SOCIALS } from "@/lib/nav";
@@ -122,7 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         <Shell>
           {children}
-          <FooterMin />
+          <Footer />
         </Shell>
       </body>
     </html>

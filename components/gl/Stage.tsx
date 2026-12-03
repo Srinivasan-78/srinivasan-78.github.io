@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { expectedTasks } from "@/components/loader/LoaderController";
 import { assets } from "@/lib/shell/assets";
+import { headFrame } from "@/lib/shell/head";
 import { reveal, setReveal } from "@/lib/shell/reveal";
 import { getShell, setShell } from "@/lib/shell/store";
 import usePerfTier from "@/lib/usePerfTier";
@@ -40,15 +41,15 @@ export default function Stage() {
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const onMove = (e: PointerEvent) => {
-      const anchor = document.getElementById("head-anchor");
       const shell = getShell();
-      if (!anchor || shell.loader !== "done" || shell.menuOpen) {
+      if (!headFrame.visible || shell.loader !== "done" || shell.menuOpen) {
         if (reveal.over) setReveal({ over: false });
         return;
       }
-      const r = anchor.getBoundingClientRect();
-      const nx = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.42);
-      const ny = (e.clientY - (r.top + r.height / 2)) / (r.height * 0.5);
+      /* An ellipse inside the box the rig is following this frame. */
+      const f = headFrame;
+      const nx = (e.clientX - (f.x + f.w / 2)) / (f.w * (f.mode === "helmet" ? 0.5 : 0.42));
+      const ny = (e.clientY - (f.y + f.h / 2)) / (f.h * 0.5);
       const over = nx * nx + ny * ny <= 1;
       if (over || reveal.over) setReveal({ x: e.clientX, y: e.clientY, over });
     };

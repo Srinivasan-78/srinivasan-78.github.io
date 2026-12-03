@@ -16,8 +16,9 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { diagramParts, diagramSvg } from "../lib/diagram";
-import { helmetSvg } from "../lib/livery";
+import { HELMET_SHELL, HELMET_VIEW, helmetSvg } from "../lib/livery";
 import { PROJECTS } from "../lib/projects";
+import { SIGNATURE_VARIANTS, signaturePath } from "../lib/signature";
 
 for (const dir of ["public/img/helmets", "public/img/diagrams"]) mkdirSync(dir, { recursive: true });
 
@@ -37,31 +38,13 @@ for (const project of PROJECTS) {
   });
 }
 
-/* One continuous stroke: a lead-in, then a loop per letter with a height
-   that varies by character, then a closing flourish. */
-export function signaturePath(text: string): { d: string; width: number } {
-  const letters = text.replace(/\s+/g, " ");
-  const step = 800 / (letters.length + 2);
-  let x = step;
-  let d = `M${x.toFixed(1)} 120`;
-  for (const ch of letters) {
-    if (ch === " ") {
-      d += ` q${(step / 2).toFixed(1)} 16 ${step.toFixed(1)} 0`;
-    } else {
-      const code = ch.charCodeAt(0);
-      const tall = ch === ch.toUpperCase() ? 84 : 28 + (code % 5) * 9;
-      const lean = step * 0.45;
-      d += ` c${(lean * 0.6).toFixed(1)} ${-tall} ${(lean * 1.6).toFixed(1)} ${-tall} ${lean.toFixed(1)} ${(-tall * 0.35).toFixed(1)}`;
-      d += ` s${(-lean * 0.2).toFixed(1)} ${(tall * 0.5).toFixed(1)} ${(step - lean).toFixed(1)} ${(tall * 0.35).toFixed(1)}`;
-    }
-    x += step;
-  }
-  d += ` q${step.toFixed(1)} 22 ${(-(x - step) * 0.55).toFixed(1)} 30`;
-  return { d, width: 800 };
-}
+/* The helmet silhouette the Livery Wall cards are clipped by. */
+write(
+  "public/img/helmet-mask.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HELMET_VIEW.w} ${HELMET_VIEW.h}"><path d="${HELMET_SHELL}"/></svg>`,
+);
 
-const VARIANTS = { srini: "Srini", srinivasan: "Srinivasan", full: "Srinivasan Vijayaraghavan" } as const;
-for (const [key, text] of Object.entries(VARIANTS)) {
+for (const [key, text] of Object.entries(SIGNATURE_VARIANTS)) {
   const { d } = signaturePath(text);
   write(
     `public/img/signature-${key}.svg`,

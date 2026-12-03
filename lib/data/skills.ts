@@ -208,7 +208,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Cloud Architecture",
         role: "Traffic Distribution",
         productionContext: "Configured zero-downtime blue/green traffic shifts and backend health probe pools.",
-        highlight: "Seamless live cutovers with zero dropped user sessions.",
+        highlight: "Live cutovers that keep user sessions connected.",
         tenure: "5 Years",
       },
       {
@@ -256,7 +256,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Config & Containers",
         role: "Configuration Management",
         productionContext: "Structured modular roles, vars/vault hierarchies, and Jinja2 templates for multi-node server configuration.",
-        highlight: "Automated full environment provisioning with 100% idempotent playbooks.",
+        highlight: "Automated full environment provisioning with idempotent playbooks.",
         tenure: "4+ Years",
       },
       {
@@ -328,7 +328,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Observability & SRE",
         role: "Resilience Engineering",
         productionContext: "Engineered single-click failover and automated failback procedures across paired cloud regions.",
-        highlight: "Reduced Recovery Time Objective (RTO) from hours to minutes.",
+        highlight: "Made disaster recovery a rehearsed, automated run instead of a manual one.",
         tenure: "5 Years",
       },
       {
@@ -376,7 +376,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Scripting & Core Stack",
         role: "Automation Language",
         productionContext: "Wrote custom deployment health validators, CLI automation utilities, API integrations, and data processing tools.",
-        highlight: "Authored robust tooling with complete error handling and zero third-party dependencies.",
+        highlight: "Authored tooling with complete error handling and no third-party dependencies.",
         tenure: "5+ Years",
       },
       {

@@ -33,3 +33,13 @@ export function touchHeadPose() {
     scripts/render-helmets.ts. Empty until that script has run (Phase 2 from
     the placeholder, Part B from the scan); the SVG bust stands in. */
 export const HERO_2D_FRAMES: string[] = [];
+
+/* The helmet deep dive (§10 section 6) drives the same rig: the yaw of the
+   three-quarter turn, a zoom for the start of the visor dive, and whether
+   the livery reveal is still on (it switches off when the dive starts).
+   Written by the section's ScrollTrigger; call touchHeadPose() after. */
+export const helmetPose = { yaw: 0, zoom: 1, reveal: true };
+
+/* Where the head or helmet is on screen this frame, in CSS px. HeadRig
+   writes it; the stage's pointer hit-test reads it. */
+export const headFrame = { x: 0, y: 0, w: 0, h: 0, visible: false, mode: "head" as "head" | "helmet" };

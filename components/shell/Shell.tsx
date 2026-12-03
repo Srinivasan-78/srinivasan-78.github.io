@@ -7,10 +7,12 @@ import Lenis from "lenis";
 import PerfGuard from "@/components/primitives/PerfGuard";
 import { SITE_URL } from "@/lib/nav";
 import { gsap, prefersReducedMotion, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
+import { dropOverlays, overlayDepth, popOverlay } from "@/lib/shell/overlay";
 import { getLenis, lockScroll, setLenis, unlockScroll } from "@/lib/shell/scroll";
 import { getShell, setShell, useShell } from "@/lib/shell/store";
 import Menu from "./Menu";
 import Nav from "./Nav";
+import Reveals from "./Reveals";
 
 /* The persistent app shell (PROMPT.md §6). It lives in the root layout, so
    the nav, the menu, the transition overlay, Lenis and the one WebGL canvas
@@ -50,6 +52,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const afterMenu = useRef<string | null>(null);
   const lastPath = useRef(pathname);
   const failsafe = useRef(0);
+  const arrived = useRef<(() => void) | null>(null);
 
   /* --- Scroll: Lenis on GSAP's ticker, the progress bar, the loader lock --- */
   useEffect(() => {
@@ -123,7 +126,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const go = useCallback(
-    (href: string) => {
+    (href: string, replace = false) => {
+      const navigate = () => (replace ? router.replace(href) : router.push(href));
       const el = wipe.current;
       const url = new URL(href, window.location.href);
       if (url.pathname === window.location.pathname) {
@@ -137,12 +141,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         return;
       }
       if (!el || transition.current) {
-        router.push(href);
+        navigate();
         return;
       }
       transition.current = 1;
       const push = () => {
-        router.push(href);
+        navigate();
         /* The page is prefetched, so this never normally fires. If the
            route does not arrive, lift the visor rather than strand it. */
         failsafe.current = window.setTimeout(uncover, 1500);
@@ -173,6 +177,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     }
     getLenis()?.resize();
     ScrollTrigger.refresh();
+    if (arrived.current) {
+      /* A view transition is waiting for this page: no visor. */
+      getLenis()?.scrollTo(0, { immediate: true, force: true });
+      const resolve = arrived.current;
+      arrived.current = null;
+      requestAnimationFrame(() => resolve());
+      return;
+    }
     /* Two frames, so the new page has painted under the visor. */
     requestAnimationFrame(() => requestAnimationFrame(uncover));
   }, [pathname, uncover]);
@@ -201,9 +213,30 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         return;
       }
       /* An in-page anchor: Lenis (or the browser) scrolls to it under the nav. */
-      if (url.pathname === window.location.pathname && url.hash) return;
+      if (url.pathname === window.location.pathname && url.hash && !overlayDepth()) return;
       e.preventDefault();
-      go(href);
+      /* A link inside an open overlay (the drawer's "Open full page"): the
+         new page takes over the overlay's history entry, so Back returns to
+         this page, not to a closed drawer. */
+      const fromOverlay = overlayDepth() > 0;
+      const anchor = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+      const morph = anchor?.dataset.vt;
+      if (fromOverlay && morph && "startViewTransition" in document && !prefersReducedMotion()) {
+        /* The one view transition on the site (§6): the drawer's helmet
+           morphs into the project page's header. */
+        const done = new Promise<void>((resolve) => (arrived.current = resolve));
+        const vt = (document as Document & { startViewTransition: (cb: () => Promise<void>) => { finished: Promise<void> } }).startViewTransition(
+          async () => {
+            dropOverlays();
+            router.replace(href);
+            await Promise.race([done, new Promise<void>((r) => window.setTimeout(r, 1500))]);
+          },
+        );
+        vt.finished.catch(() => undefined);
+        return;
+      }
+      if (fromOverlay) dropOverlays();
+      go(href, fromOverlay);
     };
 
     const seen = new Set<string>();
@@ -223,6 +256,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (href) go(href);
         return;
       }
+      if (popOverlay()) return;
       /* Back or forward to another page: the visor is already down when
          the page swaps, and lifts the other way. */
       const el = wipe.current;
@@ -282,7 +316,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       requestAnimationFrame(() => targets.forEach((t) => t?.classList.remove("theme-switching")));
     };
     const sections = [...document.querySelectorAll<HTMLElement>("#app :is(main, section, footer)[data-theme]")];
-    apply(sections[0]?.dataset.theme);
+    let active: HTMLElement | undefined = sections[0];
+    apply(active?.dataset.theme);
     const line = () => navHeight() / 2;
     const triggers = sections.map((section) =>
       ScrollTrigger.create({
@@ -290,11 +325,40 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         start: () => `top ${line()}`,
         end: () => `bottom ${line()}`,
         onToggle: (self) => {
-          if (self.isActive) apply(section.dataset.theme);
+          if (!self.isActive) return;
+          active = section;
+          apply(section.dataset.theme);
         },
       }),
     );
-    return () => triggers.forEach((t) => t.kill());
+    /* A section whose own theme changes while it is under the nav (the
+       horizontal track) says so. */
+    const onTheme = () => apply(active?.dataset.theme);
+    window.addEventListener("s78:theme", onTheme);
+    return () => {
+      window.removeEventListener("s78:theme", onTheme);
+      triggers.forEach((t) => t.kill());
+    };
+  }, [pathname]);
+
+  /* --- One primary button per viewport (§7): while a section's own primary
+     action is on screen, the nav's Resume pill steps down to the outline. --- */
+  useEffect(() => {
+    const nav = document.getElementById("nav");
+    if (!nav || typeof IntersectionObserver === "undefined") return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) seen.add(entry.target);
+        else seen.delete(entry.target);
+      }
+      nav.toggleAttribute("data-demoted", seen.size > 0);
+    });
+    document.querySelectorAll("#app [data-primary]").forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      nav.removeAttribute("data-demoted");
+    };
   }, [pathname]);
 
   return (
@@ -307,6 +371,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </div>
       <div className="wipe" ref={wipe} aria-hidden="true" />
       <PerfGuard />
+      <Reveals />
       <div id="app">{children}</div>
     </>
   );

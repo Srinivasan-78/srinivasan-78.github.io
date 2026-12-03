@@ -57,3 +57,6 @@ assets-src/
 
 # The bundle itself (holds the 34 originals for re-setup on another machine)
 srinidevops-f1-bundle.zip
+
+# Raw screenshots and other regenerable scratch (scripts/shoot-tools.ts)
+.cache/

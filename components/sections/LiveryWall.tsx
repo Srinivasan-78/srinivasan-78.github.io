@@ -1,0 +1,423 @@
+"use client";
+
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { Flip } from "gsap/Flip";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import Icon from "@/components/primitives/Icon";
+import { D, gsap, prefersReducedMotion, setupGsap } from "@/lib/shell/gsap";
+import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
+import { useModal } from "@/lib/shell/useModal";
+
+/* Section 7 (§10): the Livery Wall. Every project gets its own helmet.
+
+   - Not a uniform grid: the spans come from the server (see wallLayout).
+   - Hover (fine pointer): the card's inner layer tilts up to 6°, and the
+     livery pixel-dissolves into the project's diagram steps. Touch: the
+     first tap shows the diagram, the second opens the drawer.
+   - Select: a drawer (a bottom sheet on phones) with the explanation,
+     stack, stats, links and the full diagram. It owns one history entry.
+   - The helmet flies from the card to the drawer header on an arc.
+   - Year filter: GSAP Flip glides what stays and fades what leaves.
+
+   Also used on /off-track with every project, grouped. */
+
+export type WallProject = {
+  slug: string;
+  title: string;
+  group: string;
+  teaser: string;
+  overview: string;
+  year: number | string;
+  private: boolean;
+  stack: string[];
+  demo?: { href: string; label: string };
+  repo?: { href: string; label: string };
+  stats: { stars: number; language: string | null; pushed: string; pushedISO: string } | null;
+  steps: { label: string; body: string }[];
+  /** One inline SVG per diagram part (lib/diagram.ts). */
+  diagrams: string[];
+  span: number;
+  featured: boolean;
+  offset: boolean;
+};
+
+const OVERLAY = "drawer";
+const CELLS = { cols: 12, rows: 10 };
+
+export default function LiveryWall({ projects, filter = true }: { projects: WallProject[]; filter?: boolean }) {
+  const grid = useRef<HTMLUListElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const flip = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  const flight = useRef<DOMRect | null>(null);
+  const tapped = useRef<string | null>(null);
+  const [year, setYear] = useState<number | "all">("all");
+  const [slug, setSlug] = useState<string | null>(null);
+  const [shown, setShown] = useState(false);
+  const [dir, setDir] = useState(0);
+
+  const years = [...new Set(projects.flatMap((p) => (typeof p.year === "number" ? [p.year] : [])))].sort((a, b) => b - a);
+  const visible = projects.filter((p) => year === "all" || p.year === year);
+  const index = visible.findIndex((p) => p.slug === slug);
+  const project = index >= 0 ? visible[index] : null;
+
+  useEffect(() => {
+    setupGsap();
+    gsap.registerPlugin(Flip, MotionPathPlugin);
+    return () => forgetOverlay(OVERLAY);
+  }, []);
+
+  /* --- Filter: Flip --- */
+  const pick = (next: number | "all") => {
+    if (next === year) return;
+    if (grid.current && !prefersReducedMotion()) flip.current = Flip.getState(grid.current.querySelectorAll(".lcard"));
+    setYear(next);
+  };
+  useLayoutEffect(() => {
+    const state = flip.current;
+    flip.current = null;
+    if (!state) return;
+    Flip.from(state, {
+      duration: D.uiOpen,
+      ease: "brand-in-out",
+      absolute: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: D.ui, ease: "brand-out" }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, duration: D.ui, ease: "brand-out" }),
+    });
+  }, [year]);
+
+  /* --- Hover: tilt and the pixel dissolve --- */
+  const face = useCallback((card: HTMLElement, next: "livery" | "diagram") => {
+    if (card.dataset.face === next) return;
+    const host = card.querySelector<HTMLElement>(".lcard__pixels");
+    if (!host) return;
+    if (prefersReducedMotion()) {
+      card.dataset.face = next;
+      return;
+    }
+    if (!host.childElementCount) {
+      host.append(...Array.from({ length: CELLS.cols * CELLS.rows }, () => document.createElement("i")));
+    }
+    const cells = host.children;
+    gsap.killTweensOf(cells);
+    gsap
+      .timeline()
+      .to(cells, { opacity: 1, duration: 0.01, stagger: { amount: 0.14, from: "random" } })
+      .add(() => {
+        card.dataset.face = next;
+      })
+      .to(cells, { opacity: 0, duration: 0.01, stagger: { amount: 0.14, from: "random" } });
+  }, []);
+
+  const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    const inner = e.currentTarget.querySelector<HTMLElement>(".lcard__inner");
+    if (!inner) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(inner, { rotationY: nx * 12, rotationX: -ny * 12, duration: D.uiOpen, ease: "brand-out", overwrite: "auto" });
+  };
+  const onLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const inner = e.currentTarget.querySelector<HTMLElement>(".lcard__inner");
+    if (inner) gsap.to(inner, { rotationY: 0, rotationX: 0, duration: D.uiOpen, ease: "brand-out", overwrite: "auto" });
+    face(e.currentTarget.closest<HTMLElement>(".lcard")!, "livery");
+  };
+
+  /* --- Drawer --- */
+  const open = (next: string, from: HTMLElement) => {
+    flight.current = from.querySelector(".lcard__livery")?.getBoundingClientRect() ?? null;
+    setDir(0);
+    setSlug(next);
+    setShown(true);
+    openOverlay(OVERLAY, () => setShown(false));
+  };
+  const close = useCallback(() => dismissOverlay(OVERLAY), []);
+  const step = (delta: 1 | -1) => {
+    const next = visible[(index + delta + visible.length) % visible.length];
+    if (!next) return;
+    setDir(delta);
+    setSlug(next.slug);
+  };
+
+  useModal(shown && !!project, panel, close, OVERLAY);
+
+  /* Closing: the exit transition runs, then the drawer unmounts. */
+  useEffect(() => {
+    if (shown || !slug) return;
+    const timer = window.setTimeout(() => setSlug(null), 220);
+    return () => window.clearTimeout(timer);
+  }, [shown, slug]);
+
+  /* The helmet travels from the card to the drawer header on an arc, with
+     a lift at the peak (§7). Reduced motion: an instant swap. */
+  useLayoutEffect(() => {
+    const from = flight.current;
+    flight.current = null;
+    const thumb = panel.current?.querySelector<HTMLElement>(".drawer__thumb");
+    if (!from || !thumb || !slug || prefersReducedMotion()) return;
+    const to = thumb.getBoundingClientRect();
+    const ghost = thumb.cloneNode(true) as HTMLElement;
+    ghost.removeAttribute("style");
+    ghost.className = "drawer__ghost";
+    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    document.body.append(ghost);
+    thumb.style.visibility = "hidden";
+    const dx = to.left - from.left;
+    const dy = to.top - from.top;
+    gsap
+      .timeline({
+        defaults: { ease: "brand-in-out" },
+        onComplete: () => {
+          ghost.remove();
+          thumb.style.visibility = "";
+        },
+      })
+      .to(ghost, { motionPath: { path: [{ x: dx * 0.5, y: dy * 0.5 - 64 }, { x: dx, y: dy }], curviness: 1.2 }, width: to.width, height: to.height, duration: D.uiOpen }, 0)
+      .to(ghost, { scale: 1.15, duration: D.uiOpen / 2, ease: "brand-out" }, 0)
+      .to(ghost, { scale: 1, duration: D.uiOpen / 2, ease: "brand-in-out" }, D.uiOpen / 2);
+    return () => {
+      ghost.remove();
+      thumb.style.visibility = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when a drawer opens, not on every project swap
+  }, [shown]);
+
+  /* Previous / Next: the next project slides in from the direction of travel. */
+  useLayoutEffect(() => {
+    const content = panel.current?.querySelector<HTMLElement>(".drawer__content");
+    if (!content || !dir || prefersReducedMotion()) return;
+    gsap.fromTo(content, { x: dir * 32, opacity: 0 }, { x: 0, opacity: 1, duration: D.ui, ease: "brand-out", clearProps: "transform,opacity" });
+    panel.current?.querySelector<HTMLElement>(".drawer__scroll")?.scrollTo({ top: 0 });
+  }, [slug, dir]);
+
+  /* --- Phone sheet: swipe down to dismiss (§12). The sheet tracks the
+     finger 1:1; it closes past 40% of its height or on a flick faster than
+     0.5 px/ms, and otherwise snaps back. The drag starts only from the
+     handle, or from the content when it is scrolled to the top. --- */
+  const drag = useRef<{ y: number; t: number; last: number; v: number; on: boolean } | null>(null);
+  const onDragStart = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" || !window.matchMedia("(max-width: 767px)").matches) return;
+    const scroller = panel.current?.querySelector<HTMLElement>(".drawer__scroll");
+    const fromHandle = !!(e.target as Element).closest(".drawer__handle");
+    if (!fromHandle && (!scroller || scroller.scrollTop > 0)) return;
+    drag.current = { y: e.clientY, t: e.timeStamp, last: e.clientY, v: 0, on: fromHandle };
+  };
+  const onDragMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const el = panel.current;
+    if (!d || !el) return;
+    const dy = e.clientY - d.y;
+    if (!d.on) {
+      if (dy < 8) return; // not a downward drag yet: let the content scroll
+      d.on = true;
+    }
+    d.v = (e.clientY - d.last) / Math.max(1, e.timeStamp - d.t);
+    d.last = e.clientY;
+    d.t = e.timeStamp;
+    el.style.transition = "none";
+    el.style.transform = `translateY(${Math.max(0, dy)}px)`;
+  };
+  const onDragEnd = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const el = panel.current;
+    drag.current = null;
+    if (!d?.on || !el) return;
+    const dy = Math.max(0, e.clientY - d.y);
+    el.style.transition = "";
+    el.style.transform = "";
+    if (dy > el.offsetHeight * 0.4 || d.v > 0.5) close();
+  };
+
+  return (
+    <>
+      {filter && years.length ? (
+        <div className="wall__filter" role="group" aria-label="Filter projects by year">
+          {(["all", ...years] as const).map((y) => (
+            <button key={y} type="button" className="tab" data-text={y === "all" ? "All" : y} data-on={year === y || undefined} aria-pressed={year === y} onClick={() => pick(y)}>
+              {y === "all" ? "All" : y}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {visible.length === 0 ? (
+        <p className="wall__empty">
+          No projects from {year}.{" "}
+          <button type="button" className="link" onClick={() => pick("all")}>
+            Clear filters
+          </button>
+        </p>
+      ) : null}
+
+      <ul className="wall__grid" ref={grid}>
+        {projects.map((p) => (
+          <li
+            key={p.slug}
+            className="lcard"
+            data-flip-id={p.slug}
+            data-featured={p.featured || undefined}
+            data-offset={p.offset || undefined}
+            data-face="livery"
+            style={{ "--span": p.span, display: year === "all" || p.year === year ? undefined : "none" } as CSSProperties}
+          >
+            <button
+              type="button"
+              className="lcard__btn"
+              aria-haspopup="dialog"
+              onPointerEnter={(e) => e.pointerType === "mouse" && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram")}
+              onPointerMove={onMove}
+              onPointerLeave={onLeave}
+              onPointerDown={(e) => {
+                /* Touch: the first tap shows the diagram, the second opens. */
+                if (e.pointerType === "mouse") tapped.current = p.slug;
+              }}
+              onClick={(e) => {
+                const card = e.currentTarget.closest<HTMLElement>(".lcard")!;
+                const keyboard = e.detail === 0;
+                if (!keyboard && tapped.current !== p.slug) {
+                  grid.current?.querySelectorAll<HTMLElement>('.lcard[data-face="diagram"]').forEach((c) => face(c, "livery"));
+                  tapped.current = p.slug;
+                  face(card, "diagram");
+                  return;
+                }
+                open(p.slug, card);
+              }}
+            >
+              <span className="lcard__inner">
+                <span className="lcard__art">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export; a code-drawn SVG */}
+                  <img className="lcard__livery" src={`/img/helmets/${p.slug}.svg`} alt="" width={400} height={340} loading="lazy" decoding="async" />
+                  <span className="lcard__diagram" aria-hidden="true">
+                    {p.steps.slice(0, 6).map((s, i) => (
+                      <span key={s.label}>
+                        <b>{String(i + 1).padStart(2, "0")}</b> {s.label}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="lcard__pixels" aria-hidden="true" />
+                </span>
+              </span>
+              <span className="lcard__meta">
+                <span className="lcard__title" title={p.title}>
+                  {p.title}
+                </span>
+                <span className="lcard__year">{p.year}</span>
+                {p.private ? <span className="badge">Private repository</span> : null}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {project
+        ? createPortal(
+            <div className="sheet-scrim" data-theme="dark" data-open={shown} onClick={(e) => e.target === e.currentTarget && close()}>
+              <aside
+                className="drawer"
+                ref={panel}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="drawer-title"
+                data-open={shown}
+                onPointerDown={onDragStart}
+                onPointerMove={onDragMove}
+                onPointerUp={onDragEnd}
+                onPointerCancel={onDragEnd}
+              >
+                <div className="drawer__handle" aria-hidden="true" />
+                <header className="drawer__bar">
+                  <button type="button" className="icon-btn" aria-label="Previous project" onClick={() => step(-1)}>
+                    <Icon name="arrowLeft" size={20} />
+                  </button>
+                  <button type="button" className="icon-btn" aria-label="Next project" onClick={() => step(1)}>
+                    <Icon name="arrowRight" size={20} />
+                  </button>
+                  <button type="button" className="icon-btn drawer__close" aria-label="Close" data-autofocus onClick={close}>
+                    <Icon name="x" size={20} />
+                  </button>
+                </header>
+                <div className="drawer__scroll">
+                  <div className="drawer__content">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static export; a code-drawn SVG */}
+                    <img
+                      className="drawer__thumb"
+                      src={`/img/helmets/${project.slug}.svg`}
+                      alt={`${project.title}: helmet livery`}
+                      width={400}
+                      height={340}
+                      style={{ viewTransitionName: `helmet-${project.slug}` }}
+                    />
+                    <p className="eyebrow">
+                      {project.group} · {project.year}
+                    </p>
+                    <h3 className="drawer__title" id="drawer-title">
+                      {project.title}
+                    </h3>
+                    <p className="drawer__teaser">{project.teaser}</p>
+                    {project.private ? (
+                      <p className="badge">Private repository</p>
+                    ) : project.stats ? (
+                      <ul className="drawer__stats">
+                        <li className="tag">
+                          <Icon name="star" size={16} /> {project.stats.stars} <span className="sr-only">stars</span>
+                        </li>
+                        {project.stats.language ? <li className="tag">{project.stats.language}</li> : null}
+                        <li className="tag">
+                          Updated <time dateTime={project.stats.pushedISO}>{project.stats.pushed}</time>
+                        </li>
+                      </ul>
+                    ) : null}
+                    <p className="drawer__body">{project.overview}</p>
+                    <ul className="tags">
+                      {project.stack.map((s) => (
+                        <li key={s} className="tag">
+                          {s}
+                        </li>
+                      ))}
+                    </ul>
+                    <ul className="drawer__links">
+                      <li>
+                        <Link href={`/projects/${project.slug}/`} className="link" data-vt={`helmet-${project.slug}`}>
+                          Open full page
+                        </Link>
+                      </li>
+                      {project.demo ? (
+                        <li>
+                          <a href={project.demo.href} className="link">
+                            {project.demo.label}
+                          </a>
+                        </li>
+                      ) : null}
+                      {project.repo ? (
+                        <li>
+                          <a href={project.repo.href} className="link" target="_blank" rel="noopener noreferrer">
+                            {project.repo.label} <span className="sr-only">(opens in a new tab)</span>
+                          </a>
+                        </li>
+                      ) : null}
+                    </ul>
+                    <h4 className="drawer__h">How it is built</h4>
+                    {project.diagrams.map((d, i) => (
+                      <div key={i} className="diagram" dangerouslySetInnerHTML={{ __html: d }} />
+                    ))}
+                    <ol className="steps">
+                      {project.steps.map((s) => (
+                        <li key={s.label}>
+                          <strong>{s.label}</strong>
+                          <span>{s.body}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </aside>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}

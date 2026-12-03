@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { D, gsap, prefersReducedMotion } from "@/lib/shell/gsap";
-import { onRevealChange, REVEAL, reveal } from "@/lib/shell/reveal";
-import { safeStorage, STORAGE } from "@/lib/shell/store";
+import { useRef } from "react";
+import { useHoldReveal } from "@/lib/shell/useHoldReveal";
 
 /* The hero head on the 2D path (PROMPT.md §12): phones, lite mode, no WebGL,
    and visitors without JavaScript. No WebGL context is created here.
@@ -26,89 +24,7 @@ export default function Hero2D() {
   const circle = useRef<SVGCircleElement>(null);
   const hint = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
-    const el = root.current;
-    const svgEl = svg.current;
-    const c = circle.current;
-    if (!el || !svgEl || !c) return;
-    const rm = prefersReducedMotion();
-    let timer = 0;
-    let start: { x: number; y: number } | null = null;
-    let shown = false;
-
-    const place = (x: number, y: number) => {
-      const ctm = svgEl.getScreenCTM();
-      if (!ctm) return 1;
-      const p = new DOMPoint(x, y).matrixTransform(ctm.inverse());
-      c.setAttribute("cx", String(p.x));
-      c.setAttribute("cy", String(p.y));
-      return 1 / ctm.a; // user units per CSS px
-    };
-    const setRadius = (r: number, ms: number) => {
-      gsap.to(c, { attr: { r }, duration: rm ? 0 : ms / 1000, ease: "brand-out", overwrite: "auto" });
-    };
-    const show = (x: number, y: number) => {
-      shown = true;
-      setRadius(REVEAL.radius2d * place(x, y), REVEAL.growMs);
-    };
-    const hide = () => {
-      window.clearTimeout(timer);
-      start = null;
-      if (!shown) return;
-      shown = false;
-      if (!reveal.full) setRadius(0, REVEAL.shrinkMs);
-    };
-
-    const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "touch") {
-        const store = safeStorage("session");
-        if (hint.current && !store?.getItem(STORAGE.hint)) {
-          store?.setItem(STORAGE.hint, "1");
-          gsap
-            .timeline()
-            .fromTo(hint.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: D.ui, ease: "brand-out" })
-            .to(hint.current, { autoAlpha: 0, duration: D.ui, ease: "brand-out" }, "+=2.4");
-        }
-      }
-      start = { x: e.clientX, y: e.clientY };
-      timer = window.setTimeout(() => start && show(start.x, start.y), REVEAL.holdMs);
-    };
-    const onMove = (e: PointerEvent) => {
-      if (shown) {
-        place(e.clientX, e.clientY);
-      } else if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
-        hide(); // a scroll or a drag, not a hold
-      }
-    };
-    const onContext = (e: Event) => e.preventDefault(); // no image menu on a long press
-
-    const offFull = onRevealChange(() => {
-      if (reveal.full) {
-        c.setAttribute("cx", String(VIEW.w / 2));
-        c.setAttribute("cy", String(VIEW.h / 2));
-        setRadius(VIEW.h, REVEAL.growMs);
-      } else if (!shown) {
-        setRadius(0, REVEAL.shrinkMs);
-      }
-    });
-
-    el.addEventListener("pointerdown", onDown);
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerup", hide);
-    el.addEventListener("pointercancel", hide);
-    el.addEventListener("pointerleave", hide);
-    el.addEventListener("contextmenu", onContext);
-    return () => {
-      window.clearTimeout(timer);
-      offFull();
-      el.removeEventListener("pointerdown", onDown);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerup", hide);
-      el.removeEventListener("pointercancel", hide);
-      el.removeEventListener("pointerleave", hide);
-      el.removeEventListener("contextmenu", onContext);
-    };
-  }, []);
+  useHoldReveal(root, svg, circle, hint, VIEW);
 
   return (
     <div className="hero2d" ref={root} id="hero-2d">

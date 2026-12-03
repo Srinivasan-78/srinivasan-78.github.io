@@ -1269,7 +1269,7 @@ export const PROJECTS: Project[] = [
         body: "With a model configured, each image gets a caption and tags from Ollama over localhost; --skip-tagging does EXIF and thumbnails only, which is the recommended first pass. The only step that ever needs the internet is the one-time npm install.",
       },
       {
-        label: "Robust scan",
+        label: "Fault-tolerant scan",
         body: "Corrupt files are logged to a scan_errors table and skipped rather than crashing the batch. Formats cover JPEG, PNG, HEIC, WebP, TIFF and RAW, with RAW decoded from its embedded preview.",
       },
       {

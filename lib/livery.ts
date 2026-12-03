@@ -75,14 +75,20 @@ function pattern(kind: (typeof PATTERNS)[number], color: string, rand: () => num
 }
 
 /** The SVG for one project's helmet. `id` must be unique on the page. */
-export function helmetSvg(project: Pick<Project, "slug" | "title" | "livery">, id = project.slug): string {
+export function helmetSvg(
+  project: Pick<Project, "slug" | "title" | "livery">,
+  id = project.slug,
+  /** Decorative copies (a card whose title is already text) carry no label. */
+  decorative = false,
+): string {
   const [base, tone, ink] = PALETTES[project.livery.palette % PALETTES.length];
   const rand = rng(project.livery.seed);
   const kind = PATTERNS[Math.floor(rand() * PATTERNS.length)];
   const clip = `helmet-${id}-clip`;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HELMET_VIEW.w} ${HELMET_VIEW.h}" role="img" aria-labelledby="helmet-${id}-title">`,
-    `<title id="helmet-${id}-title">${project.title}: helmet livery</title>`,
+    decorative
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HELMET_VIEW.w} ${HELMET_VIEW.h}" aria-hidden="true" focusable="false">`
+      : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HELMET_VIEW.w} ${HELMET_VIEW.h}" role="img" aria-labelledby="helmet-${id}-title"><title id="helmet-${id}-title">${project.title}: helmet livery</title>`,
     `<defs><clipPath id="${clip}"><path d="${HELMET_SHELL}"/></clipPath></defs>`,
     `<g clip-path="url(#${clip})">`,
     `<rect width="${HELMET_VIEW.w}" height="${HELMET_VIEW.h}" fill="${base}"/>`,

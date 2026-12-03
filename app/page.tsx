@@ -1,4 +1,23 @@
+import DeepDive from "@/components/sections/DeepDive";
 import Hero, { type LatestShip } from "@/components/sections/Hero";
+import HomeMotion from "@/components/sections/HomeMotion";
+import LiveryWall from "@/components/sections/LiveryWall";
+import Partners from "@/components/sections/Partners";
+import PitStop from "@/components/sections/PitStop";
+import ResumeCallout from "@/components/sections/ResumeCallout";
+import Season from "@/components/sections/Season";
+import Split from "@/components/sections/Split";
+import Statement from "@/components/sections/Statement";
+import Swagger from "@/components/sections/Swagger";
+import Track from "@/components/sections/Track";
+import Btn from "@/components/ui/Btn";
+import { CERTS } from "@/lib/certs";
+import { SKILL_DOMAINS } from "@/lib/data/skills";
+import { GITHUB } from "@/lib/github";
+import { HELMET_SHELL, HELMET_VIEW, HELMET_VISOR, helmetSvg } from "@/lib/livery";
+import { CONTRIBUTIONS } from "@/lib/projects";
+import { tidy } from "@/lib/text";
+import { featuredProjects, wallProjects } from "@/lib/wall";
 import TrackGlyph from "@/components/rive/TrackGlyph";
 import { repoStats } from "@/lib/github";
 import { PROJECTS } from "@/lib/projects";
@@ -41,12 +60,55 @@ function latestShip(): LatestShip | null {
   };
 }
 
+/* The HUD (§10 section 6). Every figure is a count of public things or a
+   year count, computed at build; none is an outcome claim (rule 2). */
+function hudStats() {
+  return [
+    { label: "Years on track", value: new Date().getUTCFullYear() - 2021 },
+    { label: "Public repos", value: GITHUB.user?.publicReposOwned ?? Object.keys(GITHUB.repos).length },
+    { label: "Upstream PRs", value: CONTRIBUTIONS.length },
+    { label: "Certifications", value: CERTS.length },
+  ];
+}
+
+const BRAND = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand", palette: 0 } };
+
 export default function Home() {
+  const domains = SKILL_DOMAINS.map((d) => ({
+    id: d.id,
+    label: d.label,
+    description: tidy(d.description),
+    skills: d.primarySkills.map((s) => ({ name: s.name, project: s.project })),
+  }));
   return (
-    /* tabIndex={-1} lets the skip link move focus here, not just the viewport. */
     <main id="main" tabIndex={-1} data-theme="dark">
       <Hero ship={latestShip()} />
-      {/* Landscape phones (§12). The SVG stands in for rotate.riv. */}
+      <Swagger />
+      <Statement />
+      <Track />
+      <Split />
+      <DeepDive
+        domains={domains}
+        stats={hudStats()}
+        helmet={{ svg: helmetSvg(BRAND, "dive", true), shell: HELMET_SHELL, visor: HELMET_VISOR, view: { w: HELMET_VIEW.w, h: HELMET_VIEW.h } }}
+      />
+      <Season />
+      <section className="wall section" data-theme="light" aria-labelledby="wall-title">
+        <header className="wall__head">
+          <h2 className="wall__title" id="wall-title" data-reveal>
+            Livery wall
+          </h2>
+          <p className="wall__sub">Every project gets its own helmet. Hover to see how it’s built.</p>
+        </header>
+        <LiveryWall projects={wallProjects(featuredProjects())} />
+        <div className="wall__cta">
+          <Btn href="/off-track/">See the full garage</Btn>
+        </div>
+      </section>
+      <PitStop />
+      <ResumeCallout />
+      <Partners />
+      <HomeMotion />
       <div className="rotate" role="status">
         <TrackGlyph round={1} />
         <p className="rotate__title">Turn your phone upright.</p>
