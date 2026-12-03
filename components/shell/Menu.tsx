@@ -10,18 +10,21 @@ import { D, gsap, prefersReducedMotion } from "@/lib/shell/gsap";
 /* Fullscreen menu (PROMPT.md §8). Opens in 300 ms, closes in 200 ms
    (asymmetric timing). The panel fades; only the links move (one entrance
    per container), staggered 50 ms with the lead item travelling furthest.
-   Image columns reveal through an ellipse clip-path. They hold flat tints
-   until the §13 image set exists (Phase 2). Focus is trapped while open;
+   Image columns (the §13 image set, passed in by the layout) reveal
+   through an ellipse clip-path. Focus is trapped while open;
    Esc and the back gesture close it (the shell owns the history entry).
    Link clicks are handled by the shell, which closes the menu's history
    entry before it travels. */
 
+export type MenuImage = { id: string; caption: string; src: string | null; contain: boolean };
+
 type Props = {
   open: boolean;
   onClose: () => void;
+  images: MenuImage[];
 };
 
-export default function Menu({ open, onClose }: Props) {
+export default function Menu({ open, onClose, images }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -130,9 +133,16 @@ export default function Menu({ open, onClose }: Props) {
         </ul>
       </nav>
       <div className="menu__columns" aria-hidden="true">
-        <div className="menu__column" />
-        <div className="menu__column" />
-        <div className="menu__column" />
+        {images.map((image) => (
+          <div key={image.id} className="menu__column">
+            {image.src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- static export: a plain lazy image
+              <img className={image.contain ? "menu__img menu__img--contain" : "menu__img"} src={image.src} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <p className="menu__todo">TODO(srini): {image.caption} screenshot</p>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

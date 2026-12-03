@@ -42,7 +42,7 @@ export default function Footer() {
               <CopyEmail email={PROFILE.email} />
             </p>
             <div className="regions">
-              <h3 className="eyebrow">Deployment regions</h3>
+              <h3 className="label">Deployment regions</h3>
               <ul className="regions__list">
                 {REGIONS.map((region) => (
                   <li key={region} className="chip">

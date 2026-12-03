@@ -122,14 +122,14 @@ export default function PitStop() {
                 <button type="button" className="icon-btn pit-detail__close" aria-label="Close" onClick={close}>
                   <Icon name="x" size={20} />
                 </button>
-                <p className="eyebrow">
-                  Stage {step.stepNumber} of {String(PIPELINE_STEPS.length).padStart(2, "0")}
-                </p>
                 <h3 className="pit-detail__title" id="pit-detail-title">
                   {tidy(step.title)}
                 </h3>
+                <p className="meta">
+                  Stage {step.stepNumber} of {String(PIPELINE_STEPS.length).padStart(2, "0")}
+                </p>
                 <p className="pit-detail__body">{tidy(step.description)}</p>
-                <p className="eyebrow">Runs on</p>
+                <h4 className="label">Runs on</h4>
                 <ul className="tags">
                   {step.tools.map((tool) => (
                     <li key={tool} className="tag">
@@ -137,7 +137,7 @@ export default function PitStop() {
                     </li>
                   ))}
                 </ul>
-                <p className="eyebrow">Safety check</p>
+                <h4 className="label">Safety check</h4>
                 <p className="pit-detail__body">{tidy(step.safetyCheck)}</p>
               </div>
             </div>,

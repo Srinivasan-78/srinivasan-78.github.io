@@ -26,3 +26,20 @@ export function fold(text: string): string {
     .toLowerCase()
     .trim();
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-07" → "Jul 2026"; "2026-07-14" → "14 Jul 2026"; "2021" stays "2021". Anything else is returned as written. */
+export function dateLabel(iso: string): string {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(iso);
+  if (!m) return iso;
+  const [, y, mo, d] = m;
+  if (!mo) return y;
+  const month = MONTHS[Number(mo) - 1];
+  return d ? `${Number(d)} ${month} ${y}` : `${month} ${y}`;
+}
+
+/** "Jun 2023 – Jul 2026", or "Jul 2026 – present" for an open range. An en dash, as dates take. */
+export function rangeLabel(start: string, end: string | null): string {
+  return `${dateLabel(start)} – ${end ? dateLabel(end) : "present"}`;
+}

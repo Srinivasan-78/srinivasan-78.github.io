@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
+import EggTrigger from "@/components/egg/EggTrigger";
 import PerfGuard from "@/components/primitives/PerfGuard";
 import { SITE_URL } from "@/lib/nav";
 import { gsap, prefersReducedMotion, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { dropOverlays, overlayDepth, popOverlay } from "@/lib/shell/overlay";
 import { getLenis, lockScroll, setLenis, unlockScroll } from "@/lib/shell/scroll";
 import { getShell, setShell, useShell } from "@/lib/shell/store";
-import Menu from "./Menu";
+import Menu, { type MenuImage } from "./Menu";
 import Nav from "./Nav";
 import Reveals from "./Reveals";
 
@@ -39,7 +40,7 @@ function navHeight() {
   return document.getElementById("nav")?.offsetHeight ?? 72;
 }
 
-export default function Shell({ children }: { children: React.ReactNode }) {
+export default function Shell({ children, menuImages }: { children: React.ReactNode; menuImages: MenuImage[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const path = useShell((s) => s.path);
@@ -90,9 +91,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
-    /* One console line per page load (§11). No emoji, no styling. */
+    /* One console.info per page load (§11, §20): the pit radio and, on its
+       second line, the hint for the reaction test. No emoji, no styling. */
     console.info(
-      `[pit radio] Box, box. Looking for an SRE & AI engineer? ${SITE_URL}/resume.pdf · build ${process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"}`,
+      `[pit radio] Box, box. Looking for an SRE & AI engineer? ${SITE_URL}/resume.pdf · build ${process.env.NEXT_PUBLIC_BUILD_SHA ?? "dev"}
+[pit radio] Bored? Type boxbox.`,
     );
 
     return () => {
@@ -364,7 +367,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Nav onMenu={toggleMenu} />
-      <Menu open={menuOpen} onClose={closeMenu} />
+      <Menu open={menuOpen} onClose={closeMenu} images={menuImages} />
       {mounted && path === "3d" ? <Stage /> : null}
       <div className="progress" id="progress" data-nav-theme="dark" aria-hidden="true">
         <div className="progress__bar" ref={bar} />
@@ -372,6 +375,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className="wipe" ref={wipe} aria-hidden="true" />
       <PerfGuard />
       <Reveals />
+      <EggTrigger />
       <div id="app">{children}</div>
     </>
   );

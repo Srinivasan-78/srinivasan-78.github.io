@@ -329,7 +329,7 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
           <dl className="hud">
             {stats.map((stat, i) => (
               <div key={stat.label} className="hud__stat" style={{ "--n": i } as CSSProperties}>
-                <dt className="eyebrow">{stat.label}</dt>
+                <dt className="label">{stat.label}</dt>
                 <dd className="hud__value">
                   <Odometer value={stat.value} />
                 </dd>

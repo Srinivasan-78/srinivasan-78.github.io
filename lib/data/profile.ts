@@ -516,10 +516,10 @@ export type LegalSection = {
 export const PRIVACY_COPY = {
   metaTitle: "Privacy Policy",
   metaDescription:
-    "What this site stores, and how the contact form and analytics look after your data.",
+    "What this site stores in your browser, and what happens to a message you send through the contact form.",
   eyebrow: "Legal & Privacy",
   heading: "Privacy Policy",
-  updated: "18 August 2026",
+  updated: "3 December 2026",
   updatedPrefix: "Last updated:",
   lead:
     "This is a personal portfolio, and your visit stays refreshingly simple. It’s a static site with no application server, no user accounts and no database behind it. Below is exactly what happens to your data when you visit.",
@@ -534,38 +534,28 @@ export const PRIVACY_COPY = {
     {
       heading: "What the site stores in your browser",
       paragraphs: [
-        "The site sets no tracking cookies and no advertising cookies. It keeps only lightweight UI preferences and tab state on your own device:",
+        "The site sets no cookies of any kind, so there is no cookie notice. It keeps five small flags on your own device, and each one only makes the site behave the way you left it:",
         "Your browser keeps these locally, and you can clear them any time through its site-data settings. Nothing here identifies you or leaves your device.",
       ],
       bullets: [
-        {
-          label: "Notice dismissal (localStorage)",
-          text: "remembers that you closed the privacy notice, so it is not shown on every page.",
-        },
-        {
-          label: "Theme & effects tier (localStorage)",
-          text: "remembers your light/dark palette choice and, for seven days, any automatic frame-rate step-down.",
-        },
-        {
-          label: "Search & form draft (sessionStorage)",
-          text: "keeps your active project filter and unsent contact message for the current tab session.",
-        },
+        { label: "Sound (localStorage, s78-mute)", text: "remembers that you muted the site’s sounds." },
+        { label: "Reaction test best (localStorage, s78-best)", text: "keeps your best time in the hidden reaction test, if you find it." },
+        { label: "Lite mode (sessionStorage, s78-lite)", text: "remembers for this tab that you chose the version without 3D." },
+        { label: "Repeat visit (sessionStorage, s78-visit)", text: "shortens the start-lights sequence after the first page of a visit." },
+        { label: "Hint shown (sessionStorage, s78-hint)", text: "remembers that the “Hold to see the helmet” hint has already appeared." },
       ],
     },
     {
-      heading: "Analytics",
+      heading: "No analytics",
       paragraphs: [
-        "Site traffic is measured with Plausible Analytics, a privacy-focused, cookieless analytics service. Plausible does not set cookies, does not collect personal data, and does not track visitors across sites or over time. It records aggregate counts only: page URL, referrer, country, and the general browser and device type. Every visitor stays anonymous, and the numbers serve one purpose: telling me which pages are useful.",
-        "Plausible processes this data in the EU. Their privacy policy is at plausible.io/privacy ↗. If you run a content blocker the analytics script just doesn’t load, and the site works exactly the same.",
-      ],
-      links: [
-        { label: "plausible.io/privacy ↗", href: "https://plausible.io/privacy", external: true },
+        "There is no analytics on this site at all: no visitor counting, no tracking scripts, no advertising pixels and no third-party trackers. I do not know who visits or which pages they read.",
+        "While you browse, your browser talks only to this site. The fonts, 3D files and scripts are all served from the same address, and nothing is fetched from another company’s servers. The one exception is the contact form, and only when you press Send.",
       ],
     },
     {
       heading: "The contact form",
       paragraphs: [
-        "The contact form is handled by Formspree, a third-party form service. When you submit it, the name, email address, and message you typed are sent to Formspree, which forwards them to my email inbox and retains a copy in its own dashboard.",
+        "The contact form is handled by Formspree, a third-party form service. Nothing is sent while you type. Only when you press Send do the three fields (your name, email address and message) go to Formspree, which forwards them to my email inbox and keeps a copy in its own dashboard.",
         "Formspree’s own privacy policy is at formspree.io/legal/privacy-policy ↗. If you would rather not use a third-party form at all, email me directly instead.",
       ],
       bullets: [

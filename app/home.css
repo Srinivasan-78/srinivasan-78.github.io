@@ -14,6 +14,17 @@
 .band {
   padding-inline: var(--gutter);
 }
+/* Small text that names or qualifies what it sits beside. Sentence case:
+   only three things on the site are eyebrows (§4), and these are not. */
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
 
 /* The highlighter reveal: a solid tint bar over each line, scaling away to
    the right (Reveals.tsx). The tint is the text colour mixed into the

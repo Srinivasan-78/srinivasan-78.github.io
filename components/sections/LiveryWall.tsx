@@ -350,12 +350,12 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
                       height={340}
                       style={{ viewTransitionName: `helmet-${project.slug}` }}
                     />
-                    <p className="eyebrow">
-                      {project.group} · {project.year}
-                    </p>
                     <h3 className="drawer__title" id="drawer-title">
                       {project.title}
                     </h3>
+                    <p className="meta">
+                      {project.group} · {project.year}
+                    </p>
                     <p className="drawer__teaser">{project.teaser}</p>
                     {project.private ? (
                       <p className="badge">Private repository</p>

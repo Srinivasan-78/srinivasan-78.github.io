@@ -39,7 +39,7 @@ export default function Track() {
                 <li className="track__item track__item--quote">
                   <figure className="pull">
                     <blockquote className="pull__text">“{QUOTES[(i - 1) / 2].text}”</blockquote>
-                    {QUOTES[(i - 1) / 2].by ? <figcaption className="eyebrow">{QUOTES[(i - 1) / 2].by}</figcaption> : null}
+                    {QUOTES[(i - 1) / 2].by ? <figcaption className="meta">{QUOTES[(i - 1) / 2].by}</figcaption> : null}
                   </figure>
                 </li>
               ) : null}
