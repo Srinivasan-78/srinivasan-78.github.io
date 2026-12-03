@@ -7,8 +7,8 @@ The working record for the build described in `PROMPT.md` (v8). Plan, phase stat
 | Phase | Scope | Status |
 |---|---|---|
 | −1 | Skills setup | Done (Part A, 2026-12-03). Report below. |
-| 0 | Recon | Done (Part A, 2026-12-03). **Waiting at Checkpoint 0.** |
-| 1 | Foundations + signature moment | Not started. Part A: shell, loader, hero on placeholder bust, Subagent C, Sketchfab shortlist. |
+| 0 | Recon | Done (Part A, 2026-12-03). Checkpoint 0 approved. |
+| 1 | Foundations + signature moment | **In progress.** Part A: shell, loader, hero on placeholder bust, Subagent C, Sketchfab shortlist. |
 | 2 | Home sections | Not started |
 | 3 | Pages | Not started |
 | 4 | Hardening | Not started. Part A: break-ui pass, a11y, no-JS, security, CI/CD, SEO only. |
@@ -229,19 +229,17 @@ With `trailingSlash: true`, a stub such as `/projects` is reached as `/projects`
 - Confirm in Phase 0, done: the Wireshark MR URL is confirmed, and its state is closed, not merged (D1).
 - After launch: resubmit the sitemap in Search Console (§17).
 
-## Questions for Checkpoint 0
+## Checkpoint 0 decisions (Srinivasan, 2026-12-03)
 
-- **Q1. Upstream contributions (D1).** The APIs show Wireshark !11008 and Pumpkin #3145 as closed and unmerged. Was either one merged another way (for example, a maintainer applied the patch in a different commit)? If yes, send the link. If not, the copy changes to "contributed / proposed upstream", the Partners subline drops "merged", and `grl-wireshark` loses "merged… accepted by the core team". The state badges read "Closed".
-- **Q2. The primary button colour (D8).**
-  - Option (a): keep `#1F6FFF` everywhere and set primary-button labels as large text (≥ 18.7 px at weight 700). That passes at 3:1.
-  - Option (b): fill buttons with `#1365F4` (same OKLCH hue, lightness −0.03; off-white label 4.54:1) and keep `#1F6FFF` for every non-text mark.
-  - Recommended: **(b)**. Labels stay a normal size, and the audit's ΔE-10 accent counter still treats both as one blue.
-- **Q3. Canonical host (D6).** Recommended: apex `https://srinidevops.com` everywhere (matches what Pages serves and the brief). Should `public/CNAME` change from `www.srinidevops.com` to `srinidevops.com`, or stay as it is? With an Actions deploy the file is ignored; the Pages settings decide. The canonical URLs change either way.
-- **Q4. `pi-image-tools` (D5).** Treat it as private like the other 10 (badge, no stats)?
-- **Q5. `CLEARANCE_DATA` wording (D9).** "Exactly as in the data" includes "seamless", "Zero-friction" and the AWS region lists. Can I strip the banned words in that block and render the rest verbatim?
-- **Q6. `CONTRIBUTIONS` structure.** Rule 12 says to add the Wireshark entry "from `experience.ts`". Its upstream is GitLab, so the `Contribution` type gains `host: "github" | "gitlab"`. Agreed?
-- **Q7. Phone field (D3).** Delete `PROFILE.phone` and `phoneHref` outright (recommended), or keep them unused?
-- **Q8. impeccable engine.** `/impeccable audit`, `critique` and `polish` (from Phase 1 on) need its launcher, which downloads a SHA-256-pinned binary (v0.1.33) on first use. OK to let it download on this laptop?
+- **Q1 → "contributed".** No upstream change is described as merged. State badges come from the APIs ("Closed"). The Partners subline drops "merged", and `grl-wireshark` loses "merged… accepted by the core team". The HUD label "Upstream PRs" (count 3) stays: they are PRs.
+- **Q2 → left to Claude; chose (b).** Blue fills that carry text (the primary pill) use **`#1365F4`** (off-white label 4.54:1). `#1F6FFF` stays for every non-text mark (dots, livery stripe, telemetry line, focal strokes). ΔE76 between them is 3.97, so the accent counter treats them as one blue.
+- **Q3 → apex.** `https://srinidevops.com` is canonical everywhere (metadataBase, canonical, og:url, JSON-LD, sitemap). `public/CNAME` changed to `srinidevops.com`.
+- **Q4 → all 11 no-link projects are private** (badge, no repo link, no GitHub stats), including `pi-image-tools`.
+- **Q5 → yes.** Strip "seamless" and "Zero-friction" from `CLEARANCE_DATA`; the rest renders verbatim (minus flags and city).
+- **Q6 → yes.** `Contribution` gains `host: "github" | "gitlab"`; the Wireshark entry is added.
+- **Q7 → delete.** `PROFILE.phone`, `phoneHref` and the `CONTACT_METHODS` phone entry are removed.
+- **Q8 → allowed, after verification.** The impeccable engine v0.1.33 (`impeccable-windows-x64.exe`) has the same SHA-256 (`c65f668e…4366`) in the skill's manifest, in GitHub's release record (official `pbakaus/impeccable`, built by `github-actions[bot]`) and in the downloaded file. Windows Defender found no threats, and the Authenticode signature is valid. The launcher installed it to its version-pinned cache. The detector hook stays off (§4); run `impeccable detect` by hand at checkpoints.
+- **Go-ahead given for Phase 1** and for pushing `f1-redesign`.
 
 ## Risks
 
