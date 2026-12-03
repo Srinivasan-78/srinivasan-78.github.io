@@ -299,6 +299,8 @@ The session crashed mid-phase (power cut) and was resumed from the files. Subage
 2. "Helmet_full" by Sergey Egelsky, 11,606 triangles: https://sketchfab.com/3d-models/none-71b3fa39a16c4401bced12a1311c5d18
 3. "Hight detail racing helm" by radityoarifn, 49,542 triangles: https://sketchfab.com/3d-models/none-dfa7143333504ec094965276b46e12f4
 
+**Decision (Srinivasan, 2026-12-03): helmet base = option 3**, "Hight detail racing helm" by radityoarifn (CC-BY, 49,542 triangles). Part B downloads it, checks UVs and visor separation in Blender, and credits it in `CREDITS.md`. If the mesh fails those checks, come back to him with options 1 and 2.
+
 **Placeholders Part B replaces**
 | Placeholder | Final source |
 |---|---|

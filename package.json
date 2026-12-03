@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/postbuild.mjs",
+    "assets": "tsx scripts/assets.ts",
+    "build": "next build && node scripts/postbuild.mjs && node scripts/csp.mjs",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "lint": "eslint ."
