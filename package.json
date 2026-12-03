@@ -7,7 +7,13 @@
     "assets": "tsx scripts/assets.ts",
     "build": "next build && node scripts/postbuild.mjs && node scripts/csp.mjs",
     "pit-wall": "tsx scripts/pit-wall.ts",
+    "icons": "tsx scripts/icons.ts",
+    "audit": "tsx scripts/audit-tells.ts",
+    "links": "tsx scripts/link-check.ts",
+    "scroll-audit": "tsx scripts/scroll-audit.ts",
+    "lighthouse": "tsx scripts/lighthouse.ts",
     "typecheck": "tsc --noEmit",
+    "test": "playwright test",
     "start": "next start",
     "lint": "eslint ."
   },

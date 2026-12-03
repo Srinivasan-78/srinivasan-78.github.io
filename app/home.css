@@ -1338,10 +1338,11 @@ html.path-3d .dive__svg {
     gap: var(--s-4);
   }
   /* The stages only dim where they share one pinned screen. On a phone
-     they are a plain list, read in order. */
+     they are a plain list, read in order. 0.7 is as far as the dim goes:
+     the stage's small grey text still clears 4.5:1 on graphite there. */
   .pit.is-live .pit__stage:not([data-lit]),
   .pit.is-live .pit__return:not([data-lit]) .pit__back {
-    opacity: 0.3;
+    opacity: 0.7;
   }
   .pit.is-live {
     height: 360svh;

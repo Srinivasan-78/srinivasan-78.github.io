@@ -36,11 +36,37 @@ jobs:
       # eslint-config-next, and nothing was enforcing them on the way to Pages.
       - run: npm run lint
 
-      - run: npm run build
+      # Public GitHub and GitLab data for the stats and the telemetry charts,
+      # read with the workflow's own token. On any failure the script keeps
+      # the committed data/github.json, so a deploy never breaks on the
+      # network.
+      - run: npx tsx scripts/fetch-github.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}
+
+      - name: Resume and route guards
+        run: |
+          cmp public/resume.pdf out/resume.pdf
+          test ! -e out/devshed
+
+      # The checks whose results the deployed /pit-wall shows, then the file
+      # itself. The pull request already gated on these; here they are
+      # recorded for this exact build.
+      - run: npm run audit
+      - run: npm run links
+      - run: npx playwright install --with-deps chromium
+      - run: npm run pit-wall
+
+      # Kept for 90 days so the rollback below has an artifact to redeploy
+      # (the default is one day).
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: out
+          retention-days: 90
 
   publish:
     name: Publish to Pages
@@ -56,3 +82,37 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+
+  # After the publish: every route answers, an unknown URL gives the site's
+  # own 404, and the paths other repositories serve on this domain still
+  # answer. If this site's own routes fail, the last good deploy is put back
+  # by re-running its publish job.
+  verify:
+    name: Health check
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 22
+
+      # Pages takes a moment to serve a new deployment at the edge.
+      - run: sleep 45
+
+      - id: health
+        run: node scripts/health-check.mjs https://srinidevops.com
+
+      - name: Roll back to the last good deploy
+        if: failure() && steps.health.outputs.own_failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$last" ]; then echo "No earlier successful deploy to roll back to."; exit 1; fi
+          job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$last/jobs" --jq '.jobs[] | select(.name == "Publish to Pages") | .id')
+          echo "Re-running the publish job of run $last (job $job)."
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/jobs/$job/rerun"

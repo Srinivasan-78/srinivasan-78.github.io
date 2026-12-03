@@ -25,7 +25,7 @@ export default function Nav({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="nav" id="nav" data-nav-theme="dark">
-      <Link href="/" className="nav__mark" aria-label="Srinivasan Vijayaraghavan, home" data-s78-mark>
+      <Link href="/" className="nav__mark" aria-label="S78: Srinivasan Vijayaraghavan, home" data-s78-mark>
         S78
       </Link>
       <button

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GameGenre } from "@/lib/data/gaming";
+import { tidy } from "@/lib/text";
 
 /* The game library (§11): a type-only list, filterable by genre. These are
    games in the library, never "completed"; no hours, no achievements, no
@@ -33,7 +34,7 @@ export default function GameLibrary({ genres, total }: { genres: GameGenre[]; to
             </h4>
             <ul className="genre__titles">
               {g.titles.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t}>{tidy(t)}</li>
               ))}
             </ul>
           </section>

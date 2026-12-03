@@ -213,6 +213,16 @@ svg {
   flex-shrink: 0;
 }
 
+/* Two families only (§7): code is set in the body face, with tabular
+   figures, not in the browser's monospace. */
+code,
+kbd,
+samp,
+pre {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -483,6 +493,16 @@ html.js.is-loading .loader {
 }
 .nav[data-nav-theme="light"] {
   --nav-fg: var(--graphite);
+}
+/* On a phone the full-size Resume pill alone would be over the 2% blue
+   allowance (§7), so it steps down to the compact size. The target stays
+   44 px tall. */
+@media (max-width: 767px) {
+  .nav .btn {
+    --btn-h: var(--hit);
+    min-width: 0;
+    padding: 0 var(--s-4);
+  }
 }
 .nav__mark {
   display: inline-grid;

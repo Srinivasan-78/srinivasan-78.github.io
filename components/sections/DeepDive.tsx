@@ -273,7 +273,7 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
             <ul className="dive__spots" data-hinted={hinted || undefined}>
               {domains.map((domain, i) => (
                 <li key={domain.id} style={{ "--x": `${SPOTS[i][0]}%`, "--y": `${SPOTS[i][1]}%` } as CSSProperties}>
-                  <button className="spot" {...spotProps(domain.id)}>
+                  <button className="spot" aria-label={domain.label} {...spotProps(domain.id)}>
                     <span className="spot__dot" aria-hidden="true" />
                     <span className="spot__label">{domain.label}</span>
                   </button>

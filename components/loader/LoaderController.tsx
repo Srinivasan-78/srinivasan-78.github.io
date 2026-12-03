@@ -31,6 +31,9 @@ export function expectedTasks(path: "3d" | "2d") {
 
 export default function LoaderController() {
   useEffect(() => {
+    /* The app is running: the inline slow-connection failsafe stands down
+       (components/BootScript.tsx). */
+    (window as Window & { __s78live?: boolean }).__s78live = true;
     setupGsap();
     const shell = getShell();
     const root = document.getElementById("loader");

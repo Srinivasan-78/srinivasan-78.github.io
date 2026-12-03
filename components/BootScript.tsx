@@ -14,8 +14,16 @@
    repeat        a prior visit this session (sessionStorage s78-visit)
    data-fx       "reduced" 3D on ≤ 4 cores with a < 768 px screen
 
-   Storage keys are the §2 rule 3 list only. Kept under 1 KB. */
-const BOOT = `(function(){var d=document.documentElement,c=d.classList,w=window,n=navigator,m=function(q){return w.matchMedia(q).matches},s,l;c.add('js','is-loading');try{s=sessionStorage;l=localStorage}catch(e){}var lite=s&&s.getItem('s78-lite')==='1';if(lite)c.add('lite');if(m('(prefers-reduced-motion: reduce)'))c.add('rm');if(l&&l.getItem('s78-mute')==='1')c.add('muted');if(s){if(s.getItem('s78-visit'))c.add('repeat');s.setItem('s78-visit','1')}c.add(lite||!w.WebGL2RenderingContext||m('(max-width: 767px), (max-height: 500px)')?'path-2d':'path-3d');d.setAttribute('data-fx',n.hardwareConcurrency<=4&&Math.min(screen.width,screen.height)<768?'reduced':'full');if('serviceWorker'in n&&location.hostname!=='localhost')w.addEventListener('load',function(){(w.requestIdleCallback||setTimeout)(function(){n.serviceWorker.register('/sw.js').catch(function(){})})})})();`;
+   It also carries the failsafe for a connection so slow that the app's own
+   scripts have not arrived after 10 s (§9 red flag, §7 "never an endless
+   spinner"). Until React is running nothing else can act, so this shows the
+   server-rendered red flag itself: "Enter lite mode" drops the loader and
+   leaves the server-rendered page, which is complete without scripts;
+   "Keep waiting" keeps the lights. Once the loader's controller mounts it
+   sets window.__s78live and this stands down.
+
+   Storage keys are the §2 rule 3 list only. */
+const BOOT = `(function(){var d=document.documentElement,c=d.classList,w=window,n=navigator,m=function(q){return w.matchMedia(q).matches},s,l;c.add('js','is-loading');try{s=sessionStorage;l=localStorage}catch(e){}var lite=s&&s.getItem('s78-lite')==='1';if(lite)c.add('lite');if(m('(prefers-reduced-motion: reduce)'))c.add('rm');if(l&&l.getItem('s78-mute')==='1')c.add('muted');if(s){if(s.getItem('s78-visit'))c.add('repeat');s.setItem('s78-visit','1')}c.add(lite||!w.WebGL2RenderingContext||m('(max-width: 767px), (max-height: 500px)')?'path-2d':'path-3d');d.setAttribute('data-fx',n.hardwareConcurrency<=4&&Math.min(screen.width,screen.height)<768?'reduced':'full');if('serviceWorker'in n&&location.hostname!=='localhost')w.addEventListener('load',function(){(w.requestIdleCallback||setTimeout)(function(){n.serviceWorker.register('/sw.js').catch(function(){})})});setTimeout(function(){if(w.__s78live)return;var f=d.querySelector('#redflag');if(!f||(s&&s.getItem('s78-lite')!=null)){c.remove('is-loading');return}f.hidden=false;var k=f.querySelector('[data-redflag=wait]');k&&k.focus();f.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-redflag]');if(!b||w.__s78live)return;var x=b.getAttribute('data-redflag')==='lite';s&&s.setItem('s78-lite',x?'1':'0');f.hidden=true;if(x){c.add('lite','path-2d');c.remove('is-loading','path-3d')}}},10000)})();`;
 
 export default function BootScript() {
   return <script dangerouslySetInnerHTML={{ __html: BOOT }} />;

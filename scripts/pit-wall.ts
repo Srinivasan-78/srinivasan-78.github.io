@@ -30,13 +30,11 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
-import { extname, join, normalize, resolve } from "node:path";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "@playwright/test";
+import { CHROMIUM_ARGS, OUT, serve } from "./lib/serve";
 
-const OUT = resolve("out");
 const KB = 1024;
 const MB = 1024 * KB;
 const BUDGET = {
@@ -56,50 +54,14 @@ const ROUTES = [
   "/projects/repo2graph/",
   "/privacy/",
 ];
-const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".png": "image/png",
-  ".txt": "text/plain; charset=utf-8",
-};
 
 if (!existsSync(OUT)) {
   console.error("pit-wall: out/ is missing; run the build first");
   process.exit(1);
 }
 
-/* A static server for out/, the way the host serves it. */
-const server = createServer((req, res) => {
-  let path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
-  if (path.endsWith("/")) path += "index.html";
-  const file = normalize(join(OUT, path));
-  if (
-    !file.startsWith(OUT) ||
-    !existsSync(file) ||
-    statSync(file).isDirectory()
-  ) {
-    res.writeHead(404, { "content-type": TYPES[".html"] });
-    res.end(
-      existsSync(join(OUT, "404.html"))
-        ? readFileSync(join(OUT, "404.html"))
-        : "Not found",
-    );
-    return;
-  }
-  res.writeHead(200, {
-    "content-type": TYPES[extname(file)] ?? "application/octet-stream",
-  });
-  res.end(readFileSync(file));
-});
 async function main() {
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { base, close } = await serve();
 
   const sizes = new Map<string, number>();
   const gzip = (src: string) => {
@@ -115,8 +77,6 @@ async function main() {
   const total = (list: Iterable<string>) =>
     [...list].reduce((sum, src) => sum + gzip(src), 0);
 
-  /* SwiftShader gives headless Chromium a WebGL context, so the 3D stage
-     loads as it does for a visitor. */
   const browser = await chromium.launch({
     args: [
       "--use-angle=swiftshader",
@@ -204,7 +164,7 @@ async function main() {
     await context.close();
   }
   await browser.close();
-  server.close();
+  close();
 
   function walk(dir: string): string[] {
     if (!existsSync(dir)) return [];

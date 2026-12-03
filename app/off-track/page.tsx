@@ -73,7 +73,7 @@ export default function OffTrack() {
         <ul className="favs" aria-labelledby="favourites-title">
           {FAVOURITES.map((f) => (
             <li key={f.id} className="fav">
-              <span className="fav__title">{f.title}</span>
+              <span className="fav__title">{tidy(f.title)}</span>
               <span className="meta">{f.kind}</span>
             </li>
           ))}
@@ -85,7 +85,7 @@ export default function OffTrack() {
         <ul className="favs" aria-labelledby="racing-title">
           {racing.map((title) => (
             <li key={title} className="fav">
-              <span className="fav__title">{title}</span>
+              <span className="fav__title">{tidy(title)}</span>
             </li>
           ))}
         </ul>

@@ -60,3 +60,7 @@ srinidevops-f1-bundle.zip
 
 # Raw screenshots and other regenerable scratch (scripts/shoot-tools.ts)
 .cache/
+
+# Browser test output
+test-results/
+playwright-report/

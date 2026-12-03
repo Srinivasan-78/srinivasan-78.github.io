@@ -98,11 +98,11 @@ export default function PitStop() {
                 type="button"
                 className="pit__btn"
                 aria-haspopup="dialog"
-                aria-label={`${stage.label}: open the full stage`}
                 onClick={() => open(i)}
               >
                 <span className="pit__n">{String(i + 1).padStart(2, "0")}</span>
                 <span className="pit__label">{stage.label}</span>
+                <span className="sr-only">: open the full stage</span>
               </button>
               {stage.note ? <p className="pit__note">{tidy(stage.note)}</p> : null}
             </li>

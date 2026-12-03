@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 
 type Route = { route: string; gzipBytes: number; budgetBytes: number; measure: string };
 type Audit = { ok: boolean; detail: string } | null;
-type Lighthouse = { route: string; form: "desktop" | "mobile"; performance: number; accessibility: number; bestPractices: number; seo: number };
+type Lighthouse = { route: string; form: "desktop" | "mobile"; performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null; machine?: string };
 type Report = {
   schemaVersion: 1;
   sha: string;
@@ -167,14 +167,15 @@ export default function PitWall() {
                 <tr key={`${l.route}-${l.form}`}>
                   <th scope="row">{l.route}</th>
                   <td>{l.form === "desktop" ? "Desktop" : "Mobile"}</td>
-                  <td>{l.performance}</td>
-                  <td>{l.accessibility}</td>
-                  <td>{l.bestPractices}</td>
-                  <td>{l.seo}</td>
+                  <td>{l.performance ?? "Not scored"}</td>
+                  <td>{l.accessibility ?? "Not scored"}</td>
+                  <td>{l.bestPractices ?? "Not scored"}</td>
+                  <td>{l.seo ?? "Not scored"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {report.lighthouse[0].machine ? <p className="meta">Measured on: {report.lighthouse[0].machine}. Scores change with the machine.</p> : null}
         </div>
       ) : (
         <p className="meta">Lighthouse did not run for this build.</p>
