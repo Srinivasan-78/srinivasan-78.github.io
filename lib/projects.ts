@@ -1,3 +1,6 @@
+import type { TodoSrini } from "./todo";
+import { upstreamState, type UpstreamState } from "./github";
+
 export type ProjectLink = { url: string; label: string };
 
 /* A project may legitimately have no links: some of these live in
@@ -28,11 +31,67 @@ export type Project = {
      find it. Only URLs verified to answer 200 belong here. */
   demo?: string;
   links: ProjectLink[];
+  /* True for the 11 projects whose repository is not public (empty
+     `links`). They render with a "Private repository" badge, no repo link
+     and no GitHub stats. */
+  private: boolean;
+  /* Public repos: the year the work was first published (repo creation
+     year from data/github.json; for a project inside a monorepo, the year
+     of its folder's first commit). Private repos: the year Srinivasan
+     gives, until then a TODO. */
+  year: number | TodoSrini;
+  /* The /off-track section this project is listed under. */
+  group: ProjectGroup;
+  /* Deterministic livery: `seed` feeds the generator, `palette` indexes
+     one of LIVERY_PALETTE_COUNT palettes. */
+  livery: { seed: string; palette: number };
+  /* Position on the home Livery Wall, 1-based. Absent: /off-track only. */
+  featuredOrder?: number;
+  /* "owner/name" of the public GitHub repository the code lives in.
+     Several projects share one repository (devshed, pennywright); the
+     folder is in their source link. Absent for private projects. */
+  repo?: string;
 };
+
+export type ProjectGroup =
+  | "Homelab & offline AI"
+  | "Infra & DevOps tools"
+  | "AI tooling"
+  | "Hardware & imaging";
+
+export const PROJECT_GROUPS: ProjectGroup[] = [
+  "Homelab & offline AI",
+  "Infra & DevOps tools",
+  "AI tooling",
+  "Hardware & imaging",
+];
+
+/* Livery palettes are indexed 0..LIVERY_PALETTE_COUNT-1. The index is a
+   32-bit FNV-1a hash of the seed, so it never changes between builds. */
+export const LIVERY_PALETTE_COUNT = 8;
+
+export function liveryPalette(seed: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h % LIVERY_PALETTE_COUNT;
+}
+
+function livery(seed: string): { seed: string; palette: number } {
+  return { seed, palette: liveryPalette(seed) };
+}
 
 export const PROJECTS: Project[] = [
   {
     slug: "self-healing-deployment",
+    private: false,
+    year: 2026,
+    group: "Infra & DevOps tools",
+    livery: livery("self-healing-deployment"),
+    featuredOrder: 2,
+    repo: "Srinivasan-78/devshed",
     title: "Self-Healing Deployment",
     client: "Live & deployed",
     category: "Platform",
@@ -84,6 +143,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pdf-tools",
+    private: false,
+    year: 2026,
+    group: "Infra & DevOps tools",
+    livery: livery("pdf-tools"),
+    featuredOrder: 10,
+    repo: "Srinivasan-78/devshed",
     title: "PDF Tools",
     client: "Live & deployed",
     category: "Utility",
@@ -135,6 +200,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "vfactor-solutions",
+    private: false,
+    year: 2026,
+    group: "Infra & DevOps tools",
+    livery: livery("vfactor-solutions"),
+    featuredOrder: 9,
+    repo: "Srinivasan-78/vfactor-solutions-site",
     title: "vFactor Solutions",
     client: "Live & deployed",
     category: "Client build",
@@ -176,7 +247,7 @@ export const PROJECTS: Project[] = [
       "Both forms keep working with JavaScript disabled",
       "Reduce-motion, a skip link and a keyboard-closable menu, handled rather than bolted on",
       "Analytics stays entirely unloaded unless the visitor says yes",
-      "Push to main, live in about a minute — there is no build server anywhere",
+      "Push to main and it goes live; there is no build server anywhere",
     ],
     demo: "https://vfactorsolutions.com/",
     links: [
@@ -186,6 +257,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "multi-cloud-free-tier-platform",
+    private: false,
+    year: 2026,
+    group: "Infra & DevOps tools",
+    livery: livery("multi-cloud-free-tier-platform"),
+    featuredOrder: 8,
+    repo: "Srinivasan-78/devshed",
     title: "Multi-Cloud Free-Tier Platform",
     client: "Platform engineering",
     category: "Infrastructure",
@@ -199,7 +276,7 @@ export const PROJECTS: Project[] = [
     architecture: [
       {
         label: "Request path",
-        body: "A clean Flask app factory saves credentials and state-change requests to PostgreSQL with a connection pool. Building an instance takes one to three minutes, so the API inserts a pending row and answers in 50ms while the frontend refreshes via 5-second HTML partial polling.",
+        body: "A clean Flask app factory saves credentials and state-change requests to PostgreSQL with a connection pool. Building an instance takes one to three minutes, so the API inserts a pending row and answers straight away while the frontend refreshes via 5-second HTML partial polling.",
       },
       {
         label: "The browser never picks the machine",
@@ -237,6 +314,11 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "multi-ai-toolkit",
+    private: true,
+    year: "TODO(srini): year",
+    group: "AI tooling",
+    livery: livery("multi-ai-toolkit"),
+    featuredOrder: 13,
     title: "Multi-AI Toolkit",
     client: "Platform engineering",
     category: "Orchestration",
@@ -286,6 +368,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "repo2graph",
+    private: false,
+    year: 2026,
+    group: "AI tooling",
+    livery: livery("repo2graph"),
+    featuredOrder: 1,
+    repo: "Srinivasan-78/repo2graph",
     title: "repo2graph",
     client: "AI & code intelligence",
     category: "Code intelligence",
@@ -375,6 +463,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "tokenmiser",
+    private: false,
+    year: 2026,
+    group: "AI tooling",
+    livery: livery("tokenmiser"),
+    featuredOrder: 6,
+    repo: "Srinivasan-78/pennywright",
     title: "tokenmiser",
     client: "Platform engineering",
     category: "Developer tooling",
@@ -428,6 +522,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pennywright",
+    private: false,
+    year: 2026,
+    group: "AI tooling",
+    livery: livery("pennywright"),
+    featuredOrder: 5,
+    repo: "Srinivasan-78/pennywright",
     title: "Pennywright",
     client: "Platform engineering",
     category: "Developer tooling",
@@ -437,7 +537,7 @@ export const PROJECTS: Project[] = [
     tags: ["Claude Code", "Subagents", "Token cost"],
     stack: ["Claude Code skills", "Codex agents", "Rust", "Node.js", "Python", "Bash", "Markdown", "TOML"],
     overview:
-      "A utility belt for coding agents, grown out of the seven-phase build loop that started it. `/penny` is the only command you need day to day: it classifies a request from the prompt alone \u2014 no file reads, so routing is effectively free \u2014 and sends it down one of seven lanes, to a build loop, a five-member council, a bounded scout, or just does it when the request is smaller than the ceremony. Underneath sits one principle: an expensive brain plans, cheap hands do the work, and the verbose middle never reaches your context. Work is handed to a subagent whose context is discarded when it finishes, so a phase that burned 40k tokens exploring a codebase costs the main session about fifty. The same repo drives Claude Code and Codex.",
+      "A utility belt for coding agents, grown out of the seven-phase build loop that started it. `/penny` is the only command you need day to day: it classifies a request from the prompt alone \u2014 no file reads, so routing is effectively free \u2014 and sends it down one of seven lanes, to a build loop, a five-member council, a bounded scout, or just does it when the request is smaller than the ceremony. Underneath sits one principle: an expensive brain plans, cheap hands do the work, and the verbose middle never reaches your context. Work is handed to a subagent whose context is discarded when it finishes, so what a phase reads while exploring a codebase never reaches the main session. The same repo drives Claude Code and Codex.",
     architecture: [
       {
         label: "Hard layer and soft layer",
@@ -490,7 +590,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: [
       "Routing reads the prompt alone \u2014 no file reads, no tool calls \u2014 so picking the lane is effectively free",
-      "A subagent's context is thrown away when it finishes, so a 40k-token exploration returns as a three-line report",
+      "A subagent's context is thrown away when it finishes, so a long exploration returns as a short report",
       "The expensive guarantees are enforced by the harness, not requested in prose: model, tool allowlist, turn cap, spawn depth",
       "IMPLEMENT cannot edit a test to go green, and REVIEW and VERIFY cannot touch code at all",
       "Every council member must state the strongest case against its own position, and exactly one rebuttal round is allowed",
@@ -507,6 +607,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "authormark-watch",
+    private: false,
+    year: 2026,
+    group: "Infra & DevOps tools",
+    livery: livery("authormark-watch"),
+    featuredOrder: 7,
+    repo: "Srinivasan-78/authormark-watch",
     title: "authormark-watch",
     client: "Platform engineering",
     category: "DevSecOps & Automation",
@@ -557,6 +663,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "cairn",
+    private: false,
+    year: 2026,
+    group: "Homelab & offline AI",
+    livery: livery("cairn"),
+    featuredOrder: 4,
+    repo: "Srinivasan-78/cairn",
     title: "Cairn",
     client: "Platform engineering",
     category: "Homelab",
@@ -605,6 +717,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "zim-assistant",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Homelab & offline AI",
+    livery: livery("zim-assistant"),
     title: "Offline RAG Knowledge Assistant",
     client: "AI & homelab",
     category: "Homelab AI / RAG",
@@ -645,6 +761,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "simple-actions",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Infra & DevOps tools",
+    livery: livery("simple-actions"),
     title: "GitHub Actions Snippets",
     client: "CI/CD & packaging",
     category: "Pipelines",
@@ -683,6 +803,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "doc2md-action",
+    private: false,
+    year: 2026,
+    group: "AI tooling",
+    livery: livery("doc2md-action"),
+    featuredOrder: 3,
+    repo: "Srinivasan-78/devshed",
     title: "doc2md-action",
     client: "CI/CD & packaging",
     category: "Actions",
@@ -734,6 +860,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "wix-installer-template",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Infra & DevOps tools",
+    livery: livery("wix-installer-template"),
     title: "WiX Installer Template",
     client: "CI/CD & packaging",
     category: "Packaging",
@@ -767,6 +897,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "brainrot-study",
+    private: false,
+    year: 2026,
+    group: "AI tooling",
+    livery: livery("brainrot-study"),
+    featuredOrder: 12,
+    repo: "Srinivasan-78/devshed",
     title: "Study Brainrot Generator",
     client: "CI/CD & packaging",
     category: "Automation",
@@ -816,6 +952,12 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "minecraft-server-setup",
+    private: false,
+    year: 2026,
+    group: "Homelab & offline AI",
+    livery: livery("minecraft-server-setup"),
+    featuredOrder: 11,
+    repo: "Srinivasan-78/devshed",
     title: "Minecraft Server GitOps",
     client: "CI/CD & packaging",
     category: "GitOps",
@@ -870,6 +1012,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pi-image-tools",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Hardware & imaging",
+    livery: livery("pi-image-tools"),
     title: "Pi Image Tools (Unified Monorepo)",
     client: "Hardware & imaging",
     category: "Hardware",
@@ -895,18 +1041,18 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Stage 4: Capture & partition compaction (shrink/)",
-        body: "Uses dcfldd to snapshot the physical SD card (/dev/mmcblk0), then invokes pishrink.sh to shrink the ext4 root filesystem to its true data boundary via resize2fs, truncate unallocated sectors, and compress the image with gzip to ~1.5–3 GB.",
+        body: "Uses dcfldd to snapshot the physical SD card (/dev/mmcblk0), then invokes pishrink.sh to shrink the ext4 root filesystem to its true data boundary via resize2fs, truncate unallocated sectors, and compress the image with gzip.",
       },
       {
         label: "Stage 5: First-boot auto-expansion hook",
-        body: "Injects an expansion trigger into /etc/rc.local inside the shrunken image so that upon first boot on any physical SD card (32 GB, 64 GB, or 128 GB), the partition silently resizes to occupy 100% of the storage medium.",
+        body: "Injects an expansion trigger into /etc/rc.local inside the shrunken image so that upon first boot on any physical SD card (32 GB, 64 GB, or 128 GB), the partition silently resizes to fill the storage medium.",
       },
     ],
     highlights: [
       "Consolidates four standalone imaging and benchmarking utilities into one unified repository",
       "Survives two full machine reboots completely unattended via ~/.bashrc sentinel orchestration",
       "Automates low-level networking: IPv6 sysctls, Thread border routing flags, and wpa_supplicant services",
-      "Cuts raw 32GB/64GB card backups down to ~1.5–3 GB compressed distribution archives",
+      "Cuts raw card backups down to compressed distribution archives",
       "Auto-expanding first-boot hook guarantees zero manual partition resizing for end users",
     ],
     /* Internal hardware appliance repository; detail page presents contact CTA */
@@ -914,6 +1060,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "matter-test-harness-image-builder",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Hardware & imaging",
+    livery: livery("matter-test-harness-image-builder"),
     title: "Matter Test Harness Image Builder",
     client: "Hardware & imaging",
     category: "Hardware",
@@ -952,6 +1102,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "imgautomation",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Hardware & imaging",
+    livery: livery("imgautomation"),
     title: "Pi Image Build Automation",
     client: "Hardware & imaging",
     category: "Hardware",
@@ -986,6 +1140,11 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "azure-pipeline-trigger",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Infra & DevOps tools",
+    livery: livery("azure-pipeline-trigger"),
+    featuredOrder: 14,
     title: "Azure Pipeline Trigger",
     client: "CI/CD & packaging",
     category: "Pipelines",
@@ -1034,6 +1193,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "pi-image-shrink",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Hardware & imaging",
+    livery: livery("pi-image-shrink"),
     title: "Pi Image Shrink",
     client: "Hardware & imaging",
     category: "Hardware",
@@ -1074,6 +1237,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "local-photo-browser",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Homelab & offline AI",
+    livery: livery("local-photo-browser"),
     title: "Local Photo Browser",
     client: "Utilities",
     category: "Utility",
@@ -1107,7 +1274,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Viewer that scales",
-        body: "A windowed grid stays smooth past 50k items, with date-range, format and tag filters read from the database, sortable by date taken, date added or filename, and a lightbox showing the 1200px preview with caption, tags and EXIF.",
+        body: "A windowed grid stays smooth on large libraries, with date-range, format and tag filters read from the database, sortable by date taken, date added or filename, and a lightbox showing the 1200px preview with caption, tags and EXIF.",
       },
     ],
     highlights: [
@@ -1123,6 +1290,10 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "speedtestdd",
+    private: true,
+    year: "TODO(srini): year",
+    group: "Hardware & imaging",
+    livery: livery("speedtestdd"),
     title: "dd Block-Size Benchmark",
     client: "Utilities",
     category: "Benchmark",
@@ -1131,7 +1302,7 @@ export const PROJECTS: Project[] = [
     tags: ["Bash", "dd", "I/O"],
     stack: ["Bash", "dd", "I/O benchmarking", "Cache-aware"],
     overview:
-      "Works out the best dd block size for a given machine by sweeping from 512 B up to 64 MB and reporting throughput at each step. Worth running before you image or clone a drive: the right block size can save you hours.",
+      "Works out the best dd block size for a given machine by sweeping from 512 B up to 64 MB and reporting throughput at each step. Worth running before you image or clone a drive, so the copy runs at the block size that suits it.",
     architecture: [
       {
         label: "Sweep",
@@ -1167,6 +1338,8 @@ export function projectBySlug(slug: string) {
    omitted when the upstream repository is private, the same rule PROJECTS
    follows — a link that 404s for a visitor is worse than no link. */
 export type Contribution = {
+  /* Where the upstream lives; decides which API reports its state. */
+  host: "github" | "gitlab";
   repo: string;
   project: string;
   description: string;
@@ -1174,7 +1347,11 @@ export type Contribution = {
   pr: {
     title: string;
     number: number;
-    state: "open" | "merged" | "closed";
+    /* Read from data/github.json (the host's own API at build time), never
+       typed in here. Null when the upstream is private or the snapshot has
+       no record, in which case no state badge is shown. Nothing on the
+       site calls a change "merged" unless this says so. */
+    state: UpstreamState | null;
     summary: string;
   };
   url?: string;
@@ -1182,6 +1359,21 @@ export type Contribution = {
 
 export const CONTRIBUTIONS: Contribution[] = [
   {
+    host: "gitlab",
+    repo: "wireshark/wireshark",
+    project: "Wireshark",
+    description: "Windows installer for THREAD protocol inspection, packaged with WiX.",
+    stack: ["THREAD Protocol", "WiX Toolset", "GitLab CI", "C/C++"],
+    pr: {
+      title: "Thread: Adding support for v1.2 and 1.3",
+      number: 11008,
+      state: upstreamState("gitlab", "wireshark/wireshark", 11008),
+      summary: "Windows installer for THREAD protocol inspection, packaged with WiX.",
+    },
+    url: "https://gitlab.com/wireshark/wireshark/-/merge_requests/11008",
+  },
+  {
+    host: "github",
     repo: "Pumpkin-MC/Pumpkin",
     project: "Pumpkin",
     description:
@@ -1190,13 +1382,14 @@ export const CONTRIBUTIONS: Contribution[] = [
     pr: {
       title: "fix(net): honor movement lock for vehicle movement",
       number: 3145,
-      state: "closed",
+      state: upstreamState("github", "Pumpkin-MC/Pumpkin", 3145),
       summary:
         "The server enforced the per-player movement lock — used to hold a player still during dialogues and cutscenes — in the on-foot position handlers, but applied client-sent vehicle positions unconditionally, so a locked player could still drive a boat, minecart or horse anywhere. The patch rejects the packet and teleports the client back to the server-side position, mirroring what the on-foot handlers already do.",
     },
     url: "https://github.com/Pumpkin-MC/Pumpkin/pull/3145",
   },
   {
+    host: "github",
     repo: "Jayanth-KM/AITrading",
     project: "AITrading",
     description:
@@ -1205,7 +1398,8 @@ export const CONTRIBUTIONS: Contribution[] = [
     pr: {
       title: "Free near-real-time price overlay for market data",
       number: 15,
-      state: "closed",
+      /* Private upstream: no link and no state badge. */
+      state: null,
       summary:
         "Reworked the market-data cache to source from the live-price feed and cut the intraday TTL from 60s to 15s, so scanners act on fresher quotes. Live exit-price lookups now try the real-time price first and fall back to the one-minute bar only when it is unavailable.",
     },

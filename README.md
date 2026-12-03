@@ -75,34 +75,26 @@ Three things follow from that, and they explain most of this repository:
 - **It costs nothing.** GitHub Pages hosts it free with global edge distribution.
 - **It cannot keep a secret.** Anything shipped to the browser can be read by anyone
   who looks. So this site holds no secret at all — there is no API key and no
-  server-side code. It contacts exactly two third parties: Plausible, for a
-  cookieless page count, and Formspree, but only at the moment you submit the
-  contact form.
+  server-side code. It contacts exactly one third party: Formspree, and only at
+  the moment you submit the contact form. There is no analytics of any kind.
 
-Here is the whole thing in one picture — four boxes, and one of them is optional:
+Here is the whole thing in one picture — three boxes, and one of them is optional:
 
 ```mermaid
 flowchart LR
     V["🧑 A visitor<br/><i>any browser</i>"]
-    GH["☁️ GitHub Pages<br/>Holds the finished files and<br/>hands them over as they are.<br/><b>www.srinidevops.com</b>"]
-    PL["📊 Plausible<br/>Cookieless, aggregate page<br/>counts. Loads on every visit."]
+    GH["☁️ GitHub Pages<br/>Holds the finished files and<br/>hands them over as they are.<br/><b>srinidevops.com</b>"]
     FS["✉️ Formspree<br/>Emails the contact<br/>form on. Only on submit."]
 
     V -->|"asks for a page"| GH
     GH -->|"sends the files"| V
-    V -->|"page view"| PL
     V -.->|"you click Send"| FS
 ```
 
-**On the privacy notice, precisely.** The band at the bottom of the page is a
-**disclosure, not a consent gate** — and that is a deliberate decision, recorded in
-`components/CookieNotice.tsx`. Its button says "Got it", not "Accept". Nothing is
-withheld until you dismiss it and dismissing it grants nothing: Plausible loads on
-every visit either way. That is defensible *because* of what Plausible is here —
-cookieless, aggregate-only, setting no identifier — and the only thing this site
-writes to your browser is the flag recording that you closed the notice (plus your
-theme choice, if you pick one). If a cookie-setting tool is ever added, the notice has
-to become a real opt-in gate that blocks the script until accepted.
+**On privacy, precisely.** The site runs no analytics, sets no cookies and loads no
+third-party trackers, so there is no cookie notice. Browser storage holds functional
+flags only: the mute choice and the reaction-test best time in localStorage, and lite
+mode, the repeat-visit flag and the "hold hint shown" flag in sessionStorage.
 
 ---
 

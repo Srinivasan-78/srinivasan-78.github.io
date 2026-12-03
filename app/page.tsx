@@ -1,71 +1,56 @@
-import Hero from "@/components/home/Hero";
-import Stats from "@/components/home/Stats";
-import Reliability from "@/components/home/Reliability";
-import Loadout from "@/components/home/Loadout";
-import Initiatives from "@/components/home/Initiatives";
-import Clearance from "@/components/home/Clearance";
-import SideProjects from "@/components/home/SideProjects";
-import Closing from "@/components/home/Closing";
+import Hero, { type LatestShip } from "@/components/sections/Hero";
+import TrackGlyph from "@/components/rive/TrackGlyph";
+import { repoStats } from "@/lib/github";
+import { PROJECTS } from "@/lib/projects";
 
-/* The home page, in reading order.
+/* Home (PROMPT.md §10). Phase 1 builds the loader and section 1, the hero.
+   Sections 2 to 10 follow in Phase 2, in the order of the section score in
+   BUILD_STATE.md.
 
-   REBRAND PASS 1. The page was a dossier: a cover, five numbered
-   cases, hairline rules between sections, and a case index on every
-   heading. The visual identity is now Apple-adjacent — warm light,
-   soft elevation, liquid glass — and this file is the running order
-   that came out of it.
+   No metadata export: the root layout's title, description and social card
+   describe this page. */
 
-   What changed here:
+/* "Latest ship": the most recent push or release among the public projects
+   that have a repository, from the build-time snapshot in data/github.json.
+   Private and excluded repositories never qualify. Several projects can
+   share one repository; the one highest on the Livery Wall wins the tie.
+   With no snapshot there is no card, rather than a made-up one. */
+function latestShip(): LatestShip | null {
+  const dated = PROJECTS.flatMap((project) => {
+    if (project.private || !project.repo) return [];
+    const stats = repoStats(project.repo);
+    if (!stats) return [];
+    const release = stats.release?.publishedAt;
+    const isRelease = !!release && release >= stats.pushedAt;
+    return [{ project, date: isRelease ? release : stats.pushedAt, kind: isRelease ? ("release" as const) : ("push" as const) }];
+  });
+  dated.sort(
+    (a, b) =>
+      b.date.localeCompare(a.date) || (a.project.featuredOrder ?? 99) - (b.project.featuredOrder ?? 99),
+  );
+  const top = dated[0];
+  if (!top) return null;
+  return {
+    slug: top.project.slug,
+    title: top.project.title,
+    date: top.date,
+    kind: top.kind,
+    dateLabel: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+      new Date(top.date),
+    ),
+  };
+}
 
-     Figures      → Stats. Same six numbers from STATS, as cards.
-     ReleasePath  → Reliability. Same six stages, the same caption and
-                    the same rollback paragraph, without the drawn SVG
-                    rail and the graph-paper ground.
-     SideProjects   restored. Its copy has sat unrendered in
-                    HOME_COPY.sideProjects since revision 6.
-     Closing        restored, for the same reason, and because the nav
-                    is a small capsule now rather than a full bar with
-                    five labelled destinations — so "Contact" is no
-                    longer on screen at every scroll position, which is
-                    the argument that removed it.
-
-   Loadout, Initiatives and Clearance are unchanged files. They pick
-   up the new palette, type and surfaces through the tokens, and they
-   get their own pass with the routes they share components with.
-
-   Every fact the previous version of this page rendered is still
-   rendered. Nothing in lib/data was edited.
-
-   No metadata export, deliberately: the root layout's title,
-   description and social card already describe this page, and
-   declaring them again here is how the two drift apart. */
 export default function Home() {
   return (
-    /* tabIndex={-1} is what makes the skip link actually work. Without
-       it, following #content moves the viewport but leaves focus on the
-       link, so the next Tab goes back into the header the visitor just
-       asked to skip. */
-    <main id="content" tabIndex={-1}>
-      {/* Alternating ground — see `.band` in globals.css §5b2. The
-          wrapper is here rather than inside each section so the three
-          sections this pass does not otherwise touch join the rhythm
-          without being edited, and so a section stays one component
-          that knows nothing about where it sits in the running order. */}
-      <Hero />
-      <div className="band">
-        <Stats />
-      </div>
-      <Reliability />
-      <div className="band">
-        <Loadout />
-      </div>
-      <Initiatives />
-      <div className="band">
-        <Clearance />
-      </div>
-      <SideProjects />
-      <div className="band">
-        <Closing />
+    /* tabIndex={-1} lets the skip link move focus here, not just the viewport. */
+    <main id="main" tabIndex={-1} data-theme="dark">
+      <Hero ship={latestShip()} />
+      {/* Landscape phones (§12). The SVG stands in for rotate.riv. */}
+      <div className="rotate" role="status">
+        <TrackGlyph round={1} />
+        <p className="rotate__title">Turn your phone upright.</p>
+        <p>This lap runs in portrait.</p>
       </div>
     </main>
   );

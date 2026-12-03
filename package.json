@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node -e \"require('fs').writeFileSync('out/.nojekyll', '')\"",
+    "build": "next build && node scripts/postbuild.mjs",
     "typecheck": "tsc --noEmit",
     "start": "next start",
     "lint": "eslint ."

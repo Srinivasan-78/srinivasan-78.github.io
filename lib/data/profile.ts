@@ -19,9 +19,6 @@ export type Profile = {
   location: string;
   locationShort: string;
   email: string;
-  phone: string;
-  /** The phone number in `tel:` form, which is not the displayed form. */
-  phoneHref: string;
   linkedin: { url: string; handle: string };
   github: { url: string; handle: string };
   website: { url: string; host: string };
@@ -32,13 +29,11 @@ export type Profile = {
 
 export const PROFILE: Profile = {
   name: "Srinivasan Vijayaraghavan",
-  role: "DevOps / Site Reliability Engineer",
-  roleShort: "DevOps Engineer",
-  location: "Bangalore, India",
-  locationShort: "Bangalore, IN",
+  role: "Site Reliability & AI Engineer",
+  roleShort: "SRE & AI Engineer",
+  location: "India",
+  locationShort: "IN",
   email: "srinivasan.shyam2000@gmail.com",
-  phone: "+91 97910 25934",
-  phoneHref: "tel:+919791025934",
   linkedin: {
     url: "https://www.linkedin.com/in/srini-solution-architect/",
     handle: "srini-solution-architect",
@@ -96,13 +91,21 @@ export type Stat = {
   label: string;
 };
 
+/* Only numbers the brief allows (rule 2): years of experience, counts of
+   public things and the certifications. Work-outcome figures (microservice
+   counts, data-integrity percentages) are not stated anywhere on the site.
+   Years are counted from the first role (Sep 2021) at build time. */
+const CAREER_START = new Date(Date.UTC(2021, 8, 1));
+
+function fullYearsSince(start: Date, now: Date = new Date()): number {
+  let years = now.getUTCFullYear() - start.getUTCFullYear();
+  if (now.getUTCMonth() < start.getUTCMonth()) years -= 1;
+  return Math.max(0, years);
+}
+
 export const STATS: Stat[] = [
-  { value: 5, suffix: " Years", label: "Keeping production running at scale" },
-  { value: 15, suffix: "+", label: "Microservices architected & maintained" },
+  { value: fullYearsSince(CAREER_START), suffix: " Years", label: "Keeping production running since 2021" },
   { value: CERTS.length, label: "Verified industry credentials earned" },
-  { value: 2, suffix: " Clouds", label: "Deep production experience (AWS & Azure)" },
-  { value: 100, suffix: "%", label: "Data integrity held across same-region & cross-region Azure DR migrations" },
-  { value: 17, suffix: " Languages", label: "Parsed by repo2graph, his open-source MCP server for AI coding agents" },
 ];
 
 /* The credentials the closing banner states plainly. They carried a
@@ -131,7 +134,7 @@ export const TRUST_MARKS: string[] = [
 export const HOME_COPY = {
   eyebrow: `${PROFILE.name} · ${PROFILE.role} · ${PROFILE.locationShort}`,
   headline: "I build infrastructure that makes shipping software feel easy.",
-  bio: "Five years automating releases, cloud migrations, and disaster recovery across AWS and Azure. At Thomson Reuters I own release, upgrade and disaster-recovery automation for a multitenant Azure platform of 15+ microservices, built on GitHub Actions, Ansible and Datadog. I design resilient systems so engineering teams can focus on building products, not fighting deployments.",
+  bio: "I'm a Site Reliability & AI Engineer at Thomson Reuters, where I joined as a DevOps Engineer in June 2023. I own end-to-end CI/CD, configuration management and disaster-recovery automation for production microservices across AWS and Azure: GitHub Actions automation, automated rollback and recovery pipelines, and Datadog dashboards and alerting built into the pipelines. Before that I built CI/CD and deployment tooling from scratch at Granite River Labs.",
 
   /* The open-source side of the same discipline. Split around the one
      inline link rather than stored as markup, so the sentence survives
@@ -178,20 +181,6 @@ export const HOME_COPY = {
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
-/* The two builds that lead the index, in order. Kept as slugs rather than a
-   flag on the project so the running order is one edit in one place, and a
-   slug that no longer exists simply drops out instead of rendering an empty
-   card. */
-export const FEATURED_SLUGS: string[] = ["self-healing-deployment", "repo2graph"];
-
-export const FEATURED_LABELS: string[] = [
-  "Featured Flagship Build",
-  "Highlighted Build — AI & Code Intelligence",
-];
-
-/** Used for a featured slot beyond the two that have their own label. */
-export const FEATURED_LABEL_FALLBACK = "Highlighted Build";
-
 export const PROJECTS_COPY = {
   metaTitle: "Projects",
   metaDescription:
@@ -201,7 +190,7 @@ export const PROJECTS_COPY = {
   body: `${PROJECTS.length} platform orchestrators, deployment tools, and cloud utilities. Designed to solve real infrastructure problems and tested in production.`,
   statTotalSuffix: "Total Builds",
   statDemosSuffix: "Live Hosted Deployments",
-  statTested: "100% Tested Architecture",
+  statTested: "Tested Architecture",
   searchPlaceholder: "Search by project name, technology (e.g. Docker, Ansible, Python, Azure)...",
   clearLabel: "Clear",
   allFilterLabel: "All",
@@ -293,7 +282,6 @@ export const CERTIFICATIONS_COPY = {
 
 export type ContactIconToken =
   | "mail"
-  | "phone"
   | "linkedin"
   | "github"
   | "globe"
@@ -324,15 +312,6 @@ export const CONTACT_METHODS: ContactMethod[] = [
     action: "Copy",
     icon: "mail",
     copyable: true,
-  },
-  /* Phone — as published on the résumé. */
-  {
-    id: "phone",
-    label: "Phone",
-    value: PROFILE.phone,
-    href: PROFILE.phoneHref,
-    action: "Call ↗",
-    icon: "phone",
   },
   {
     id: "linkedin",
@@ -455,7 +434,7 @@ export const CONTACT_COPY = {
   heading: "Let’s work together.",
   body: "Whether you’re hiring for a senior DevOps, Site Reliability, Cloud Architecture or AI developer-tooling role, or want to talk through an infrastructure challenge, feel free to reach out.",
   /* The résumé's own contact line, repeated verbatim under the lead. */
-  contactLine: `${PROFILE.location} · ${PROFILE.phone} · ${PROFILE.email}`,
+  contactLine: `${PROFILE.location} · ${PROFILE.email}`,
   formHeading: "Send a Message",
   formBody: "Fill in your details below. Messages go straight to my primary inbox.",
   responseLabel: "Response Time",

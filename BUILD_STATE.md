@@ -8,7 +8,7 @@ The working record for the build described in `PROMPT.md` (v8). Plan, phase stat
 |---|---|---|
 | −1 | Skills setup | Done (Part A, 2026-12-03). Report below. |
 | 0 | Recon | Done (Part A, 2026-12-03). Checkpoint 0 approved. |
-| 1 | Foundations + signature moment | **In progress.** Part A: shell, loader, hero on placeholder bust, Subagent C, Sketchfab shortlist. |
+| 1 | Foundations + signature moment | **In progress: built and smoke-tested, Checkpoint 1 not yet called.** See "Phase 1 status" below. |
 | 2 | Home sections | Not started |
 | 3 | Pages | Not started |
 | 4 | Hardening | Not started. Part A: break-ui pass, a11y, no-JS, security, CI/CD, SEO only. |
@@ -263,6 +263,50 @@ With `trailingSlash: true`, a stub such as `/projects` is reached as `/projects`
 - **Sketchfab shortlist:** 3 helmet bases from the public search (CC0 / CC-BY, ≤ 80k triangles), links only, no download.
 - **Rive:** same-size SVG placeholders wired to the final state-machine input names.
 - **Checkpoint 1:** Playwright screenshots at the 5 §4 sizes, Lighthouse labelled "Part A, laptop", `polish-review` with a fresh-subagent critique.
+
+---
+
+## Phase 1 status (Part A, 2026-12-03)
+
+The session crashed mid-phase (power cut) and was resumed from the files. Subagent C had finished its edits but never returned a report; its output was checked by typecheck, build and reading the diff.
+
+**Built and verified** (`npm run build`, `eslint`, `tsc` green; Playwright Chromium pass at 1440×900, 390×844, 844×390, no-JS and reduced motion):
+- **Shell** (`components/shell/`, `lib/shell/`): persistent layout, nav (S78, mute, Resume, menu), fullscreen menu with focus trap and one history entry, visor-wipe page transitions (160 ms cover + 200 ms lift, reversed on back), Lenis on GSAP's ticker, scroll progress bar, nav theme flips, pit radio line, `trailingSlash`.
+- **Loader** (`components/loader/`): inline SVG gantry driven by the AssetManager, lights out, the gantry rush, red flag and lite mode, synthesised beep and rev.
+- **Hero** (`components/sections/Hero.tsx`, `components/gl/`): one on-demand WebGL canvas on the 3D path only; placeholder bust and placeholder #78 helmet on the neck pivot; rise + 2° dip + look-up; SRINIVASAN slam; the livery reveal as a shader mask (140 px, 24 px edge, damped); keyboard "Show helmet" toggle; Latest ship card from `data/github.json`. 2D path: SVG bust, press-and-hold reveal, the one-time hint, no WebGL context (checked).
+- **Data (Subagent C)**: `scripts/fetch-github.ts`, `data/github.json`, `lib/github.ts`, `lib/todo.ts`, rule 12 type extensions and edits, `recommendation.ts`, `education.ts`, draft `timeline.ts`, proposed Livery Wall order (`featuredOrder` 1–14).
+- **Removals done**: Analytics, CookieNotice, theme toggle, old Nav/Footer, `template.tsx`, `loading.tsx`, `public/bat/`, the two brand scripts, `tailwind.config.js`, Inter Tight and JetBrains Mono, Plausible in layout, `_headers`, README and `docs/deployment-headers.md`. `public/sw.js` rewritten (`srini-f1-v1`).
+- **Guards**: `out/resume.pdf` hash unchanged; no `out/devshed`; no third-party requests at runtime.
+
+**Findings**
+- **Next 16.4 export bug:** per-segment prefetch files are written as folders but requested with dots, so every hover prefetch 404s on a static host. `scripts/postbuild.mjs` (chained into `npm run build`, also writes `.nojekyll`) copies them to the dotted names.
+- **`app/loading.tsx` removed:** it put the whole page behind a Suspense boundary that only JavaScript resolves, so no-JS visitors saw a skeleton. The start lights replace it.
+- **One console warning remains:** `THREE.Clock … deprecated`, raised inside `@react-three/fiber` 9.8.2 with three 0.187. Not ours to fix; revisit when R3F updates.
+- **PerfGuard** now has two tiers (`full`, `reduced`) and stores nothing (the old one wrote a `fx` localStorage key, outside the rule 3 list).
+- **Latest ship** currently resolves to Cairn (pushed 2 Dec 2026). Projects sharing a repo (devshed, pennywright) tie-break by Livery Wall order.
+
+**Still open before Checkpoint 1**
+1. `scripts/signature.ts` and the 3 signature variants (approval is due at Checkpoint 1).
+2. `scripts/csp.ts` (meta CSP per page) chained after `postbuild`.
+3. Screenshots at 1920×1080 and 768×1024; WebKit and Firefox runs.
+4. `npx lighthouse` ("Part A, laptop") and the `polish-review` pass with a fresh-subagent critique.
+5. Favicon set redrawn as S78; small-caps check on Mona Sans (§7).
+6. The old routes (`/projects`, `/projects/[slug]`, `/certifications`, `/hobby`, `/contact`, `/privacy`, `/terms`, `/thank-you`, 404, error pages) still use the old components and render unstyled against the new stylesheet. They compile and stay reachable; Phase 3 rebuilds them. `/privacy` still mentions Plausible until then.
+7. `/on-track`, `/off-track`, `/calendar`, `/partners` are `noindex` stubs so the menu has no dead links.
+
+**Helmet base shortlist** (Sketchfab public search, downloadable, CC-BY, ≤ 80k triangles; UVs and visor separation can only be checked after download in Part B):
+1. "Racing helmet" by MizuCorp, 38,039 triangles: https://sketchfab.com/3d-models/none-b92c1426837e47778db2487f2c2d7121
+2. "Helmet_full" by Sergey Egelsky, 11,606 triangles: https://sketchfab.com/3d-models/none-71b3fa39a16c4401bced12a1311c5d18
+3. "Hight detail racing helm" by radityoarifn, 49,542 triangles: https://sketchfab.com/3d-models/none-dfa7143333504ec094965276b46e12f4
+
+**Placeholders Part B replaces**
+| Placeholder | Final source |
+|---|---|
+| `components/gl/PlaceholderBust.tsx` | the scanned head GLB (same pivot contract, documented in the file) |
+| `components/gl/PlaceholderHelmet.tsx` | the chosen Sketchfab base, prepared in Blender |
+| `components/sections/Hero2D.tsx` SVG bust and helmet | 24 rendered frames (`HERO_2D_FRAMES` in `lib/shell/head.ts`) and `scripts/helmet-svg.ts` |
+| `components/rive/UiGlyphs.tsx`, `TrackGlyph.tsx`, the CSS visor wipe, the rotate screen glyph | `ui.riv`, `tracks.riv`, `transition.riv`, `rotate.riv` (contract in `lib/rive.ts`) |
+| `lib/shell/audio.ts` synthesised beep and rev | CC0 recordings, credited in `CREDITS.md` |
 
 ---
 

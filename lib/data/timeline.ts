@@ -1,0 +1,147 @@
+/* DRAFT for approval at Checkpoint 2: the /calendar rounds.
+
+   Every round is a dated fact already in the repo: the degree, each role
+   start (build brief §3), certification years (grouped from CERTS),
+   upstream contributions (dates from the hosts' APIs, recorded in
+   data/github.json) and the first public release of featured projects
+   (data/github.json). Nothing is described as merged: the hosts report
+   every upstream change as closed or private.
+
+   Dates are ISO strings: "YYYY" when only the year is known, "YYYY-MM"
+   or "YYYY-MM-DD" otherwise. `end` is null for a single-date round or a
+   role that is current. `track` is the number fed to the Rive track
+   outline (tracks.riv, input `round`); for now it is the round number. */
+
+import { CERTS } from "@/lib/certs";
+import { PROJECTS } from "@/lib/projects";
+import { repoStats, upstreamChange } from "@/lib/github";
+import type { TodoSrini } from "@/lib/todo";
+
+export type TimelineKind = "education" | "role" | "certifications" | "upstream" | "release";
+
+export type TimelineRound = {
+  round: number;
+  label: string;
+  start: string | TodoSrini;
+  end: string | null;
+  result: string;
+  track: number;
+  kind: TimelineKind;
+};
+
+type Draft = Omit<TimelineRound, "round" | "track">;
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/* "Aug 2026" (the CERTS date format) to "2026-08". */
+function certMonth(date: string): string {
+  const [mon, year] = date.split(" ");
+  return `${year}-${String(MONTHS.indexOf(mon) + 1).padStart(2, "0")}`;
+}
+
+function certificationRounds(): Draft[] {
+  const byYear = new Map<string, typeof CERTS>();
+  for (const c of CERTS) byYear.set(c.year, [...(byYear.get(c.year) ?? []), c]);
+  return [...byYear.entries()].map(([year, certs]) => {
+    const months = certs.map((c) => certMonth(c.date)).sort();
+    const first = months[0];
+    const last = months[months.length - 1];
+    return {
+      label: `${year} certifications`,
+      start: first,
+      end: last === first ? null : last,
+      result: `${certs.length} LinkedIn Learning ${certs.length === 1 ? "certification" : "certifications"}: ${certs
+        .map((c) => c.name)
+        .join("; ")}.`,
+      kind: "certifications" as const,
+    };
+  });
+}
+
+/* Upstream dates: the snapshot's createdAt (the API), falling back to the
+   value the API returned when this draft was written. */
+function upstreamDate(host: "github" | "gitlab", repo: string, n: number, recorded: string): string {
+  return upstreamChange(host, repo, n)?.createdAt.slice(0, 10) ?? recorded;
+}
+
+/* First public releases: featured projects whose repository is their own
+   (not a shared monorepo such as devshed or pennywright, whose releases
+   are not the project's), with at least one published release. */
+function releaseRounds(): Draft[] {
+  const shared = new Map<string, number>();
+  for (const p of PROJECTS) if (p.repo) shared.set(p.repo, (shared.get(p.repo) ?? 0) + 1);
+  return PROJECTS.filter((p) => p.featuredOrder !== undefined && p.repo && shared.get(p.repo) === 1)
+    .map((p) => ({ p, first: repoStats(p.repo)?.firstRelease ?? null }))
+    .filter((x) => x.first !== null)
+    .map(({ p, first }) => ({
+      label: `${p.title} first release`,
+      start: first!.publishedAt.slice(0, 10),
+      end: null,
+      result: `First public release of ${p.title} (${first!.tag}).`,
+      kind: "release" as const,
+    }));
+}
+
+const DRAFTS: Draft[] = [
+  {
+    label: "Madras Institute of Technology",
+    start: "2017",
+    end: "2021",
+    result: "B.E. Electronics & Communication, Madras Institute of Technology, Anna University.",
+    kind: "education",
+  },
+  {
+    label: "Granite River Labs",
+    start: "2021-09",
+    end: "2023-06",
+    result: "Joined as DevOps Engineer. Received 2 awards and a promotion at 6 months.",
+    kind: "role",
+  },
+  {
+    label: "Wireshark MR !11008",
+    start: upstreamDate("gitlab", "wireshark/wireshark", 11008, "2023-06-12"),
+    end: null,
+    result: "Contributed a Windows installer for THREAD protocol inspection, packaged with WiX, to Wireshark.",
+    kind: "upstream",
+  },
+  {
+    label: "Thomson Reuters",
+    start: "2023-06",
+    end: "2026-07",
+    result: "Joined as DevOps Engineer.",
+    kind: "role",
+  },
+  {
+    label: "Site Reliability & AI Engineer",
+    start: "2026-07",
+    end: null,
+    result: "Moved to Site Reliability & AI Engineer at Thomson Reuters.",
+    kind: "role",
+  },
+  {
+    label: "Pumpkin PR #3145",
+    start: upstreamDate("github", "Pumpkin-MC/Pumpkin", 3145, "2026-08-29"),
+    end: null,
+    result: "Contributed a fix so vehicle movement honours per-player movement locks in Pumpkin.",
+    kind: "upstream",
+  },
+  {
+    label: "AITrading PR #15",
+    start: "TODO(srini): date AITrading PR #15 was opened (upstream is private)",
+    end: null,
+    result: "Contributed a reworked market-data caching layer to AITrading.",
+    kind: "upstream",
+  },
+  ...certificationRounds(),
+  ...releaseRounds(),
+];
+
+/* Chronological; a TODO date sorts last. Same-month ties keep the order
+   above (degree, role, contribution). */
+function sortKey(start: string): string {
+  return start.startsWith("TODO") ? "9999" : start;
+}
+
+export const TIMELINE: TimelineRound[] = DRAFTS.map((d, i) => ({ d, i }))
+  .sort((a, b) => sortKey(a.d.start).localeCompare(sortKey(b.d.start)) || a.i - b.i)
+  .map(({ d }, i) => ({ ...d, round: i + 1, track: i + 1 }));

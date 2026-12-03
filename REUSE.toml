@@ -18,3 +18,9 @@ SPDX-FileCopyrightText = [
   "2026 Srinivasan Vijayaraghavan <srinivasan.shyam2000@gmail.com>",
 ]
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "app/fonts/MonaSans-VF.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The Mona Sans Project Authors (https://github.com/github/mona-sans)"
+SPDX-License-Identifier = "OFL-1.1"

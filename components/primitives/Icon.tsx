@@ -29,7 +29,12 @@ import {
   FiTerminal,
   FiTrendingUp,
   FiGithub,
+  FiGitlab,
   FiLinkedin,
+  FiMenu,
+  FiVolume2,
+  FiVolumeX,
+  FiX,
   FiZap,
 } from "react-icons/fi";
 
@@ -61,6 +66,7 @@ export const ICONS = {
   externalLink: FiExternalLink,
   gitBranch: FiGitBranch,
   github: FiGithub,
+  gitlab: FiGitlab,
   gitMerge: FiGitMerge,
   globe: FiGlobe,
   hardDrive: FiHardDrive,
@@ -69,6 +75,7 @@ export const ICONS = {
   layers: FiLayers,
   linkedin: FiLinkedin,
   lock: FiLock,
+  menu: FiMenu,
   mail: FiMail,
   mapPin: FiMapPin,
   package: FiPackage,
@@ -77,6 +84,9 @@ export const ICONS = {
   shield: FiShield,
   terminal: FiTerminal,
   trendingUp: FiTrendingUp,
+  volume: FiVolume2,
+  volumeOff: FiVolumeX,
+  x: FiX,
   zap: FiZap,
 } as const;
 
@@ -85,12 +95,14 @@ export type IconToken = keyof typeof ICONS;
 type IconProps = {
   name: string;
   className?: string;
+  /** The one icon scale (PROMPT.md §7 tell 3): 16, 20 or 24 px, 1.5 px stroke. */
+  size?: 16 | 20 | 24;
 };
 
-export default function Icon({ name, className = "h-4 w-4" }: IconProps) {
+export default function Icon({ name, className, size = 20 }: IconProps) {
   const Glyph = (ICONS as Record<string, typeof FiBox | undefined>)[name] ?? FiBox;
   /* Decorative throughout: every icon on this site sits next to a text
-     label that already says the thing. None of them should reach a
-     screen reader. */
-  return <Glyph className={className} aria-hidden="true" />;
+     label (or inside a control with an aria-label) that already says the
+     thing. None of them should reach a screen reader. */
+  return <Glyph className={className} size={size} strokeWidth={1.5} aria-hidden="true" />;
 }
