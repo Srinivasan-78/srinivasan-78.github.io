@@ -48,7 +48,7 @@ export default function OffTrack() {
         const list = PROJECTS.filter((p) => p.group === group);
         if (!list.length) return null;
         return (
-          <section key={group} className="wall section" data-theme={i % 2 ? "dark" : "light"} aria-labelledby={`group-${slug(group)}`}>
+          <section key={group} className="wall section" data-theme="dark" aria-labelledby={`group-${slug(group)}`}>
             <header className="wall__head">
               <h2 className="h-section" id={`group-${slug(group)}`} data-reveal>
                 {group}

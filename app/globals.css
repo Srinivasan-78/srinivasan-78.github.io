@@ -97,9 +97,10 @@
   --z-loader: 70;
 }
 
-/* Section themes: the one colour exception is switching between dark and
-   light sections. Each section sets data-theme; the six colour roles
-   follow it. */
+/* Section themes. Each section sets data-theme and the six colour roles
+   follow it. The whole site is dark: Srinivasan asked for one even format
+   in place of alternating dark and light sections (BUILD_STATE.md). The
+   light roles stay defined for print and in case a section needs them. */
 [data-theme="dark"] {
   --bg: var(--graphite);
   --surface: var(--graphite-raised);
@@ -490,6 +491,26 @@ html.js.is-loading .loader {
 }
 .nav > * {
   pointer-events: auto;
+}
+/* The backing: nothing at the top of a page, where the nav sits on the
+   hero or the page head; the section colour once content scrolls under
+   it. Opacity only. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--graphite);
+  box-shadow: inset 0 -1px rgb(242 244 247 / 0.14);
+  opacity: 0;
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.nav[data-nav-theme="light"]::before {
+  background: var(--offwhite);
+  box-shadow: inset 0 -1px rgb(14 17 22 / 0.14);
+}
+.nav[data-scrolled]::before {
+  opacity: 1;
 }
 .nav[data-nav-theme="light"] {
   --nav-fg: var(--graphite);

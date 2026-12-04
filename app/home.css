@@ -29,8 +29,10 @@
 /* The highlighter reveal: a solid tint bar over each line, scaling away to
    the right (Reveals.tsx). The tint is the text colour mixed into the
    background, so it is opaque and never blue. */
+/* Opacity, not visibility: a heading that has not scrolled into view yet
+   stays in the accessibility tree and in find-in-page. */
 html.js [data-rv="wait"] {
-  visibility: hidden;
+  opacity: 0;
 }
 .rv-line {
   position: relative;
@@ -360,8 +362,7 @@ html.path-3d .swagger__slot {
 .track {
   position: relative;
   padding-block: var(--s-24);
-  /* oklab, not oklch: between two near-greys a hue path drifts pink. */
-  background: color-mix(in oklab, var(--offwhite) calc(var(--p, 0) * 100%), var(--graphite));
+  background: var(--bg);
   color: var(--text);
 }
 .track__strip {

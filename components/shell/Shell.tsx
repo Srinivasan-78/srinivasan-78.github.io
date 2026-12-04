@@ -82,6 +82,9 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       if (bar.current) bar.current.style.transform = `scaleY(${p.toFixed(4)})`;
+      /* Past the top of the page the nav gets its backing, so page text
+         never runs through the mark and the buttons. */
+      document.getElementById("nav")?.toggleAttribute("data-scrolled", window.scrollY > 8);
     };
     const onScroll = () => {
       if (queued) return;

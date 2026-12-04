@@ -12,7 +12,7 @@ const BRAND = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand
 
 export default function Split() {
   return (
-    <section className="split section" data-theme="light" data-split aria-labelledby="split-title">
+    <section className="split section" data-theme="dark" data-split aria-labelledby="split-title">
       <h2 className="sr-only" id="split-title">
         Where to next
       </h2>

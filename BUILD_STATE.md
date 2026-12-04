@@ -335,12 +335,20 @@ Everything Part A can do without the main PC is built, on placeholders, on branc
 | Browser tests | `npm test` | 50 passed, 2 skipped (Chromium desktop and phone). WebKit runs in CI only (`PW_WEBKIT=1` to run it locally); Firefox is not run |
 | Scroll audit | `npm run scroll-audit` | 715 steps over 22 page walks: no dead scroll, no text stuck dim, no sideways scroll, no blank canvas |
 | Script budgets | `npm run pit-wall` | home 418.5 KB of 450; every other route 3 KB or less of 60; loader payload 168 KB; **lazy chart chunk 181.5 KB of 80, over** (decision 1) |
-| Lighthouse | `npm run lighthouse` | "Part A, laptop", software GL, placeholder assets. Desktop: performance 97 to 100. Mobile: performance 86 (home), 89 (`/off-track/`), 95 and 97. Accessibility, best practices and SEO 100 on all eight runs. Not the final numbers: rerun on the main PC |
+| Lighthouse | `npm run lighthouse` | "Part A, laptop", software GL, placeholder assets, 8 routes. Accessibility, best practices and SEO 100 on every run. Performance, desktop: 97 to 100. Mobile: 86 (home), 89 (`/off-track/`), 95 to 99 elsewhere. Not the final numbers: rerun on the main PC. `/thank-you/` is left out: it is `noindex` on purpose, which Lighthouse scores as SEO 66 |
 | Guards | in both workflows | `resume.pdf` SHA-256 `7d1da700d010c078…` unchanged; no `out/devshed`; no third-party request at runtime; only the five storage keys are written |
 
 Hand checks done in a browser: every page at 1440×900 and 390×844, no-JS, reduced motion, lite mode, print preview of `/on-track/`, the longest title and certificate name on a phone, a private project with no GitHub stats, the GitHub API unreachable at build (the committed `data/github.json` is kept), a throttled connection, and going offline after load.
 
 **Found and fixed in this pass:** on a connection so slow that the app's scripts had not arrived, the start lights sat idle with no way out for about 30 s. `components/BootScript.tsx` now shows the red flag itself after 10 s; "Enter lite mode" drops the loader and leaves the server-rendered page, which works without scripts.
+
+### Changes on 4 December 2026 (Srinivasan's review of the dev server)
+
+- **One even format: the whole site is dark.** Srinivasan asked why the site switched between black and white every other section. Every section is now `data-theme="dark"`, the horizontal track no longer fades to off-white halfway, and the nav stays dark. This overrides the brief's alternating dark and light sections (§7 "Theme flips", §10). The light theme tokens stay in `app/globals.css` for print and in case a section needs them later.
+- The nav has a backing once the page scrolls (see "Not done in Part A").
+- Headings waiting for their scroll reveal are hidden with opacity, not visibility, so they stay in the accessibility tree and in find-in-page.
+- `/pit-wall/` holds a screen's height while its telemetry loads, so the footer no longer jumps (layout shift 0.19 to 0).
+- `PART_B_PROMPT.md` at the repo root is the first message to paste into Claude Code on the main PC.
 
 ### Decisions Srinivasan needs to make
 
@@ -396,7 +404,7 @@ Each item is a visible `TODO(srini): …` on the site, or a placeholder asset, u
 - AA contrast sampled from composited pixels in the scroll audit; Rive canvas checks (there are no `.riv` files yet).
 - Screenshots at 1920×1080 and 768×1024, and a Firefox run.
 - The deploy workflow's health check and rollback have never run: they first run on a real deploy. Read the `verify` job in `.github/workflows/deploy.yml` before the first merge to `main`.
-- The nav has no background of its own over inner-page content; it relies on the theme flip. Look at it on the real pages and decide whether it needs a scrim.
+- Done 4 December: the nav gets a solid graphite backing with a hairline once the page scrolls past 8 px, so page text no longer runs through it.
 - Console noise that is not ours: `THREE.Clock` deprecation from `@react-three/fiber` 9.8.2 with three 0.187, and "preloaded but not used" warnings for fonts on a few pages.
 - Mona Sans has no small-caps feature, so the §7 small-caps option is unused.
 - Home loads 418 KB of script against a 450 KB budget. The GLTF and Rive loaders arrive in Part B and have about 32 KB of room; measure with `npm run pit-wall` after adding each.

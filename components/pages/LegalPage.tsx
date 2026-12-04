@@ -57,7 +57,7 @@ export default function LegalPage({ title, lead, updated, sections, cross }: Pro
           <p className="meta">Last updated: {updated}</p>
         </PageHead>
       </section>
-      <section className="section band legal" data-theme="light">
+      <section className="section band legal" data-theme="dark">
         <ol className="legal__list">
           {sections.map((section) => (
             <li key={section.heading} className="legal__item">

@@ -93,7 +93,7 @@ export default function Home() {
         helmet={{ svg: helmetSvg(BRAND, "dive", true), shell: HELMET_SHELL, visor: HELMET_VISOR, view: { w: HELMET_VIEW.w, h: HELMET_VIEW.h } }}
       />
       <Season />
-      <section className="wall section" data-theme="light" aria-labelledby="wall-title">
+      <section className="wall section" data-theme="dark" aria-labelledby="wall-title">
         <header className="wall__head">
           <h2 className="wall__title" id="wall-title" data-reveal>
             Livery wall

@@ -827,6 +827,12 @@
   display: grid;
   gap: var(--s-6);
 }
+/* The monitors arrive after a fetch and are several screens tall. Holding
+   a screen's height while they load keeps the footer below the fold, so it
+   never jumps up and back down (CLS). */
+.pitwall-wrap {
+  min-height: 100svh;
+}
 .pitwall__build {
   display: flex;
   flex-wrap: wrap;
@@ -1044,7 +1050,7 @@
     transition: none !important;
   }
   html.js [data-rv] {
-    visibility: visible !important;
+    opacity: 1 !important;
   }
   .page .section.band,
   .page-head {

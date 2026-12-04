@@ -116,7 +116,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <section className="section project-body band" data-theme="light" aria-labelledby="overview-title">
+        <section className="section project-body band" data-theme="dark" aria-labelledby="overview-title">
           <h2 className="h-sub" id="overview-title">
             Overview
           </h2>
@@ -130,7 +130,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </ul>
         </section>
 
-        <section className="section project-body band" data-theme="light" aria-labelledby="built-title">
+        <section className="section project-body band" data-theme="dark" aria-labelledby="built-title">
           <h2 className="h-section" id="built-title" data-reveal>
             How it is built
           </h2>

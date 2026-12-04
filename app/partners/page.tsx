@@ -33,7 +33,7 @@ export default function Partners() {
         <PageHead title="Teams & upstream." lede="Where I’ve worked, and code I’ve contributed to other people’s projects." />
       </section>
 
-      <section className="section band partners-list" data-theme="light" aria-labelledby="teams-title">
+      <section className="section band partners-list" data-theme="dark" aria-labelledby="teams-title">
         <h2 className="h-section" id="teams-title" data-reveal>
           Teams
         </h2>

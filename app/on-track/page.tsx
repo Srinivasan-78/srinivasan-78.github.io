@@ -134,7 +134,7 @@ export default function OnTrack() {
         })}
       </section>
 
-      <section className="section school band" data-theme="light" aria-labelledby="school-title">
+      <section className="section school band" data-theme="dark" aria-labelledby="school-title">
         <h2 className="h-section" id="school-title" data-reveal>
           Education
         </h2>
@@ -173,7 +173,7 @@ export default function OnTrack() {
         </ul>
       </section>
 
-      <section className="section certs band" id="certifications" data-theme="light" aria-labelledby="certs-title">
+      <section className="section certs band" id="certifications" data-theme="dark" aria-labelledby="certs-title">
         <h2 className="h-section" id="certs-title" data-reveal>
           {CERTS.length} certifications
         </h2>
@@ -217,7 +217,7 @@ export default function OnTrack() {
         </details>
       </section>
 
-      <section className="section auth band" data-theme="light" aria-labelledby="auth-title">
+      <section className="section auth band" data-theme="dark" aria-labelledby="auth-title">
         <h2 className="h-section" id="auth-title" data-reveal>
           Work authorization
         </h2>

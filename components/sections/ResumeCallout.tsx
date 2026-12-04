@@ -5,7 +5,7 @@ import { RESUME_HREF } from "@/lib/nav";
    animates the clip-path once, on entry). One CTA, and it is the primary. */
 export default function ResumeCallout() {
   return (
-    <section className="resume section band" data-theme="light" data-visor-open aria-labelledby="resume-title">
+    <section className="resume section band" data-theme="dark" data-visor-open aria-labelledby="resume-title">
       <h2 className="resume__title" id="resume-title" data-reveal>
         The short version.
       </h2>

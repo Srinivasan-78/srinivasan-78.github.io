@@ -88,25 +88,12 @@ export default function HomeMotion() {
             end: "bottom bottom",
             scrub: true,
             invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              /* The colour crosses quickly through the middle, where neither
-                 text colour would have contrast, and the theme flips there. */
-              track.style.setProperty("--p", gsap.utils.clamp(0, 1, (self.progress - 0.4) / 0.2).toFixed(3));
-              const theme = self.progress > 0.5 ? "light" : "dark";
-              if (track.dataset.theme === theme) return;
-              track.classList.add("theme-switching");
-              track.dataset.theme = theme;
-              requestAnimationFrame(() => track.classList.remove("theme-switching"));
-              window.dispatchEvent(new Event("s78:theme"));
-            },
           },
         });
         undo.push(() => {
           ScrollTrigger.removeEventListener("refreshInit", size);
           track.classList.remove("is-live");
-          track.dataset.theme = "dark";
           track.style.removeProperty("--travel");
-          track.style.removeProperty("--p");
         });
       }
 
