@@ -19,9 +19,6 @@ export type Profile = {
   location: string;
   locationShort: string;
   email: string;
-  phone: string;
-  /** The phone number in `tel:` form, which is not the displayed form. */
-  phoneHref: string;
   linkedin: { url: string; handle: string };
   github: { url: string; handle: string };
   website: { url: string; host: string };
@@ -32,13 +29,11 @@ export type Profile = {
 
 export const PROFILE: Profile = {
   name: "Srinivasan Vijayaraghavan",
-  role: "DevOps / Site Reliability Engineer",
-  roleShort: "DevOps Engineer",
-  location: "Bangalore, India",
-  locationShort: "Bangalore, IN",
+  role: "Site Reliability & AI Engineer",
+  roleShort: "SRE & AI Engineer",
+  location: "India",
+  locationShort: "IN",
   email: "srinivasan.shyam2000@gmail.com",
-  phone: "+91 97910 25934",
-  phoneHref: "tel:+919791025934",
   linkedin: {
     url: "https://www.linkedin.com/in/srini-solution-architect/",
     handle: "srini-solution-architect",
@@ -96,13 +91,21 @@ export type Stat = {
   label: string;
 };
 
+/* Only numbers the brief allows (rule 2): years of experience, counts of
+   public things and the certifications. Work-outcome figures (microservice
+   counts, data-integrity percentages) are not stated anywhere on the site.
+   Years are counted from the first role (Sep 2021) at build time. */
+const CAREER_START = new Date(Date.UTC(2021, 8, 1));
+
+function fullYearsSince(start: Date, now: Date = new Date()): number {
+  let years = now.getUTCFullYear() - start.getUTCFullYear();
+  if (now.getUTCMonth() < start.getUTCMonth()) years -= 1;
+  return Math.max(0, years);
+}
+
 export const STATS: Stat[] = [
-  { value: 5, suffix: " Years", label: "Keeping production running at scale" },
-  { value: 15, suffix: "+", label: "Microservices architected & maintained" },
+  { value: fullYearsSince(CAREER_START), suffix: " Years", label: "Keeping production running since 2021" },
   { value: CERTS.length, label: "Verified industry credentials earned" },
-  { value: 2, suffix: " Clouds", label: "Deep production experience (AWS & Azure)" },
-  { value: 100, suffix: "%", label: "Data integrity held across same-region & cross-region Azure DR migrations" },
-  { value: 17, suffix: " Languages", label: "Parsed by repo2graph, his open-source MCP server for AI coding agents" },
 ];
 
 /* The credentials the closing banner states plainly. They carried a
@@ -131,7 +134,7 @@ export const TRUST_MARKS: string[] = [
 export const HOME_COPY = {
   eyebrow: `${PROFILE.name} · ${PROFILE.role} · ${PROFILE.locationShort}`,
   headline: "I build infrastructure that makes shipping software feel easy.",
-  bio: "Five years automating releases, cloud migrations, and disaster recovery across AWS and Azure. At Thomson Reuters I own release, upgrade and disaster-recovery automation for a multitenant Azure platform of 15+ microservices, built on GitHub Actions, Ansible and Datadog. I design resilient systems so engineering teams can focus on building products, not fighting deployments.",
+  bio: "I'm a Site Reliability & AI Engineer at Thomson Reuters, where I joined as a DevOps Engineer in June 2023. I own end-to-end CI/CD, configuration management and disaster-recovery automation for production microservices across AWS and Azure: GitHub Actions automation, automated rollback and recovery pipelines, and Datadog dashboards and alerting built into the pipelines. Before that I built CI/CD and deployment tooling from scratch at Granite River Labs.",
 
   /* The open-source side of the same discipline. Split around the one
      inline link rather than stored as markup, so the sentence survives
@@ -178,20 +181,6 @@ export const HOME_COPY = {
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
-/* The two builds that lead the index, in order. Kept as slugs rather than a
-   flag on the project so the running order is one edit in one place, and a
-   slug that no longer exists simply drops out instead of rendering an empty
-   card. */
-export const FEATURED_SLUGS: string[] = ["self-healing-deployment", "repo2graph"];
-
-export const FEATURED_LABELS: string[] = [
-  "Featured Flagship Build",
-  "Highlighted Build — AI & Code Intelligence",
-];
-
-/** Used for a featured slot beyond the two that have their own label. */
-export const FEATURED_LABEL_FALLBACK = "Highlighted Build";
-
 export const PROJECTS_COPY = {
   metaTitle: "Projects",
   metaDescription:
@@ -201,7 +190,7 @@ export const PROJECTS_COPY = {
   body: `${PROJECTS.length} platform orchestrators, deployment tools, and cloud utilities. Designed to solve real infrastructure problems and tested in production.`,
   statTotalSuffix: "Total Builds",
   statDemosSuffix: "Live Hosted Deployments",
-  statTested: "100% Tested Architecture",
+  statTested: "Tested Architecture",
   searchPlaceholder: "Search by project name, technology (e.g. Docker, Ansible, Python, Azure)...",
   clearLabel: "Clear",
   allFilterLabel: "All",
@@ -293,7 +282,6 @@ export const CERTIFICATIONS_COPY = {
 
 export type ContactIconToken =
   | "mail"
-  | "phone"
   | "linkedin"
   | "github"
   | "globe"
@@ -324,15 +312,6 @@ export const CONTACT_METHODS: ContactMethod[] = [
     action: "Copy",
     icon: "mail",
     copyable: true,
-  },
-  /* Phone — as published on the résumé. */
-  {
-    id: "phone",
-    label: "Phone",
-    value: PROFILE.phone,
-    href: PROFILE.phoneHref,
-    action: "Call ↗",
-    icon: "phone",
   },
   {
     id: "linkedin",
@@ -455,7 +434,7 @@ export const CONTACT_COPY = {
   heading: "Let’s work together.",
   body: "Whether you’re hiring for a senior DevOps, Site Reliability, Cloud Architecture or AI developer-tooling role, or want to talk through an infrastructure challenge, feel free to reach out.",
   /* The résumé's own contact line, repeated verbatim under the lead. */
-  contactLine: `${PROFILE.location} · ${PROFILE.phone} · ${PROFILE.email}`,
+  contactLine: `${PROFILE.location} · ${PROFILE.email}`,
   formHeading: "Send a Message",
   formBody: "Fill in your details below. Messages go straight to my primary inbox.",
   responseLabel: "Response Time",
@@ -537,10 +516,10 @@ export type LegalSection = {
 export const PRIVACY_COPY = {
   metaTitle: "Privacy Policy",
   metaDescription:
-    "What this site stores, and how the contact form and analytics look after your data.",
+    "What this site stores in your browser, and what happens to a message you send through the contact form.",
   eyebrow: "Legal & Privacy",
   heading: "Privacy Policy",
-  updated: "18 August 2026",
+  updated: "3 December 2026",
   updatedPrefix: "Last updated:",
   lead:
     "This is a personal portfolio, and your visit stays refreshingly simple. It’s a static site with no application server, no user accounts and no database behind it. Below is exactly what happens to your data when you visit.",
@@ -555,38 +534,28 @@ export const PRIVACY_COPY = {
     {
       heading: "What the site stores in your browser",
       paragraphs: [
-        "The site sets no tracking cookies and no advertising cookies. It keeps only lightweight UI preferences and tab state on your own device:",
+        "The site sets no cookies of any kind, so there is no cookie notice. It keeps five small flags on your own device, and each one only makes the site behave the way you left it:",
         "Your browser keeps these locally, and you can clear them any time through its site-data settings. Nothing here identifies you or leaves your device.",
       ],
       bullets: [
-        {
-          label: "Notice dismissal (localStorage)",
-          text: "remembers that you closed the privacy notice, so it is not shown on every page.",
-        },
-        {
-          label: "Theme & effects tier (localStorage)",
-          text: "remembers your light/dark palette choice and, for seven days, any automatic frame-rate step-down.",
-        },
-        {
-          label: "Search & form draft (sessionStorage)",
-          text: "keeps your active project filter and unsent contact message for the current tab session.",
-        },
+        { label: "Sound (localStorage, s78-mute)", text: "remembers that you muted the site’s sounds." },
+        { label: "Reaction test best (localStorage, s78-best)", text: "keeps your best time in the hidden reaction test, if you find it." },
+        { label: "Lite mode (sessionStorage, s78-lite)", text: "remembers for this tab that you chose the version without 3D." },
+        { label: "Repeat visit (sessionStorage, s78-visit)", text: "shortens the start-lights sequence after the first page of a visit." },
+        { label: "Hint shown (sessionStorage, s78-hint)", text: "remembers that the “Hold to see the helmet” hint has already appeared." },
       ],
     },
     {
-      heading: "Analytics",
+      heading: "No analytics",
       paragraphs: [
-        "Site traffic is measured with Plausible Analytics, a privacy-focused, cookieless analytics service. Plausible does not set cookies, does not collect personal data, and does not track visitors across sites or over time. It records aggregate counts only: page URL, referrer, country, and the general browser and device type. Every visitor stays anonymous, and the numbers serve one purpose: telling me which pages are useful.",
-        "Plausible processes this data in the EU. Their privacy policy is at plausible.io/privacy ↗. If you run a content blocker the analytics script just doesn’t load, and the site works exactly the same.",
-      ],
-      links: [
-        { label: "plausible.io/privacy ↗", href: "https://plausible.io/privacy", external: true },
+        "There is no analytics on this site at all: no visitor counting, no tracking scripts, no advertising pixels and no third-party trackers. I do not know who visits or which pages they read.",
+        "While you browse, your browser talks only to this site. The fonts, 3D files and scripts are all served from the same address, and nothing is fetched from another company’s servers. The one exception is the contact form, and only when you press Send.",
       ],
     },
     {
       heading: "The contact form",
       paragraphs: [
-        "The contact form is handled by Formspree, a third-party form service. When you submit it, the name, email address, and message you typed are sent to Formspree, which forwards them to my email inbox and retains a copy in its own dashboard.",
+        "The contact form is handled by Formspree, a third-party form service. Nothing is sent while you type. Only when you press Send do the three fields (your name, email address and message) go to Formspree, which forwards them to my email inbox and keeps a copy in its own dashboard.",
         "Formspree’s own privacy policy is at formspree.io/legal/privacy-policy ↗. If you would rather not use a third-party form at all, email me directly instead.",
       ],
       bullets: [

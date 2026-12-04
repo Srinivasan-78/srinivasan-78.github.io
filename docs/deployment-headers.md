@@ -45,7 +45,7 @@ Keep GitHub Pages as the origin; add Cloudflare (free plan) as a proxy.
 
 | Header | Value | Why |
 |---|---|---|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://plausible.io; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests` | Restricts every resource type to same-origin + Plausible; kills framing, `<base>` hijacking, and plugins. |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests` | Restricts every resource type to same-origin + Plausible; kills framing, `<base>` hijacking, and plugins. |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | Forces HTTPS for 2 years across all subdomains; preload-list eligible. |
 | `X-Frame-Options` | `DENY` | Clickjacking; belt-and-braces with `frame-ancestors`. |
 | `X-Content-Type-Options` | `nosniff` | Stops MIME sniffing. |
@@ -76,7 +76,7 @@ Its contents:
 
 ```
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://plausible.io; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff

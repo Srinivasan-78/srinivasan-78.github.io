@@ -1,0 +1,78 @@
+name: CI
+
+# Every pull request is built and checked the way the brief's §17 asks:
+# types, lint, the static export, the tell audit, the link check, the
+# browser tests and the scroll audit. The pit wall numbers are written last,
+# from those results, and gate the JavaScript budgets.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+
+      # Public data only, with the workflow's own read token, so the
+      # telemetry charts build from real contribution data.
+      - run: npx tsx scripts/fetch-github.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: npm run build
+
+      # The guards from rule 5 and rule 7: the resume is byte-for-byte the
+      # committed file, and this repo never ships a /devshed folder.
+      - name: Resume and route guards
+        run: |
+          cmp public/resume.pdf out/resume.pdf
+          test ! -e out/devshed
+
+      - run: npm run audit
+      - run: npm run links
+
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm test
+      - run: npm run scroll-audit
+
+      # Other people's servers can be down or refuse robots, so this one
+      # reports without failing the pull request.
+      - name: External links
+        run: npm run links -- --external
+        continue-on-error: true
+
+      # Last, so the file carries the results above.
+      - name: Pit wall (budget gate)
+        if: always()
+        run: npm run pit-wall -- --gate
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: checks
+          path: |
+            .cache/scroll-audit/
+            .cache/*.json
+            out/pit-wall.json
+            test-results/
+          retention-days: 14

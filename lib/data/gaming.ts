@@ -436,7 +436,7 @@ export const PURSUITS: Pursuit[] = [
   {
     id: "puzzles",
     title: "Puzzles",
-    body: "The reason the first two segments below are puzzle and detective games. Perspective tricks, locked rooms, a case with enough evidence to actually solve it.",
+    body: "The reason the first two genres in the library below are puzzle and detective games. Perspective tricks, locked rooms, a case with enough evidence to actually solve it.",
     icon: "key",
   },
 ];

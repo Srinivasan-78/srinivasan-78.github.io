@@ -1,126 +1,30 @@
-const BOOT_SCRIPT = `
-(function(){
-  // Marks that scripting is live. The scroll-reveal transition in
-  // globals.css starts its elements at opacity 0 and relies on an
-  // IntersectionObserver to turn them on, so without this flag a visitor
-  // with JS blocked or broken would get a page of invisible headings.
-  // Scoped to html.js, set here before paint, so no-JS simply skips the
-  // animation and shows the content.
-  document.documentElement.classList.add('js');
+/* Runs before first paint (it is the first child of <body>; App Router does
+   not reliably execute a raw inline script in <head>). It decides, from
+   flags only, everything the first frame depends on, and writes classes on
+   <html> (PROMPT.md §6 "No flash on load", §12, §16b):
 
-  // Resolve the theme before the first paint. An explicit choice, once
-  // made, outranks the OS setting for good; until then the OS decides.
-  // The attribute is always written, so the CSS never has to duplicate
-  // the dark palette behind a prefers-color-scheme query.
-  try {
-    var stored = localStorage.getItem('theme');
-    var theme = (stored === 'light' || stored === 'dark')
-      ? stored
-      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {
-    // Private-mode localStorage throws. Light is the server-rendered
-    // default, so leaving the attribute unset lands on the same palette.
-  }
+   js            scripting is live (the loader only shows with this)
+   is-loading    the start lights run; the page behind is inert
+   path-2d|3d    phones (≤ 767 px wide or ≤ 500 px tall), lite mode and
+                 browsers without WebGL2 get the 2D path; no WebGL context
+                 is ever created on it
+   lite          lite mode chosen this session (sessionStorage s78-lite)
+   rm            prefers-reduced-motion
+   muted         the visitor muted sounds (localStorage s78-mute)
+   repeat        a prior visit this session (sessionStorage s78-visit)
+   data-fx       "reduced" 3D on ≤ 4 cores with a < 768 px screen
 
-  // Decide the effects budget before the first paint, so the stylesheet
-  // and the first client render both see it rather than correcting
-  // towards it a frame later. See lib/usePerfTier.ts for what the three
-  // tiers mean and why the decision is split between here and the
-  // framerate watchdog.
-  //
-  // Every input below is a HINT, not a measurement — none of them can
-  // tell you a machine is slow, only that it is likely to be. They pick
-  // the tier the page STARTS at; PerfGuard corrects it from real frames.
-  try {
-    var mq = window.matchMedia;
-    var n = navigator;
-    var tier = null;
+   It also carries the failsafe for a connection so slow that the app's own
+   scripts have not arrived after 10 s (§9 red flag, §7 "never an endless
+   spinner"). Until React is running nothing else can act, so this shows the
+   server-rendered red flag itself: "Enter lite mode" drops the loader and
+   leaves the server-rendered page, which is complete without scripts;
+   "Keep waiting" keeps the lights. Once the loader's controller mounts it
+   sets window.__s78live and this stands down.
 
-    // A remembered demotion outranks the hints: if this machine has
-    // already been measured dropping frames, it should not have to
-    // prove it again on every visit. Seven days, because a laptop that
-    // stuttered while a build was running is not a slow laptop.
-    try {
-      var saved = (localStorage.getItem('fx') || '').split(':');
-      if (saved.length === 2 && Date.now() - Number(saved[1]) < 6048e5) {
-        if (saved[0] === 'lite' || saved[0] === 'off') tier = saved[0];
-      }
-    } catch (e) {}
+   Storage keys are the §2 rule 3 list only. */
+const BOOT = `(function(){var d=document.documentElement,c=d.classList,w=window,n=navigator,m=function(q){return w.matchMedia(q).matches},s,l;c.add('js','is-loading');try{s=sessionStorage;l=localStorage}catch(e){}var lite=s&&s.getItem('s78-lite')==='1';if(lite)c.add('lite');if(m('(prefers-reduced-motion: reduce)'))c.add('rm');if(l&&l.getItem('s78-mute')==='1')c.add('muted');if(s){if(s.getItem('s78-visit'))c.add('repeat');s.setItem('s78-visit','1')}c.add(lite||!w.WebGL2RenderingContext||m('(max-width: 767px), (max-height: 500px)')?'path-2d':'path-3d');d.setAttribute('data-fx',n.hardwareConcurrency<=4&&Math.min(screen.width,screen.height)<768?'reduced':'full');if('serviceWorker'in n&&location.hostname!=='localhost')w.addEventListener('load',function(){(w.requestIdleCallback||setTimeout)(function(){n.serviceWorker.register('/sw.js').catch(function(){})})});setTimeout(function(){if(w.__s78live)return;var f=d.querySelector('#redflag');if(!f||(s&&s.getItem('s78-lite')!=null)){c.remove('is-loading');return}f.hidden=false;var k=f.querySelector('[data-redflag=wait]');k&&k.focus();f.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-redflag]');if(!b||w.__s78live)return;var x=b.getAttribute('data-redflag')==='lite';s&&s.setItem('s78-lite',x?'1':'0');f.hidden=true;if(x){c.add('lite','path-2d');c.remove('is-loading','path-3d')}}},10000)})();`;
 
-    if (!tier) {
-      // Reduced motion and Save-Data are explicit requests, not guesses.
-      // Both already meant "no canvas" elsewhere on the site; this is
-      // the same answer stated in one place.
-      if ((mq && mq('(prefers-reduced-motion: reduce)').matches) ||
-          (n.connection && n.connection.saveData)) {
-        tier = 'off';
-      } else if (
-        // Four cores or less, four gigabytes or less, or a touch
-        // primary pointer. The pointer test is not about input: a phone
-        // is the most common slow GPU on the web, and the effects that
-        // cost the most are the ones that react to a pointer it does
-        // not have.
-        (n.hardwareConcurrency > 0 && n.hardwareConcurrency <= 4) ||
-        (n.deviceMemory > 0 && n.deviceMemory <= 4) ||
-        (mq && mq('(pointer: coarse)').matches)
-      ) {
-        tier = 'lite';
-      } else {
-        tier = 'full';
-      }
-    }
-
-    document.documentElement.setAttribute('data-fx', tier);
-  } catch (e) {
-    // Anything unexpected lands on the middle tier rather than the top
-    // one. A visitor who gets a slightly quieter page because a feature
-    // probe threw has lost nothing they can name; the reverse is a
-    // machine being handed five shaders it cannot draw.
-    document.documentElement.setAttribute('data-fx', 'lite');
-  }
-
-  // Register the Stale-While-Revalidate Service Worker asynchronously on idle.
-  // Never blocks paint or hydration; skipped on localhost for dev hygiene.
-  if ('serviceWorker' in navigator && window.location.hostname !== 'localhost') {
-    window.addEventListener('load', function() {
-      var register = function() {
-        navigator.serviceWorker.register('/sw.js').catch(function() {});
-      };
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(register);
-      } else {
-        setTimeout(register, 1500);
-      }
-    });
-  }
-})();
-`;
-
-/* Three jobs, all of which have to happen before the first paint.
-
-   One: set html.js, which is what gates the scroll-reveal transition.
-   Without it a visitor with JS blocked would get a page of invisible
-   headings, so the animation is scoped to html.js and no-JS simply
-   shows the content.
-
-   Two: set data-theme. <html> ships from the server with no attribute,
-   which the stylesheet reads as light — so light is what a no-JS
-   visitor gets, unchanged. This script is what upgrades that to the
-   visitor's stored choice, or to their OS preference if they have not
-   made one, and it runs before anything is painted, so neither shows
-   as a flash.
-
-   Three: set data-fx, the effects budget. It belongs here and not in a
-   client component for the same reason the theme does — the stylesheet
-   keys off it, so it has to be on <html> before anything is painted or
-   the page visibly sheds decoration a frame after arriving, which looks
-   exactly like the stutter it exists to prevent. lib/usePerfTier.ts
-   documents the tiers; components/primitives/PerfGuard.tsx corrects the
-   guess from measured frames.
-
-   Note it renders inside <body>, not <head> — App Router does not
-   reliably execute a raw inline <script> placed in <head>. */
 export default function BootScript() {
-  return <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />;
+  return <script dangerouslySetInnerHTML={{ __html: BOOT }} />;
 }

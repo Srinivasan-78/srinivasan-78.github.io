@@ -11,15 +11,14 @@ export const dynamic = "force-static";
    iOS reads apple-touch-icon.png instead, which is declared in the layout. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Srinivasan Vijayaraghavan — DevOps / Site Reliability Engineer",
+    name: "Srinivasan Vijayaraghavan · Site Reliability & AI Engineer",
     short_name: "Srinivasan V",
-    description:
-      "DevOps / Site Reliability Engineer specializing in cloud infrastructure, reliability, release automation, and AI developer tooling across Azure and AWS.",
+    description: "The portfolio of Srinivasan Vijayaraghavan, Site Reliability & AI Engineer.",
     start_url: "/",
     display: "browser",
-    // Matches the <meta name="theme-color"> in the layout and --paper.
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    // Graphite: matches theme-color in the layout and --graphite.
+    background_color: "#0e1116",
+    theme_color: "#0e1116",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

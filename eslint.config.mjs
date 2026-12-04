@@ -9,7 +9,8 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ["out/**", "worker/**", ".next/**"],
+    // .claude/** holds local-only third-party skills (PROMPT.md Phase −1); not site code.
+    ignores: ["out/**", "worker/**", ".next/**", ".claude/**"],
   },
 ];
 
