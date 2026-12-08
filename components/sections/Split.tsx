@@ -1,14 +1,11 @@
 import Btn from "@/components/ui/Btn";
-import { helmetSvg } from "@/lib/livery";
+import { HEAD_FRAMES } from "@/lib/hero/headFrames";
 
 /* Section 5 (§10): the choice. ON TRACK and OFF TRACK slide in from
-   opposite sides (HomeMotion); behind them a side view of the head
-   crossfades to the #78 helmet at the same angle as you scroll.
-
-   PLACEHOLDER art: both side views are drawn in code. Part B replaces them
-   with the two renders from scripts/render-helmets.ts (bare head and
-   helmet, from the scan), same box, same crossfade. */
-const BRAND = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand", palette: 0 } };
+   opposite sides (HomeMotion); behind them the hold frame of his head
+   crossfades to the cel-shaded #78 helmet fitted over it, as you scroll.
+   The helmet image is pre-rendered by scripts/render-helmets.ts over the
+   same hold frame, so this works identically on both paths. */
 
 export default function Split() {
   return (
@@ -16,14 +13,29 @@ export default function Split() {
       <h2 className="sr-only" id="split-title">
         Where to next
       </h2>
-      <div className="split__art" aria-hidden="true" data-placeholder="side-renders">
-        <svg className="split__head" viewBox="0 0 400 340" fill="none">
-          <path
-            d="M96 300c-6-34-30-52-30-104 0-84 56-150 140-150 76 0 128 52 132 118 2 10 16 30 20 44 2 8-6 10-18 12l2 22c0 8-6 12-14 12l-4 18c-4 16-18 24-40 24-12 0-22-2-30-4l6 40Z"
-            fill="currentColor"
+      <div className="split__art" aria-hidden="true">
+        <picture className="split__head">
+          <source type="image/avif" srcSet={`${HEAD_FRAMES.desktop.hold}.avif`} />
+          <img
+            src={`${HEAD_FRAMES.desktop.hold}.webp`}
+            width={HEAD_FRAMES.desktop.width}
+            height={HEAD_FRAMES.desktop.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
           />
-        </svg>
-        <div className="split__helmet" dangerouslySetInnerHTML={{ __html: helmetSvg(BRAND, "split", true) }} />
+        </picture>
+        <picture className="split__helmet">
+          <source type="image/avif" srcSet="/img/head/helmet-over.avif" />
+          <img
+            src="/img/head/helmet-over.webp"
+            width={HEAD_FRAMES.desktop.width}
+            height={HEAD_FRAMES.desktop.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
       <div className="split__half split__half--on">
         <h3 className="split__title">

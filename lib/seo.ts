@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/nav";
+import { HELMET_RENDERS } from "@/lib/data/helmetRenders";
+import { PROJECTS } from "@/lib/projects";
 
 export const SITE_NAME = "Srinivasan Vijayaraghavan";
 export const SITE_ROLE = "Site Reliability & AI Engineer";
@@ -9,6 +11,22 @@ const OG_IMAGE = {
   width: 1200,
   height: 630,
   alt: `${SITE_NAME}, ${SITE_ROLE}`,
+};
+
+/* Per-page social cards from scripts/render-helmets.ts (the #78 helmet and
+   the page title), keyed by canonical path. Each project page has its own,
+   the helmet in that project's livery (a new project needs the script run
+   once). Other pages use /og.png. */
+const OG_PAGES: Record<string, string> = {
+  "/on-track/": "/img/og/on-track.png",
+  "/off-track/": "/img/og/off-track.png",
+  "/calendar/": "/img/og/calendar.png",
+  "/partners/": "/img/og/partners.png",
+  "/pit-wall/": "/img/og/pit-wall.png",
+  /* Only projects that have been rendered, so a new project never points at a missing card. */
+  ...Object.fromEntries(
+    PROJECTS.filter((p) => HELMET_RENDERS.has(p.slug)).map((p) => [`/projects/${p.slug}/`, `/img/og/projects/${p.slug}.png`]),
+  ),
 };
 
 /* Next replaces the parent `openGraph` object wholesale rather than merging
@@ -34,6 +52,8 @@ export function pageMetadata({
 }): Metadata {
   const fullTitle = `${title} · ${SITE_NAME}`;
   const canonical = path === null ? null : path === "" ? "/" : path.endsWith("/") ? path : `${path}/`;
+  const card = canonical && !noindex && OG_PAGES[canonical];
+  const image = card ? { ...OG_IMAGE, url: card, alt: `${title}: ${SITE_NAME}, ${SITE_ROLE}` } : OG_IMAGE;
 
   return {
     title: fullTitle,
@@ -46,13 +66,13 @@ export function pageMetadata({
       title: fullTitle,
       description,
       ...(canonical === null ? {} : { url: canonical }),
-      images: [OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [OG_IMAGE.url],
+      images: [image.url],
     },
   };
 }

@@ -13,6 +13,7 @@ import { imagesFor } from "@/lib/data/images";
 import { HOME_COPY, PROFILE } from "@/lib/data/profile";
 import { SITE_URL, SOCIALS } from "@/lib/nav";
 import { SITE_NAME, SITE_ROLE } from "@/lib/seo";
+import { HEAD_FRAMES } from "@/lib/hero/headFrames";
 
 /* Two families, both self-hosted (PROMPT.md §7, tell 2). next/font
    downloads Titillium Web at build time and serves it from this origin, so
@@ -98,7 +99,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#person`,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
-      image: `${SITE_URL}/og.png`,
+      image: `${SITE_URL}${HEAD_FRAMES.desktop.hold}.webp`,
       jobTitle: SITE_ROLE,
       email: `mailto:${PROFILE.email}`,
       address: { "@type": "PostalAddress", addressCountry: "IN" },

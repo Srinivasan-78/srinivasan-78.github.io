@@ -24,3 +24,14 @@ path = "app/fonts/MonaSans-VF.woff2"
 precedence = "override"
 SPDX-FileCopyrightText = "2022 The Mona Sans Project Authors (https://github.com/github/mona-sans)"
 SPDX-License-Identifier = "OFL-1.1"
+
+# "Hight detail racing helm" by radityoarifn (Sketchfab), CC BY 4.0, modified
+# by scripts/prep-helmet.ts (see CREDITS.md for the list of changes).
+[[annotations]]
+path = "public/models/helmet.glb"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "radityoarifn (https://sketchfab.com/radityoarifn)",
+  "2026 Srinivasan Vijayaraghavan <srinivasan.shyam2000@gmail.com> (modifications)",
+]
+SPDX-License-Identifier = "CC-BY-4.0"

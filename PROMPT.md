@@ -1,7 +1,7 @@
-# srinidevops.com, F1 Edition: final build prompt (v8)
+# srinidevops.com, F1 Edition: final build prompt (v13)
 
-> **How to run:** unzip `srinidevops-f1-bundle.zip` into the root of `github.com/Srinivasan-78/srinivasan-78.github.io` (it adds this file as `PROMPT.md` and 38 skills in `.claude/skills/`), then open Claude Code there (start it after unzipping, so the skills load), and say: *"Read PROMPT.md and start with Phase −1."*
-> **Split across two machines:** say *"Read PROMPT.md and start Part A."* on a laptop with no MCP servers or 3D apps, and later *"Read PROMPT.md and BUILD_STATE.md, then start Part B."* on the main machine (see "Two-machine mode" in §5).
+> **How to run:** unzip `srinidevops-f1-bundle.zip` into the root of `github.com/Srinivasan-78/srinivasan-78.github.io` (it adds this file as `PROMPT.md`, 38 skills in `.claude/skills/` and the head clip in `assets-src/head/`), then open Claude Code there (start it after unzipping, so the skills load), and say: *"Read PROMPT.md and start with Phase −1."*
+> **Split across two machines:** say *"Read PROMPT.md and start Part A."* on a laptop with no MCP servers or 3D apps, then *"Read PROMPT.md and BUILD_STATE.md, then start Part B1."* on the same laptop with a few light tools, and finally *"…then start Part B2."* on the main machine (see "Two-machine mode" in §5).
 > Claude Code works in phases and **stops at every checkpoint** for Srinivasan's approval. Nothing is pushed to `main` or deployed without an explicit "go".
 
 **Contents:**
@@ -208,10 +208,10 @@ Run `claude mcp list` at the start. Report any missing server and carry on with 
 |---|---|---|
 | **Context7** | Version-specific docs for R3F, drei, postprocessing, Theatre.js, GSAP, Lenis and the Rive runtime | Query it before writing code against any of these libraries. |
 | **Next.js DevTools MCP** | Inspecting routes, build and runtime errors on the running Next.js 16 dev server | Also read `node_modules/next/dist/docs/` for the installed version before coding. Keep and commit the generated `<!-- BEGIN:nextjs-agent-rules -->` block. |
-| **Blender MCP** | Head model inspection, cleanup and pivot; helmet base prep (UVs, separate visor mesh, origin, scale, GLB export); fitting the helmet to the head at the neck pivot | Blender must be running with the MCP add-on started. If it isn't reachable, pause the 3D-asset tasks, carry on with other work and report. Only one agent drives Blender at a time. Keep source files out of git (or use Git LFS); commit only optimised GLBs. |
+| **Blender MCP** | Optional, helmet only: base prep (UVs, separate visor mesh, origin, scale, GLB export) when the chosen Sketchfab model needs it. Not used for the head, which is a frame sequence from his clip (§13). | Blender must be running with the MCP add-on started. If it isn't reachable, pause the 3D-asset tasks, carry on with other work and report. Only one agent drives Blender at a time. Keep source files out of git (or use Git LFS); commit only optimised GLBs. |
 | **Sketchfab MCP** | Finding the helmet base model | Downloadable, licence CC0 or CC-BY only (attribution in `CREDITS.md`), clean UVs, ≤ 80k triangles (§15). Shortlist 3 at a checkpoint and let Srinivasan pick. |
 | **Rive MCP (official, inside the Rive desktop app)** | Building `.riv` files: UI, transition, track outlines, helmet icon, rotate screen, 404 gravel trap | The Rive app must be open. If it isn't reachable, pause the Rive tasks, ship same-size static SVG placeholders, carry on and report. Only one agent drives Rive at a time. |
-| **Three.js DevTools MCP** | Live tuning of materials, lights, shaders and camera; draw-call and memory inspection | Copy every tuned value back into code. Nothing lives only in the browser. |
+| **Three.js DevTools MCP** | Live tuning of materials, lights, shaders and camera; fitting the helmet over the hold frame of the head clip (§13); draw-call and memory inspection | Copy every tuned value back into code. Nothing lives only in the browser. |
 | **Playwright MCP** | Visual QA and flows; all browsing and page lookups | Screenshots at 1440×900, 1920×1080, 768×1024, 390×844, plus a phone in landscape. Flows: loader → hero, menu, page transitions, helmet drawer, contact form. |
 | **Chrome DevTools MCP** | Performance traces (LCP, CLS, INP, long tasks, scroll FPS), console errors, network waterfall for loader weights | Run a trace at every checkpoint and compare against the §15 budgets. |
 | **ElevenLabs MCP** | Not used | Sounds are CC0 by decision. |
@@ -284,7 +284,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 
 **Known open items at the start** (seed `BUILD_STATE.md` with these; every checkpoint report lists the ones still open):
 - **From Srinivasan:**
-  - the head scan (§13)
+  - optional: a higher-resolution version of the head clip (§13). The pipeline reruns unchanged on a new file.
   - Sketchfab API key and Freesound downloads if a login is needed (§4, §13)
 - **Approvals at checkpoints:**
   - helmet base from the 3 shortlisted and the signature variant (Checkpoint 1)
@@ -307,7 +307,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 - **Part A covers:**
   - Phase −1 and Phase 0 in full.
   - Phase 1 without Subagents A and B:
-    - the app shell, the loader, and the hero on the placeholder bust (§13), wearing a placeholder helmet with the same neck pivot and API
+    - the app shell, the loader, and the hero on a placeholder head, wearing a placeholder helmet (Part B replaces both, §13)
     - Subagent C in full
     - the shortlist of 3 helmet bases from Sketchfab's public search (no key; search only, no download), linked at Checkpoint 1 so he can pick
   - Phase 2 in full. `render-helmets.ts` renders from the placeholders for now; list every placeholder-derived output in `BUILD_STATE.md` so Part B re-renders it.
@@ -320,24 +320,30 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - Playwright MCP: the Playwright library (Chromium is installed in Phase −1) for the checkpoint screenshots at the §4 sizes and the flows.
   - Chrome DevTools MCP: `npx lighthouse` for LCP, CLS and TBT, labelled "Part A, laptop" in reports. INP, scroll FPS and the §15 budget sign-off wait for Part B.
   - Blender, Sketchfab downloads, Rive and Three.js DevTools wait for Part B.
-  - Don't install MCP servers or desktop apps on this laptop, and don't ask for API keys or the head scan here. `fetch-github.ts` runs without a token (unauthenticated GitHub API, 60 requests an hour); if it hits the limit, defer the refresh to Part B.
+  - In Part A, don't install MCP servers or desktop apps on this laptop, and don't ask for API keys. `fetch-github.ts` runs without a token (unauthenticated GitHub API, 60 requests an hour); if it hits the limit, defer the refresh to Part B.
 - **End of Part A (handoff):**
   - Commit and push everything to `f1-redesign` (never `main`).
   - Add a **Part B handoff** section to `BUILD_STATE.md`:
     - every deferred task, in order
     - every placeholder file to replace, with its final source
-    - every git-ignored file Part B needs and how to recreate it: the 34 original skills (from the bundle zip), `.env.local`, the head scan in `assets-src/`
+    - every git-ignored file Part B needs and how to recreate it: the 34 original skills (from the bundle zip), `.env.local`, the head clip in `assets-src/head/` (also in the bundle zip)
     - the open `TODO(srini)` items and the approvals still pending
   - End the report by reminding Srinivasan to sign out of Claude Code and GitHub on the laptop.
-- **Part B** (main machine):
-  - Re-run the Phase −1 checks (the skills were unzipped again there) and `claude mcp list`.
-  - Work through the handoff list in order:
-    - the head pipeline, then the helmet download, prep and fit (Subagent A)
-    - the `.riv` files (Subagent B)
-    - re-rendering every placeholder-derived output
+- **Part B is split in two.** Start each from `BUILD_STATE.md`'s handoff list, re-run the Phase −1 checks (the skills come from the bundle zip on each machine) and `claude mcp list`.
+- **Part B1** (the same laptop, light tools only):
+  - Available: ffmpeg, plus the MCP servers that need no desktop app: Context7, Next.js DevTools, Playwright, Chrome DevTools, Three.js DevTools and Sketchfab. No Rive, no Blender.
+  - Do, in order:
+    - replace the Part A placeholder head with the clip's frame sequence (`head-frames.ts`, §13). If Real-ESRGAN can't run on this laptop's GPU, use Lanczos and list the upscale as a B2 rerun.
+    - the helmet download, the cel-shaded material and the fit over the hold frame (Subagent A, §13). If the chosen base lacks a separate visor or clean UVs, use the shader projection for the livery and list Blender prep as optional B2 work.
+    - re-render every placeholder-derived output
     - live tuning with Three.js DevTools
-    - Chrome DevTools traces against §15
-  - Re-review the hero on the real assets at a checkpoint (Checkpoint 1b), then the rest of Phase 4, then Checkpoint 4. Deploy only with approval.
+    - Chrome DevTools traces against §15, labelled "B1, laptop"
+    - Checkpoint 1b (the hero on the real assets), then Phase 4 except the Rive work, the final art-director pass and Checkpoint 4
+  - End: push to `f1-redesign`, update the handoff list, and remind Srinivasan to remove the Sketchfab server (`claude mcp remove sketchfab`) and sign out of Claude Code and GitHub on the laptop.
+- **Part B2** (main machine, with the Rive desktop app; Blender only if B1 listed it):
+  - the `.riv` files (Subagent B), replacing the SVG placeholders
+  - any B2 reruns from the handoff list (upscale, Blender helmet prep)
+  - a final trace pass against §15, the §7 art-director pass, then Checkpoint 4. Deploy only with approval.
 
 **Phase −1: Skills setup (do this first, before anything else)**
 - **Check the folder:** `.claude/skills/` must hold the 38 folders listed in `.claude/skills/VENDORED.md`. Each one's `SKILL.md` starts with `---` and its `name:` matches the folder. List what Claude Code actually loaded (its skills list) and compare. If anything is missing, stop and report; don't fetch replacements from the internet.
@@ -395,7 +401,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 
 **Phase 1: Foundations + signature moment**
 - **Main agent:** persistent app shell (layout, single canvas, Lenis, nav, menu, page transitions), the loader, and the hero integration.
-- **Subagent A, 3D assets** (Blender + Sketchfab): head pipeline (§13), shortlist of 3 helmet bases, then the phone 2D set rendered from them (§12).
+- **Subagent A, hero assets** (Sketchfab, Three.js DevTools; Blender only if the helmet base needs it): the head frames from the clip (§13), shortlist of 3 helmet bases, the cel-shaded helmet fitted over the hold frame, then the phone SVG helmets traced from that frame (§12).
 - **Subagent B, Rive:** `ui.riv`, `transition.riv`, `rotate.riv`, `helmet-icon.riv`, `tracks.riv`, `gravel.riv`.
 - **Subagent C, data:** `scripts/fetch-github.ts`, the type extensions and data edits from rule 12, the new `education.ts` and draft `timeline.ts` (§6), and the proposed Livery Wall order.
 - → Checkpoint 1 (loader + hero on desktop and mobile).
@@ -479,12 +485,12 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - `app/`: routes, including `/projects/[slug]`, the redirect stubs, `404`, `pit-wall`
   - `components/`: `ui/`, `fx/` (React Bits ports), `gl/` (R3F scenes), `rive/`, `sections/`
   - `lib/`, `lib/data/` (existing content modules), `data/` (generated: `github.json`)
-  - `scripts/`: `fetch-github`, `liveries`, `render-helmets`, `helmet-svg`, `diagrams`, `shoot-tools`, `prep-images`, `signature`, `csp`, `audit-tells`, `scroll-audit`, `motion-frames`, `pit-wall`
+  - `scripts/`: `fetch-github`, `head-frames`, `liveries`, `render-helmets`, `helmet-svg`, `diagrams`, `shoot-tools`, `prep-images`, `signature`, `csp`, `audit-tells`, `scroll-audit`, `motion-frames`, `pit-wall`
   - `scripts/motion-frames.ts` (Playwright, virtual clock): captures any interaction at 60 fps into a contact sheet plus a per-frame change plot, so pops (a spike between still frames) and dead stretches are visible. JS-driven motion (GSAP, rAF) is stepped with Playwright's `page.clock`; CSS animations and transitions don't follow that clock, so they're paused through `document.getAnimations()` and stepped by setting `currentTime` in 16.67 ms increments. It replaces the frame tools of the original skills.
   - `.claude/skills/`: the 4 project skills and `VENDORED.md` (committed), plus 34 original skills (git-ignored, local only; see §4 and Phase −1)
-  - `public/`: `models/`, `rive/`, `fonts/`, `decoders/`, `sfx/`, `img/` (`hero-2d/`, `helmets/`, `diagrams/`, `track/`, `og/`), plus the existing `resume.pdf`, `CNAME`, `googled95713cd5a2b1318.html` (Google Search Console verification; keep), favicon set, `_headers` and `sw.js` (both rewritten, see §6)
+  - `public/`: `models/`, `rive/`, `fonts/`, `decoders/`, `sfx/`, `img/` (`head/`, `hero-2d/`, `helmets/`, `diagrams/`, `track/`, `og/`), plus the existing `resume.pdf`, `CNAME`, `googled95713cd5a2b1318.html` (Google Search Console verification; keep), favicon set, `_headers` and `sw.js` (both rewritten, see §6)
   - There is **no `devshed/` here**: `/devshed/` is served by the separate `Srinivasan-78/devshed` repo's GitHub Pages. Never add a `devshed` route or folder to this app.
-  - `assets-src/`: the raw head scan; git-ignored, because the repo is public. CI fails if any file under `assets-src/` is tracked.
+  - `assets-src/`: the source head clip (`assets-src/head/lookup.mp4`); git-ignored, because the repo is public and the source still has the generator watermark. CI fails if any file under `assets-src/` is tracked.
 - **SEO:**
   - Every route is static HTML with its own title, description, canonical URL and OG image.
   - **Icons and app metadata:** favicon and apple-touch-icon are the S78 mark; `manifest.webmanifest` and `theme-color` use graphite.
@@ -710,15 +716,16 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 | 10 | Footer, inside the helmet | resolution | 8 (end) | contact |
 
 1. **Hero (sticky, ~200vh):**
-   - **Why a 3D hero here,** although `docs/design-contingency.md` lists "3D hero scenes" under things to avoid: that rule targets stock 3D decoration. This hero is his own scanned head, and it carries the story (looking up at lights out). If the scan isn't usable by Phase 3, stop and ask for a re-scan; meanwhile keep the placeholder bust. Never use a stock head or a generic 3D object.
+   - **Why a 3D hero here,** although `docs/design-contingency.md` lists "3D hero scenes" under things to avoid: that rule targets stock 3D decoration. This hero is his own stylised likeness, a clip he supplied, and it carries the story (looking up at lights out). Never use a stock head or a generic 3D object.
    - **Motion (decided: no cursor following):**
-     - The head starts below frame, looking down.
-     - As the gantry rush ends, it rises into frame over 600 ms (`brand-out`). 150 ms after the rise starts, it tilts up from −25° pitch to look straight into the camera over 900 ms (1,050 ms in total).
-     - Then it holds completely still: no cursor following, no idle sway, no scroll-driven turning.
+     - The head is the frame sequence from his clip (§13), drawn on a plane in the single WebGL canvas on the 3D path and on a 2D `<canvas>` on the 2D path. It starts below frame, on frame 0 (looking down).
+     - As the gantry rush ends, the plane rises into frame over 600 ms (`brand-out`), a transform. 150 ms after the rise starts, the frames play the look-up into the camera over 900 ms (1,050 ms in total). The 2° anticipation dip (§7) is a rotation of the plane about the neck point just before frame 1.
+     - Then it holds completely still on the hold frame: no cursor following, no idle sway, no scroll-driven turning, no looping frames.
    - **Livery reveal on hover (desktop 3D path):**
      - **It's one persistent effect, not a hero-only trick (decided).** The circle is active whenever the head or the #78 helmet is in the viewport: in the hero, while the head travels into section 2, and through the helmet deep dive (section 6). It stays on until you scroll past the helmet, and turns off only when the head/helmet leaves the viewport or the visor dive starts. Scrolling back up turns it on again.
      - Same radius, damping and edge everywhere, so it reads as one continuous thing following the helmet down the page.
-     - A circle of radius 140 px follows the cursor over the head, damped at 0.15 per frame. Inside it, the #78 helmet (the brand livery) is rendered on the head. The helmet is parented to the head's neck pivot and fitted to the scan in Blender, so it sits exactly where a real helmet would.
+     - A circle of radius 140 px follows the cursor over the head, damped at 0.15 per frame. Inside it, the cel-shaded 3D #78 helmet (the brand livery) is rendered over the head. The helmet is parented to the head plane and fitted to the hold frame (§13), so it sits exactly where a real helmet would and moves with the plane when the head travels into section 2.
+     - The reveal arms only once the head is on its hold frame, because the fit matches that frame alone. Hovering during the 1,050 ms look-up does nothing.
      - The circle is a shader mask (stencil or uniform), not a DOM overlay. It grows from 0 to 140 px over 200 ms on `pointerenter`, by animating the radius uniform (not CSS `scale(0)`), and shrinks over 150 ms on `pointerleave`. The edge is soft (24 px).
      - Keyboard: focusing the hero's visually hidden "Show helmet" toggle reveals the full helmet; toggling again hides it.
    - As the eyes meet the camera, SRINIVASAN slams in (chars masked up). **78** is set in `--fs-sm`, beside the eyebrow.
@@ -730,7 +737,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
    - A carousel of the §13 image set (tool screenshots, liveries, diagrams) that bends with scroll velocity on the 3D path (WebGL). On the 2D path it's a native swipe row with scroll-snap (§12) and doesn't bend.
 3. **Statement:** "This site works like a vending machine." with 2–3 keywords emphasised by weight and full-opacity text against muted surrounding text (not blue), and an animated Rive helmet icon.
 4. **Horizontal track:** a pinned strip mixing screenshots of his live tools with generated liveries and diagrams (§13), each with a caption eyebrow such as "Self-healing deployment, 2025", with pull quotes and the signature interleaved. Pull quotes come only from the recommendation excerpt (§3) and lines already in `HOME_COPY`; no new quotes are written. If fewer than 2 qualify, the track runs without them. The background lerps graphite → off-white as you scroll (WebGL on the 3D path, a CSS custom property on the 2D path).
-5. **On Track / Off Track:** split headings slide in from opposite sides. "ON TRACK: work & experience" links to /on-track; "OFF TRACK: side projects & homelab" links to /off-track. Behind them, a side-view render of his head (from the scan) crossfades to the #78 helmet at the same angle. Both are pre-rendered by `render-helmets.ts`, so this works identically on both paths.
+5. **On Track / Off Track:** split headings slide in from opposite sides. "ON TRACK: work & experience" links to /on-track; "OFF TRACK: side projects & homelab" links to /off-track. Behind them, the hold frame of his head crossfades to the cel-shaded #78 helmet fitted over it at the same angle. The helmet image is pre-rendered by `render-helmets.ts`, so this works identically on both paths.
 6. **Helmet deep dive (Theatre sequence, scroll-driven):**
    - The #78 helmet, wearing his signature livery (the brand preset of `scripts/liveries.ts`), turns into a three-quarter view as you scroll. The persistent livery reveal (§10, hero) carries on here: outside the circle the helmet is a dark silhouette, and inside it the livery shows. The hotspots sit above the mask, so they stay visible and clickable inside and outside the circle. The reveal switches off when the visor dive starts.
    - **7 hotspots**, one per existing `SKILL_DOMAINS` entry, in its order: AI, LLM & MCP · CI/CD & Automation · Cloud Architecture · Config & Containers · Observability & SRE · Scripting & Core Stack · Security & Compliance. Each opens a card listing that domain's skills, with links to the projects that prove them (the `project` field). Serial position: AI first, Security last.
@@ -831,8 +838,8 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 
 ## 12. Mobile (same story, not a cut-down site)
 - **Phones use the 2D path (decided).** It applies when `(max-width: 767px), (max-height: 500px)` matches at load (so a phone opened in landscape still gets it), and also to lite mode, the red flag, devices without WebGL and WebGL context loss. No WebGL context is created on this path. The story, sections and copy are identical; only the rendering changes.
-  - **Hero head:** 24 frames pre-rendered from the processed scan (same rise and look-up as desktop), played once as the gantry rush ends on a 2D `<canvas>`, with the same 1,050 ms timing as desktop, then held on the last frame. The path is decided once per load; rotating the phone doesn't switch it.
-  - **Helmet:** an SVG helmet drawn in code by `scripts/helmet-svg.ts`, in two views (front, three-quarter). The front outline is traced from the head's last-frame silhouette, so it fits the head exactly. The shell is a `clipPath` filled with the project's livery SVG from `liveries.ts`; there is no texture baking.
+  - **Hero head:** the 24-frame phone set from the clip (§13), with the same rise and look-up as desktop, played once as the gantry rush ends on a 2D `<canvas>`, with the same 1,050 ms timing as desktop, then held on the hold frame. The path is decided once per load; rotating the phone doesn't switch it.
+  - **Helmet:** an SVG helmet drawn in code by `scripts/helmet-svg.ts`, in two views (front, three-quarter). The front outline is traced from the hold frame's silhouette, so it fits the head exactly. The shell is a `clipPath` filled with the project's livery SVG from `liveries.ts`; there is no texture baking. It matches the cel look (§13): flat fills, two shade bands, and the same ink outline.
   - **Livery reveal:** works everywhere the desktop one does (hero through the helmet deep dive, until you scroll past). Press and hold on the head or helmet for 300 ms. The SVG helmet shows in a 120 px circle under the finger (an SVG `<mask>`); lifting the finger hides it. No swipe gestures on the hero, so nothing fights scrolling.
   - **Head after the hero:** the 2D head scrolls away with the hero instead of travelling into section 2.
   - **Helmet deep dive:** the three-quarter SVG helmet with the 7 hotspots as SVG anchors. Below 768 px the same 7 hotspots also appear as a wrapping row of chips under the helmet, so 48 px targets never overlap on a small helmet. The visor dive becomes a 2D zoom: the visor shape (`clip-path`) scales up until it fills the viewport over 900 ms (`brand-in-out`), revealing the HUD.
@@ -861,25 +868,31 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - **Carousels (2D path):** the image carousel is a native horizontal scroller with `scroll-snap-type: x mandatory` on the track and `scroll-snap-align: start` on each card, so every swipe lands on a card. The track also gets `overscroll-behavior-x: contain` and `scroll-padding-inline` equal to the page gutter. Native momentum replaces GSAP inertia and rubber-banding on this path.
 
 ## 13. Asset pipeline
-- **Head** (`TODO(srini)`: Srinivasan scans it with a phone 3D-scan app and exports GLB/GLTF/OBJ/FBX):
-  - **Capture guidance**, already shared with him:
-    - neutral expression, eyes open looking straight ahead (the "look up" is animated)
-    - no glasses or hat; hair neat
-    - soft, even daylight with no harsh shadows
-    - someone walks a slow full circle around him at head height, then two more circles about 30 cm above and 30 cm below head height
-    - plain background
-  - Phone scans usually arrive at 50–200 MB with hundreds of thousands of triangles, holes under the chin and baked shadows. The Blender step decimates to the §15 triangle budget, fills holes, and re-bakes the texture flat.
-  - Blender MCP inspects it and reports triangles, materials, textures, rig yes/no, scale and orientation.
-  - Normalise: real-world scale, facing +Z, origin at the neck pivot.
-  - If it has a neck/head bone, drive the rise and look-up through the bone. If not, rotate the whole mesh around the neck pivot, and propose adding a single neck bone with automatic weights at a checkpoint if the motion looks stiff.
-  - Optimise with `gltf-transform`: weld, simplify to ≤ 50k triangles, textures ≤ 2K as KTX2, Meshopt. Target ≤ 2.5 MB (§15).
-  - Until the file arrives, use a neutral placeholder bust with the same pivot and API, so Phase 1 is not blocked.
-  - **Renders from the scan** (`render-helmets.ts`, same headless three.js page), so no portrait photos are needed:
-    - the 24-frame 2D-path sequence at 720×900 AVIF, in `public/img/hero-2d/`
-    - a side view, bare and with the #78 helmet, for home section 5
-    - the last frame, used as the JSON-LD `Person` image and the no-JS hero
+- **Head (decided: a frame sequence from his clip, no 3D head, no scan):**
+  - **Source:** `assets-src/head/lookup.mp4`, supplied by Srinivasan (in the bundle zip). An AI-stylised cartoon of him on a flat chroma-green background: 720×1280, 24 fps, 240 frames, 10 s. He starts looking down, looks up into the lens between about frame 6 and frame 55, then holds with a slow drift of a few pixels.
+  - **Sponsors (decided):** the overalls already carry invented patches for his own projects: "S78" on the collar and chest, repo2graph, tokenmiser, Cairn (collar), doc2md and Pi Image Tools, with an electric-blue chest stripe. Keep them as they are.
+  - **Shoulder stars (decided):** keep the white star marks on both shoulders as they are.
+  - **Watermark:** the generator's sparkle at the lower right of the chest (about x 600, y 1160 in the source) must not ship: crop above it (step 3), never paint it out.
+  - **`scripts/head-frames.ts`** (ffmpeg + `sharp`, runs locally; the outputs are committed, the source is not):
+    1. Extract every frame.
+    2. Key out the green: sample the key colour from the frame corners, `chromakey` plus `despill`, then choke the alpha by 1 px and feather by 1 px, so no green fringe shows on dark or light sections.
+    3. Crop to head, shoulders and upper chest so the patches show, ending above the sparkle watermark, with a 48 px fade to transparent at the bottom edge.
+    4. Upscale 2× for desktop with Real-ESRGAN's anime model (`realesrgan-ncnn-vulkan`, local only). If it can't run, use Lanczos and log it in `BUILD_STATE.md`.
+    5. Find the motion: the look-up starts at the first frame whose difference from frame 0 crosses a threshold. The **hold frame** is the first frame after the look-up where the frame-to-frame change stays under the threshold for 0.5 s (about frame 60 in this clip). Frames after it are dropped, so the slow drift never shows.
+    6. Resample from motion start to the hold frame: 27 frames for the desktop 900 ms look-up (30 fps), and the 24-frame phone set. Frame 0 is the first, head-down frame.
+    7. Write AVIF with alpha plus WebP fallbacks: desktop to `public/img/head/` at 1,000 px tall, phone to `public/img/hero-2d/` at 720×900. Write the hold frame on its own (used for the fit, home section 5, the JSON-LD `Person` image and the no-JS hero) and a contact sheet of every frame on dark and light backgrounds for the checkpoint.
+  - **Playback:** one texture (3D path) or one canvas (2D path), updated from decoded `ImageBitmap`s each tick; never one GPU texture per frame. After the hold frame is drawn, every other bitmap is closed.
+  - **A new clip** (higher resolution) replaces the source file; rerun `head-frames.ts`, then refit the helmet. Nothing else changes.
+  - **Visual check (Checkpoint 1b):** the contact sheet shows no watermark, legible patches, no green fringe and no jump between frames (`motion-frames.ts` on the hero).
+- **Helmet look (decided: cel-shaded to match the clip):**
+  - `MeshToonMaterial` with a 3-band gradient map (shadow, mid, highlight) and hard steps, plus an inverted-hull ink outline whose width matches the clip's line weight at 1440 px (measure it from the hold frame). The visor gets a flat dark tint with one hard highlight band. No PBR reflections or environment maps on the helmet.
+  - The livery is the SVG from `liveries.ts`, applied as the shell's texture (flat colour, so it reads as cel paint). If the chosen base's UVs can't take it cleanly, project it in the shader (planar from the sides, "78" on both cheeks) instead of fixing UVs.
+  - The same material is used in the hero reveal, the helmet deep dive, the visor dive and `render-helmets.ts`, so every helmet on the site has one look.
+- **Helmet fit over the head:**
+  - The head plane faces an orthographic hero camera. Pose, scale and position the helmet over the hold frame so the shell covers the hair and the jaw line sits where a real helmet's chin bar would. Tune it live with Three.js DevTools.
+  - Save the result as numbers in `lib/hero/helmetFit.ts` (position, rotation, scale, camera); nothing lives only in the browser. Check it with an overlay screenshot at 1440×900 and 1920×1080 at the checkpoint.
 - **Helmet base:**
-  - Sketchfab shortlist → Srinivasan picks → Blender MCP prep: single non-overlapping UV set for the shell, separate visor mesh, origin, scale, GLB export.
+  - Sketchfab shortlist → Srinivasan picks → prep: a single non-overlapping UV set for the shell, a separate visor mesh, origin, scale, GLB export. Prefer a base that already has these; use Blender MCP only when it doesn't.
   - Optimise to ≤ 2 MB.
   - If no suitable CC0/CC-BY model exists, ask before generating one any other way.
 - **Liveries (code-generated SVG, deterministic):**
@@ -972,7 +985,7 @@ Each law below is tied to a specific decision on this site. Check each one at th
 - **Reference devices:** "mid-range laptop" = 4-core CPU with integrated graphics, Chrome, 1440×900. "Mid-range phone" = Chrome DevTools' Moto G Power profile (4× CPU throttle, Fast 4G) plus one real Android phone Srinivasan owns.
 - **Frame rate during scroll scenes:** target 60 fps on the reference laptop with a floor of 55 fps (p95 frame time ≤ 18 ms); ≥ 45 fps on the reference phone.
 - **3D assets (after Draco + KTX2):**
-  - **Head (3D path):** ≤ 50k triangles, a 2048² texture, ≤ 2.5 MB.
+  - **Head (3D path):** 28 frames (27 plus the hold frame) at ≤ 45 KB each, ≤ 1.3 MB in total; frame 0 preloaded.
   - **2D path:** 24 head frames at ≤ 30 KB each (≤ 720 KB in total); each SVG helmet view ≤ 30 KB gzip. Frame 0 is preloaded with `fetchpriority="high"`.
   - **Helmet base:** ≤ 80k triangles, ≤ 2 MB. Liveries are textures generated from SVG, ≤ 300 KB each, loaded on demand (only the hero livery is critical).
 - **Loader payload (critical assets):** ≤ 6 MB on desktop, ≤ 4 MB on mobile.
@@ -1059,7 +1072,7 @@ Each law below is tied to a specific decision on this site. Check each one at th
 ## 18. Definition of done
 - [ ] Every §2 hard rule holds. There are no unlisted `TODO(srini)` items.
 - [ ] The loader is driven by real progress, the lights go out in one frame, and the rush completes. The red flag and lite mode work. A repeat visit takes about 1 s.
-- [ ] On lights out, the hero head rises and looks into the camera, then holds still, with no cursor following. On desktop, hovering the head reveals the #78 helmet in a circle that follows the cursor and sits exactly on the head. The reveal keeps working from the hero through the helmet deep dive, turns off once the helmet is scrolled past or the visor dive starts, and turns back on when scrolling up. At 390×844, the 2D path plays the pre-rendered rise and look-up, the SVG helmet reveals on press-and-hold, and Playwright confirms no WebGL context is created.
+- [ ] On lights out, the hero head rises and looks into the camera, then holds still, with no cursor following. On desktop, hovering the head reveals the #78 helmet in a circle that follows the cursor and sits exactly on the head. The reveal keeps working from the hero through the helmet deep dive, turns off once the helmet is scrolled past or the visor dive starts, and turns back on when scrolling up. At 390×844, the 2D path plays the rise and the look-up frames from the clip, the SVG helmet reveals on press-and-hold, and Playwright confirms no WebGL context is created.
 - [ ] Every home section and every page renders at all five Playwright viewports, on Chromium, WebKit and Firefox, with no console errors other than the single pit-radio `console.info`.
 - [ ] /pit-wall shows this build's real numbers. The 404 works. `/on-track` prints as the print check in §17 describes. The pit radio logs once.
 - [ ] No outcome figures anywhere (generic impact), and the location shows only "India". The availability chip appears in the hero and footer. The recommendation is verbatim.

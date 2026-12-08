@@ -4,7 +4,7 @@
    helmet-icon.riv (input `color`). */
 export default function Statement() {
   return (
-    <section className="statement section band" data-theme="dark" aria-labelledby="statement-title">
+    <section className="statement section band has-contours" data-theme="dark" aria-labelledby="statement-title">
       <svg className="statement__glyph" viewBox="0 0 48 48" fill="none" aria-hidden="true" data-rive="helmet-icon">
         <path
           d="M6 27C6 15 14 7 25 7c10 0 17 7 17 17 0 3-1 5-2 6l-2 7c-1 2-2 3-4 3H19C11 40 6 34 6 27Z"

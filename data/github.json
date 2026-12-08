@@ -1,6 +1,6 @@
 {
   "contributions": null,
-  "fetchedAt": "2026-12-03T14:25:15.246Z",
+  "fetchedAt": "2026-12-08T15:59:25.607Z",
   "languagesByYear": [
     {
       "languages": [
@@ -101,7 +101,7 @@
         "Shell": 120609,
         "TypeScript": 2555341
       },
-      "pushedAt": "2026-12-02T05:24:21Z",
+      "pushedAt": "2026-12-07T08:42:46Z",
       "release": null,
       "releaseCount": 0,
       "stars": 1
@@ -122,7 +122,7 @@
         "Python": 97270,
         "Shell": 21504
       },
-      "pushedAt": "2026-11-28T08:24:09Z",
+      "pushedAt": "2026-12-03T23:26:21Z",
       "release": null,
       "releaseCount": 0,
       "stars": 1
@@ -142,7 +142,7 @@
         "Shell": 15552,
         "TypeScript": 33346
       },
-      "pushedAt": "2026-11-28T11:25:40Z",
+      "pushedAt": "2026-12-07T22:24:31Z",
       "release": null,
       "releaseCount": 0,
       "stars": 1
@@ -165,7 +165,7 @@
         "Rust": 18812,
         "TypeScript": 96874
       },
-      "pushedAt": "2026-11-30T21:16:27Z",
+      "pushedAt": "2026-12-07T21:17:08Z",
       "release": {
         "publishedAt": "2026-11-27T19:56:00Z",
         "tag": "v5.1.0"

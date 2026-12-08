@@ -1,20 +1,24 @@
 "use client";
 
-/* The hero head's pose (PROMPT.md §10.1), shared by the stage and the hero.
-   `rise` runs 0 → 1 (below the frame → in place) and `pitch` is in degrees,
-   positive looking down. The hero tweens this object; the stage applies it
-   around the neck pivot. After the look-up it never changes again: no
-   cursor following, no idle sway, no scroll-driven turning. */
+/* The hero head's pose (PROMPT.md §10.1, §13), shared by the stage and the
+   hero. The head is a frame sequence from his clip, drawn on a plane (3D
+   path) or a canvas (2D path).
+   - `rise` runs 0 → 1: below the frame → in place (a transform).
+   - `look` runs 0 → 1 through the look-up frames; 1 is the hold frame. It is
+     tweened linearly: the clip carries its own easing.
+   - `dip` is the 2° anticipation, in degrees, positive looking down: a
+     rotation of the plane about the neck point just before frame 1.
+   After the look-up it never changes again: no cursor following, no idle
+   sway, no scroll-driven turning, no looping frames. */
 
 export const HEAD_POSE = {
-  startPitch: 25,
-  dipPitch: 27, // anticipation: a 2° dip before the look-up
+  dipDeg: 2,
   riseMs: 600,
   lookDelayMs: 150,
   lookMs: 900,
 } as const;
 
-export const headPose = { rise: 0, pitch: HEAD_POSE.startPitch as number };
+export const headPose = { rise: 0, look: 0, dip: 0 };
 
 const listeners = new Set<() => void>();
 
@@ -28,11 +32,6 @@ export function onHeadPose(l: () => void) {
 export function touchHeadPose() {
   listeners.forEach((l) => l());
 }
-
-/** 2D-path head frames (§12): 24 AVIF frames rendered from the scan by
-    scripts/render-helmets.ts. Empty until that script has run (Phase 2 from
-    the placeholder, Part B from the scan); the SVG bust stands in. */
-export const HERO_2D_FRAMES: string[] = [];
 
 /* The helmet deep dive (§10 section 6) drives the same rig: the yaw of the
    three-quarter turn, a zoom for the start of the visor dive, and whether

@@ -98,7 +98,14 @@ test("phone platform rules", async ({ page }, info) => {
     return {
       smallControls: [...document.querySelectorAll("input, select, textarea")].filter((el) => px(el) < 16).map((el) => el.getAttribute("name")),
       buttonsWithoutManipulation: [...document.querySelectorAll("button, .btn")].filter((el) => getComputedStyle(el).touchAction !== "manipulation").map((el) => el.className || el.textContent),
-      dialogsWithoutContain: [...document.querySelectorAll("[role=dialog]")].filter((el) => !getComputedStyle(el).overscrollBehaviorY.includes("contain")).map((el) => el.id || el.className),
+      /* getPropertyValue, not the camelCase property: WebKit has no
+         overscrollBehaviorY on CSSStyleDeclaration. Engines without the
+         property have nothing to contain, so they are not checked. */
+      dialogsWithoutContain: CSS.supports("overscroll-behavior", "contain")
+        ? [...document.querySelectorAll("[role=dialog]")]
+            .filter((el) => !getComputedStyle(el).getPropertyValue("overscroll-behavior-y").includes("contain"))
+            .map((el) => el.id || el.className)
+        : [],
       smallTargets: [...document.querySelectorAll("#nav a, #nav button")].filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.className),
     };
   });

@@ -316,9 +316,6 @@ html.path-3d .swagger__slot {
   overflow: visible;
   scroll-snap-type: none;
 }
-.carousel.is-scrub .carousel__item {
-  transform: perspective(1200px) rotateY(calc(var(--bend, 0) * 1deg));
-}
 
 /* ---------------------------------------------------------------
    3. Statement (the valley)
@@ -430,8 +427,8 @@ html.path-3d .swagger__slot {
 }
 .split__art {
   position: relative;
-  width: min(26rem, 80vw);
-  aspect-ratio: 400 / 340;
+  width: min(22rem, 72vw);
+  aspect-ratio: 741 / 1000;
   justify-self: center;
 }
 .split__head,
@@ -441,10 +438,8 @@ html.path-3d .swagger__slot {
   width: 100%;
   height: 100%;
 }
-.split__head {
-  color: var(--line);
-}
-.split__helmet svg {
+.split__head img,
+.split__helmet img {
   width: 100%;
   height: 100%;
 }
@@ -937,8 +932,15 @@ html.path-3d .dive__svg {
   cursor: pointer;
   perspective: 800px;
 }
+/* Each helmet sits on a raised graphite plate with a hairline ring, like a
+   helmet on a garage shelf: the dark liveries (doc2md-action,
+   authormark-watch) otherwise vanish into the page. One depth cue only. */
 .lcard__inner {
   display: block;
+  padding: var(--s-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
   transition: scale var(--d-press) var(--ease-out);
 }
 /* Clipped by the helmet silhouette (public/img/helmet-mask.svg). */
@@ -949,11 +951,19 @@ html.path-3d .dive__svg {
   -webkit-mask: url("/img/helmet-mask.svg") center / contain no-repeat;
   mask: url("/img/helmet-mask.svg") center / contain no-repeat;
 }
+/* The rendered 3D helmet (scripts/render-helmets.ts): clipped by its own
+   silhouette, the same for every livery, so the diagram face and the
+   pixel dissolve take the helmet's shape. */
+.lcard__art--render {
+  -webkit-mask-image: url("/img/helmets/render/mask.png");
+  mask-image: url("/img/helmets/render/mask.png");
+}
 .lcard__livery {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 .lcard__diagram {
   position: absolute;

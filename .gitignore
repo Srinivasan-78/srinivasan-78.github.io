@@ -52,11 +52,12 @@ __pycache__/
 .claude/skills/scroll-craft/
 .claude/skills/ui-ux-pro-max/
 
-# Raw head scan (public repo; never tracked)
+# Source head clip (public repo, generator watermark; never tracked)
 assets-src/
 
 # The bundle itself (holds the 34 originals for re-setup on another machine)
 srinidevops-f1-bundle.zip
+srinidevops-f1-bundle/
 
 # Raw screenshots and other regenerable scratch (scripts/shoot-tools.ts)
 .cache/
@@ -64,3 +65,6 @@ srinidevops-f1-bundle.zip
 # Browser test output
 test-results/
 playwright-report/
+
+# Playwright MCP session output (screenshots, logs)
+.playwright-mcp/

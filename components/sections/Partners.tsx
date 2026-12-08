@@ -13,7 +13,7 @@ export default function Partners() {
   const employers = [...ROLE_HISTORY].reverse().map((e) => e.company);
   const upstream = CONTRIBUTIONS.map((c) => `${c.project} ${c.host === "gitlab" ? "MR" : "PR"} #${c.pr.number}`);
   return (
-    <section className="partners section" data-theme="dark" aria-labelledby="partners-title">
+    <section className="partners section has-contours" data-theme="dark" aria-labelledby="partners-title">
       <div className="partners__head band">
         <h2 className="partners__title" id="partners-title" data-reveal>
           Teams &amp; upstream.

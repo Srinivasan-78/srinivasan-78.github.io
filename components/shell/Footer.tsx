@@ -25,7 +25,7 @@ const MORE = [
 
 export default function Footer() {
   return (
-    <footer className="footer" id="contact" data-theme="dark" aria-labelledby="footer-title">
+    <footer className="footer has-contours" id="contact" data-theme="dark" aria-labelledby="footer-title">
       <div className="footer__visor">
         <div className="footer__grid">
           <div className="footer__lead">

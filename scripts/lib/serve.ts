@@ -25,6 +25,14 @@ const TYPES: Record<string, string> = {
 
 export const OUT = resolve("out");
 
+/* The pages' CSP ends with upgrade-insecure-requests, which is right on the
+   HTTPS host. Chromium exempts http://127.0.0.1 from it; WebKit does not,
+   and rewrites every request to https://, so nothing loads. This local
+   server speaks plain HTTP, so it drops that one directive from the HTML
+   it serves. The files in out/ are unchanged. */
+const html = (file: string) =>
+  readFileSync(file, "utf8").replace(/;\s*upgrade-insecure-requests/g, "");
+
 export async function serve(port = 0): Promise<{ base: string; close: () => void }> {
   if (!existsSync(OUT)) throw new Error("out/ is missing; run the build first");
   const server = createServer((req, res) => {
@@ -38,16 +46,14 @@ export async function serve(port = 0): Promise<{ base: string; close: () => void
     ) {
       res.writeHead(404, { "content-type": TYPES[".html"] });
       res.end(
-        existsSync(join(OUT, "404.html"))
-          ? readFileSync(join(OUT, "404.html"))
-          : "Not found",
+        existsSync(join(OUT, "404.html")) ? html(join(OUT, "404.html")) : "Not found",
       );
       return;
     }
     res.writeHead(200, {
       "content-type": TYPES[extname(file)] ?? "application/octet-stream",
     });
-    res.end(readFileSync(file));
+    res.end(extname(file) === ".html" ? html(file) : readFileSync(file));
   });
   await new Promise<void>((done) => server.listen(port, "127.0.0.1", done));
   return {

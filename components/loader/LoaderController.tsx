@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { assets } from "@/lib/shell/assets";
 import { beep, launchRev, primeAudio } from "@/lib/shell/audio";
 import { D, gsap, prefersReducedMotion, setupGsap } from "@/lib/shell/gsap";
-import { HERO_2D_FRAMES } from "@/lib/shell/head";
 import { getShell, safeStorage, setShell, STORAGE } from "@/lib/shell/store";
 
 /* Drives the start lights from real progress (PROMPT.md §9).
@@ -22,11 +21,11 @@ const CADENCE_MS = 150;
 const RED_FLAG_MS = 10_000;
 
 /* The critical assets per render path. The persistent canvas loads the head
-   on every route of the 3D path. The 2D path waits for the hero frames only
-   on home, and only once they exist (lib/shell/head.ts). */
+   on every route of the 3D path. The 2D path waits for the phone frames
+   only on home (components/sections/Hero2D.tsx). */
 export function expectedTasks(path: "3d" | "2d") {
-  if (path === "3d") return ["fonts", "head", "shaders"];
-  return HERO_2D_FRAMES.length && window.location.pathname === "/" ? ["fonts", "frames"] : ["fonts"];
+  if (path === "3d") return ["fonts", "head", "helmet", "shaders"];
+  return window.location.pathname === "/" ? ["fonts", "frames"] : ["fonts"];
 }
 
 export default function LoaderController() {

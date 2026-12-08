@@ -1,0 +1,136 @@
+/* The browser side of scripts/render-helmets.ts: the #78 helmet with the
+   site's cel look, on the site's stage, in one WebGL canvas. Bundled by
+   esbuild into .cache/render/bundle.js; never shipped.
+
+   Everything that decides how the helmet looks is imported from lib/hero,
+   so the renders match the hero: the material and its ink outline
+   (celMaterial), the model and its livery (helmetModel), the fit over the
+   head (helmetFit). The stage mirrors components/gl/Stage.tsx: a 30° camera
+   at z 10, the same three lights, and the renderer defaults
+   @react-three/fiber applies there (ACES filmic tone mapping, sRGB output).
+   The placement mirrors components/gl/HeadRig.tsx with the anchor box
+   filling the canvas. The reveal mask is a hero interaction, not part of
+   the look, so it is left out: the helmet is drawn whole. */
+import {
+  ACESFilmicToneMapping,
+  AmbientLight,
+  type Color,
+  DirectionalLight,
+  Group,
+  type Material,
+  MathUtils,
+  type Mesh,
+  type Object3D,
+  PerspectiveCamera,
+  Scene,
+  SRGBColorSpace,
+  WebGLRenderer,
+} from "three";
+import { celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
+import { type LiveryProject, liveryTexturesFor, loadHelmet } from "@/lib/hero/helmetModel";
+import { liveryColours } from "@/lib/livery";
+
+export type Shot = {
+  width: number;
+  height: number;
+  pixelRatio: number;
+  /** "head": the box frames the head plane, as in the hero (the helmet sits
+      where it sits over the hold frame). "helmet": the box frames the shell,
+      as in the deep dive. */
+  mode: "head" | "helmet";
+  /** Turn about the vertical axis, radians (the deep dive's yaw). */
+  yaw?: number;
+  /** The deep dive's zoom on the helmet box. */
+  zoom?: number;
+  /** Paint the helmet in this project's livery instead of the brand one:
+      its side textures, and its base tone over the rest of the shell. */
+  project?: LiveryProject;
+  /** With `project`: move the "78" this far toward the visor (side-view
+      units, see liveryTexturesFor). */
+  nudge?: number;
+};
+
+declare global {
+  interface Window {
+    renderHelmet: (shot: Shot) => Promise<string>;
+  }
+}
+
+function dress(model: Object3D, material: Material) {
+  const copy = model.clone(true);
+  copy.traverse((o) => {
+    if ((o as Mesh).isMesh) (o as Mesh).material = material;
+  });
+  return copy;
+}
+
+window.renderHelmet = async (shot) => {
+  const asset = await loadHelmet();
+  const { model } = asset;
+  const livery = shot.project ? await liveryTexturesFor(shot.project, shot.nudge) : asset.livery;
+  const canvas = document.createElement("canvas");
+  document.body.append(canvas);
+  const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  gl.outputColorSpace = SRGBColorSpace;
+  gl.toneMapping = ACESFilmicToneMapping;
+  gl.setClearColor(0x000000, 0);
+  gl.setPixelRatio(shot.pixelRatio);
+  gl.setSize(shot.width, shot.height, false);
+
+  const camera = new PerspectiveCamera(30, shot.width / shot.height, 0.1, 50);
+  camera.position.set(0, 0, 10);
+
+  const scene = new Scene();
+  scene.add(new AmbientLight(0xffffff, 0.55));
+  const key = new DirectionalLight(0xffffff, 2.4);
+  key.position.set(2.5, 3, 5);
+  const rim = new DirectionalLight("#c9d6f2", 1.6);
+  rim.position.set(-3.5, 2, -4);
+  scene.add(key, rim);
+
+  /* rig > neck (the pivot) > helmet, as in HeadRig. One painted material
+     for both meshes; the visor is drawn in it. */
+  const rig = new Group();
+  const helmet = new Group();
+  helmet.position.set(...HELMET_FIT.position);
+  helmet.rotation.set(...HELMET_FIT.rotation);
+  helmet.scale.set(...HELMET_FIT.scale);
+  const paint = celHelmet(livery);
+  if (shot.project) {
+    /* The shader's base tone is the brand's off-white; a project's shell is
+       its own base tone, so the cheeks and the crown read as one paint. */
+    const base = liveryColours(shot.project).base;
+    const compile = paint.onBeforeCompile.bind(paint);
+    paint.onBeforeCompile = (shader, renderer) => {
+      compile(shader, renderer);
+      (shader.uniforms.uBase.value as Color).set(base);
+    };
+  }
+  helmet.add(dress(model, celOutline()), dress(model, paint));
+  rig.add(helmet);
+  scene.add(rig);
+
+  /* HeadRig's placement with the anchor box = the whole canvas. */
+  const worldH = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov) / 2);
+  const helmetMode = shot.mode === "helmet";
+  const scale = helmetMode ? (worldH / HELMET_FRAME.height) * (shot.zoom ?? 1) : worldH / HEAD_PLANE.height;
+  const centre = helmetMode ? HELMET_FRAME.centreY : HEAD_PLANE.centre.y;
+  rig.scale.setScalar(scale);
+  rig.position.set(0, -centre * scale, 0);
+  rig.rotation.y = helmetMode ? (shot.yaw ?? 0) : 0;
+  outlineUniform.value = INK.ofFrameHeight * HEAD_PLANE.height * scale;
+
+  gl.render(scene, camera);
+  const url = canvas.toDataURL("image/png");
+  if (shot.project) {
+    livery.left.dispose();
+    livery.right.dispose();
+  }
+  paint.dispose();
+  gl.dispose();
+  canvas.remove();
+  return url;
+};
+
+document.documentElement.dataset.ready = "1";

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { D, gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { getShell } from "@/lib/shell/store";
+import { warmImages } from "@/lib/shell/warm";
 
 /* Scroll motion for the server-rendered home sections. Every section
    reads fine with none of this: the resting markup is the no-JS and
@@ -12,14 +13,15 @@ import { getShell } from "@/lib/shell/store";
    - signature: drawn with DrawSVG as it scrolls through the viewport
    - carousel (3D path): the row travels with the page scroll and bends
      with scroll velocity; elsewhere it stays a native swipe row
-   - track: a sticky strip that travels sideways 1:1 with the scroll, the
-     background running graphite → off-white
+   - every section: images decoded ahead of arrival (lib/shell/warm.ts)
+   - track: a sticky strip that travels sideways, 1.6 px per px scrolled
    - split: ON / OFF slide in from opposite sides; head ↔ helmet crossfade
    - resume: the visor opens
 
    Pinned stages use CSS position: sticky, not ScrollTrigger pins, so the
    order these triggers are created in never matters. */
 
+const TRACK_SPEED = 1.6;
 const VISOR_SLIT = "polygon(6% 47%, 94% 47%, 98% 53%, 2% 53%)";
 const VISOR_OPEN = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
 
@@ -28,6 +30,8 @@ export default function HomeMotion() {
     setupGsap();
     gsap.registerPlugin(DrawSVGPlugin);
     const mm = gsap.matchMedia();
+    /* With or without motion: decode each section's images before it arrives. */
+    const unwarm = warmImages(document.querySelectorAll("main section"));
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const undo: (() => void)[] = [];
@@ -44,11 +48,21 @@ export default function HomeMotion() {
       const row = carousel?.querySelector<HTMLElement>(".carousel__track");
       if (carousel && row && getShell().path === "3d") {
         carousel.classList.add("is-scrub");
+        /* The bend is written to each card's own transform. Driving every
+           card from one inherited CSS variable on the row restyled the whole
+           row on every scroll frame (motion-craft §1, step 4). */
+        const cards = [...row.querySelectorAll<HTMLElement>(".carousel__item")];
         const state = { bend: 0 };
+        let shown = "";
         const bendTo = gsap.quickTo(state, "bend", {
           duration: 0.4,
           ease: "brand-out",
-          onUpdate: () => row.style.setProperty("--bend", state.bend.toFixed(2)),
+          onUpdate: () => {
+            const t = `perspective(1200px) rotateY(${state.bend.toFixed(2)}deg)`;
+            if (t === shown) return;
+            shown = t;
+            for (const c of cards) c.style.transform = t;
+          },
         });
         const settle = () => bendTo(0);
         ScrollTrigger.addEventListener("scrollEnd", settle);
@@ -67,7 +81,7 @@ export default function HomeMotion() {
         undo.push(() => {
           ScrollTrigger.removeEventListener("scrollEnd", settle);
           carousel.classList.remove("is-scrub");
-          row.style.removeProperty("--bend");
+          for (const c of cards) c.style.removeProperty("transform");
         });
       }
 
@@ -76,7 +90,10 @@ export default function HomeMotion() {
       if (track && strip) {
         track.classList.add("is-live");
         const travel = () => Math.max(0, strip.offsetWidth - window.innerWidth);
-        const size = () => track.style.setProperty("--travel", `${travel()}px`);
+        /* The strip moves TRACK_SPEED px sideways per px scrolled. At 1:1 this
+           one section took about 6,300 px of the page; the reference pace for
+           a photo strip is closer to half that. */
+        const size = () => track.style.setProperty("--travel", `${Math.round(travel() / TRACK_SPEED)}px`);
         size();
         ScrollTrigger.addEventListener("refreshInit", size);
         gsap.to(strip, {
@@ -104,7 +121,8 @@ export default function HomeMotion() {
         gsap.from(split.querySelector(".split__half--off .split__title"), { xPercent: 30, ...enter });
         gsap
           .timeline({ scrollTrigger: { trigger: split, start: "top 45%", end: "bottom 70%", scrub: true } })
-          .fromTo(split.querySelector(".split__head"), { opacity: 1 }, { opacity: 0, ease: "none", duration: 1 }, 0)
+          /* The helmet render includes the suit, so only it fades: the head
+             stays at full opacity underneath and nothing dips mid-fade. */
           .fromTo(split.querySelector(".split__helmet"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 1 }, 0)
           /* A brief blur at the midpoint, so it reads as one change and not a double exposure. */
           .fromTo(split.querySelector(".split__art"), { filter: "blur(0px)" }, { filter: "blur(2px)", ease: "none", duration: 0.5, yoyo: true, repeat: 1 }, 0);
@@ -139,6 +157,7 @@ export default function HomeMotion() {
       window.clearTimeout(timer);
       watch.disconnect();
       mm.revert();
+      unwarm();
     };
   }, []);
   return null;

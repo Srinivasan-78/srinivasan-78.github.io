@@ -1,0 +1,145 @@
+import {
+  BackSide,
+  Color,
+  DataTexture,
+  type Material,
+  MeshBasicMaterial,
+  MeshToonMaterial,
+  NearestFilter,
+  RedFormat,
+  type Texture,
+} from "three";
+
+/* The helmet's cel look (PROMPT.md §13, "Helmet look"): one look for every
+   helmet on the site, to match the clip.
+   - MeshToonMaterial with a 3-band gradient map (shadow, mid, highlight)
+     and hard steps: NearestFilter, no interpolation between bands.
+   - An inverted-hull ink outline: the same mesh drawn again, back faces
+     only, pushed out along its normals by the line width.
+   - The visor: a flat dark tint with one hard highlight band.
+   - No PBR reflections, no environment map. */
+
+/** The clip's ink line, as a fraction of the head frame's height: 2.78 px
+    on the 1,000 px desktop hold frame, measured by scripts/helmet-svg.ts
+    (2.6 px in the 900 px phone frame). Tied to the head's size, so the
+    helmet's line matches the drawing's at every viewport. */
+export const INK = { colour: "#0E1116", ofFrameHeight: 2.78 / 1000 } as const;
+
+let ramp: DataTexture | null = null;
+/** Shadow, mid, highlight: three hard bands. */
+export function toonRamp(): DataTexture {
+  if (ramp) return ramp;
+  ramp = new DataTexture(new Uint8Array([90, 170, 255]), 3, 1, RedFormat);
+  ramp.minFilter = NearestFilter;
+  ramp.magFilter = NearestFilter;
+  ramp.generateMipmaps = false;
+  ramp.needsUpdate = true;
+  return ramp;
+}
+
+export function celShell(colour: string, map?: Texture | null) {
+  return new MeshToonMaterial({ color: new Color(colour), map: map ?? null, gradientMap: toonRamp() });
+}
+
+/** The visor: flat and dark; the toon ramp gives its single hard highlight. */
+export function celVisor(colour = "#0E1116") {
+  return new MeshToonMaterial({ color: new Color(colour), gradientMap: toonRamp() });
+}
+
+/** One uniform for every outline material: the line width in view units.
+    Set by the rig each frame from INK and its scale. */
+export const outlineUniform = { value: 0.005 };
+
+/** The ink outline (inverted hull), pushed out along the normal in view
+    space: the GLB's quantised positions carry a node scale, so an
+    object-space offset would be scaled with them. Pass it through the same
+    reveal mask. */
+export function celOutline(): Material {
+  const m = new MeshBasicMaterial({ color: new Color(INK.colour), side: BackSide });
+  m.customProgramCacheKey = () => "s78-ink";
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uInk = outlineUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform float uInk;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += normalize(normal) * uInk;");
+  };
+  return m;
+}
+
+/* The helmet's painted look, in one material for both meshes. The model's
+   UVs are a scan atlas, so everything is placed from the helmet-space
+   position (lib/hero/helmetModel.ts bakes it in, 1 unit tall):
+   - the livery, projected planar from the sides (the side-view SVG from
+     lib/livery.ts; the right side gets a mirrored copy with "78" redrawn
+     unmirrored, so it reads on both cheeks), fading out where the surface turns to face front, top or back
+   - the brand stripe over the crown, front to back
+   - the visor: a rounded shape on the front with smooth edges, a flat dark
+     tint and one hard highlight band. The visor mesh from the prep script
+     follows the texture's triangle edges and looks ragged, so it is not
+     used for the boundary. */
+export const HELMET_PAINT = {
+  /** Visor centre and half-size, helmet units; exponent of its superellipse. */
+  visor: { x: 0, y: 0.4975, rx: 0.4, ry: 0.21, power: 3 },
+  /** Livery side view (400×340 SVG): the shell spans x 40–364, y 28–346. */
+  svg: { x: [40, 364], y: [28, 346], w: 400, h: 340 },
+  z: [-0.581, 0.515],
+  stripe: { halfWidth: 0.028 },
+} as const;
+
+export function celHelmet(livery: { right: Texture; left: Texture }) {
+  const m = new MeshToonMaterial({ color: new Color("#ffffff"), gradientMap: toonRamp() });
+  m.customProgramCacheKey = () => "s78-cel-helmet";
+  const P = HELMET_PAINT;
+  const f = (n: number) => n.toFixed(4);
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uLiveryR = { value: livery.right };
+    shader.uniforms.uLiveryL = { value: livery.left };
+    shader.uniforms.uBase = { value: new Color("#f2f4f7") };
+    shader.uniforms.uBlue = { value: new Color("#1f6fff") };
+    shader.uniforms.uVisor = { value: new Color("#07090c") };
+    shader.uniforms.uGlint = { value: new Color("#f2f4f7") };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;\nvarying vec3 vHelmN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHelm = position;\nvHelmN = normal;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vHelm;
+        varying vec3 vHelmN;
+        uniform sampler2D uLiveryR;
+        uniform sampler2D uLiveryL;
+        uniform vec3 uBase;
+        uniform vec3 uBlue;
+        uniform vec3 uVisor;
+        uniform vec3 uGlint;`,
+      )
+      .replace(
+        "#include <map_fragment>",
+        `{
+          vec3 n = normalize(vHelmN);
+          float zt = (vHelm.z - (${f(P.z[0])})) / ${f(P.z[1] - P.z[0])};
+          float sx = ${f(P.svg.x[0])} + zt * ${f(P.svg.x[1] - P.svg.x[0])};
+          float sy = ${f(P.svg.y[1])} - vHelm.y * ${f(P.svg.y[1] - P.svg.y[0])};
+          vec2 uv = vec2(sx / ${f(P.svg.w)}, 1.0 - sy / ${f(P.svg.h)});
+          vec3 liv = vHelm.x >= 0.0 ? texture2D(uLiveryR, vec2(1.0 - uv.x, uv.y)).rgb : texture2D(uLiveryL, uv).rgb;
+          float side = smoothstep(0.55, 0.8, abs(n.x));
+          vec3 col = mix(uBase, liv, side);
+          float aa = fwidth(vHelm.x) * 1.5;
+          float stripe = 1.0 - smoothstep(${f(P.stripe.halfWidth)} - aa, ${f(P.stripe.halfWidth)} + aa, abs(vHelm.x));
+          stripe *= smoothstep(0.55, 0.6, vHelm.y) * step(n.y, 0.999) * (1.0 - side);
+          col = mix(col, uBlue, stripe);
+          vec2 d = abs(vec2((vHelm.x - ${f(P.visor.x)}) / ${f(P.visor.rx)}, (vHelm.y - ${f(P.visor.y)}) / ${f(P.visor.ry)}));
+          float r = pow(pow(d.x, ${f(P.visor.power)}) + pow(d.y, ${f(P.visor.power)}), ${f(1 / P.visor.power)});
+          float ra = fwidth(r) * 1.5;
+          float visor = (1.0 - smoothstep(1.0 - ra, 1.0 + ra, r)) * smoothstep(0.0, 0.12, vHelm.z);
+          float band = vHelm.x * 0.55 + (vHelm.y - ${f(P.visor.y)});
+          float glint = (1.0 - smoothstep(0.011, 0.015, abs(band + 0.12))) * visor * (1.0 - smoothstep(-0.12, -0.04, vHelm.x));
+          col = mix(col, uVisor, visor);
+          col = mix(col, uGlint, glint * 0.22);
+          diffuseColor.rgb *= col;
+        }`,
+      );
+  };
+  return m;
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import Icon from "@/components/primitives/Icon";
+import HelmetArt from "@/components/ui/HelmetArt";
 import { PROJECTS, projectBySlug } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
 import { tidy } from "@/lib/text";
@@ -104,13 +105,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 ) : null}
               </ul>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a generated SVG; next/image has no loader in a static export */}
-            <img
+            <HelmetArt
+              slug={p.slug}
               className="project-head__helmet"
-              src={`/img/helmets/${p.slug}.svg`}
               alt={`${p.title}: helmet livery`}
-              width={400}
-              height={340}
+              lazy={false}
               style={{ viewTransitionName: `helmet-${p.slug}` } as CSSProperties}
             />
           </div>

@@ -12,8 +12,9 @@ The working record for the build described in `PROMPT.md` (v8). Plan, phase stat
 | 2 | Home sections | Built on placeholders (Part A, commit `779d2e2`). Checkpoint 2 approvals open. |
 | 3 | Pages | Built (Part A, commit `926b18f`). |
 | 4 | Hardening | Part A share done: worst-case pass, a11y, no-JS, security, CI/CD, SEO, audits. The rest needs the final assets and real devices (Part B). |
+| B1 | Real head and helmet (laptop, light tools) | In progress (2026-12-08). See "Part B1" below. |
 
-**Start here:** "Part A close-out" near the end of this file has the checks, the decisions waiting on Srinivasan, the list of actual values and assets to supply from the main PC, and the Part B steps.
+**Start here:** "Part B1" (the newest section, just before "Part B handoff"), then "Part A close-out" near the end of this file has the checks, the decisions waiting on Srinivasan, the list of actual values and assets to supply from the main PC, and the Part B steps.
 
 Mode: **two-machine, Part A.** Machine: Windows 11 laptop. No §4 MCP servers, Blender or Rive (as expected).
 
@@ -408,6 +409,62 @@ Each item is a visible `TODO(srini): …` on the site, or a placeholder asset, u
 - Console noise that is not ours: `THREE.Clock` deprecation from `@react-three/fiber` 9.8.2 with three 0.187, and "preloaded but not used" warnings for fonts on a few pages.
 - Mona Sans has no small-caps feature, so the §7 small-caps option is unused.
 - Home loads 418 KB of script against a 450 KB budget. The GLTF and Rive loaders arrive in Part B and have about 32 KB of room; measure with `npm run pit-wall` after adding each.
+
+## Part B1 (laptop, 2026-12-08)
+
+Brief: `PROMPT.md` **v13** (from the bundle; v8 was in the repo). v13 replaces the head scan with a frame sequence from Srinivasan's clip, makes the helmet cel-shaded, and splits Part B into B1 (this laptop, light tools) and B2 (main PC: Rive, optional Blender).
+
+### Setup
+- The bundle had been unzipped into `srinidevops-f1-bundle/`, not the repo root. Its 34 original skills were copied into `.claude/skills/`, the clip into `assets-src/head/lookup.mp4`, the diagram profile into `~/.diagram-design/profiles/`. `srinidevops-f1-bundle/` is git-ignored (it holds the watermarked clip) and ESLint ignores it.
+- **ffmpeg 9.1** (Gyan essentials) installed to `%LOCALAPPDATA%\Programs\ffmpeg-9.1-essentials_build\bin` and the user PATH. winget failed: this network times out on GitHub's release-asset host, so the same build came from gyan.dev, SHA-256 checked against gyan.dev's published sum.
+- **Context7:** the remote endpoint `mcp.context7.com` times out on this network; replaced in the user config by the local stdio server (`npx -y @upstash/context7-mcp`), which connects.
+- Baseline (Step 1) matched Part A's table; the only difference was lint on the unzipped bundle, now ignored.
+- Not installed: `realesrgan-ncnn-vulkan` (Intel UHD only). Lanczos used instead: **B2 rerun**.
+
+### Done
+- **Head (C1, now the clip):** `scripts/head-frames.ts`. Source 720×1280, 24 fps. Look-up starts at source frame 5, hold frame 60 (thresholds relative to the largest frame-to-frame change: start 15%, hold under 10% for 0.5 s). Crop y 160–1132, ending above the sparkle watermark (top at y ≈ 1135; cut off, never painted out). 48 px eased fade at the bottom and the sides. Desktop: 27 look-up frames + hold at 741×1000, **917 KB total, largest 34.4 KB** (budget 45 KB each, 1.3 MB). Phone: 24 frames at 720×900, 654 KB.
+  - **Key:** ffmpeg's `chromakey` works on chroma only and removed the black hair, eye whites and navy suit (the green is unsaturated). Replaced by a green-difference matte with despill in the script, then the 1 px choke and 1 px feather. Contact sheets on dark and light (`.cache/head/`): no fringe, patches legible.
+  - Played from `ImageBitmap`s into one texture (3D) or one canvas (2D) (`lib/hero/frames.ts`); other bitmaps are closed once the hold frame shows. Frame 0 and the hold frame decode first. Off home, after the loader, or with reduced motion only the hold frame is fetched.
+  - The hold frame is also the no-JS hero (`<picture>` under the 2D canvas), section 5's head and the JSON-LD `Person` image.
+- **Pose:** `headPose` is now `{ rise, look, dip }`. The look-up runs linearly through the frames (the clip has its own easing); the 2° dip rotates the plane about the neck pivot (x 365, y 695 on the hold frame). The reveal arms only on the hold frame.
+- **Helmet (C2):** "Hight detail racing helm" by radityoarifn, **CC BY 4.0** (from the GLB's metadata), via the Sketchfab MCP, no key needed. `scripts/prep-helmet.ts` → `public/models/helmet.glb`, 337 KB, 49,542 triangles, meshes `shell` + `visor`, meshopt. UVs are a non-overlapping scan atlas; the visor was painted in the texture and was split along triangle edges (ragged). Credited in `CREDITS.md`, `REUSE.toml`, `LICENSES/CC-BY-4.0.txt`. Loader and decoder are dynamic imports (outside the home bundle).
+- **Cel look:** `lib/hero/celMaterial.ts`. MeshToonMaterial with a 3-band hard ramp; inverted-hull ink outline in view space, width 0.278% of the head frame's height (2.78 px at 1,000 px, measured on the hold frame). Visor, livery and crown stripe are drawn in the shader from helmet-space position (UVs not used): a rounded visor with one hard highlight, the side-view livery projected planar from both sides (right side mirrored with "78" redrawn so it reads), the blue stripe over the crown.
+- **Fit:** `lib/hero/helmetFit.ts` (position −0.01, −0.06, 0; scale 1.35; pivot space). Checked with the full reveal at 1440×900 and 1920×1080: the shell covers the hair, the chin bar closes under the jaw, the visor sits on the eyes.
+- **2D helmet (C3):** `scripts/helmet-svg.ts` traces the hold frame's silhouette → `lib/hero/helmet2d.ts`, `public/img/helmets/s78-front.svg`, `s78-34.svg`. Cel fills, two shade bands, ink 2.6 px at 900 px. Used by `Hero2D`. Fit check: 0 head pixels outside the shell.
+- **Renders (C5, C9):** `scripts/render-helmets.ts` (esbuild harness + Playwright, same lib/hero modules). `public/img/head/helmet-over.*` for section 5 (the crossfade now fades only the helmet in), `public/og.png` and `public/img/og/{on-track,off-track,calendar,partners,pit-wall}.png`, wired through `pageMetadata` by canonical path.
+- **Screenshots (C8):** all five tiles captured and prepared, none pending. `shoot-tools.ts` now declines consent banners (vfactor showed one).
+- Deleted: `components/gl/PlaceholderBust.tsx`, `PlaceholderHelmet.tsx`.
+
+### Open (B1)
+- C4: hotspot positions on the real helmet, the WebGL helmet interior in the footer (the model has no interior: a closed cap at the neck), Theatre.js camera moves.
+- Chrome DevTools traces against §15 ("B1, laptop"), Checkpoint 1b, then Phase 4 minus Rive.
+- Per-project social cards (§6: each project's livery) are not rendered; `render-helmets.ts` needs a livery option.
+- `render-helmets.ts` reads Titillium Web from the `next/font` build output, so it must run after a build; vendor the font if it should run on a clean checkout.
+- The ink outline shows small marks in a few concave spots near the crown, and crosses the "7" on the cheek. Tune at Checkpoint 1b.
+
+### B2 reruns added
+- Real-ESRGAN upscale of the head frames (`head-frames.ts` uses it automatically when `realesrgan-ncnn-vulkan` is on PATH).
+- Optional Blender: a modelled visor and a livery UV layout (the shader projection makes both optional).
+
+### Reference pass and full check (2026-12-08)
+
+Srinivasan asked whether the site is similar to landonorris.com and to make it similar within the skill rules, smooth the scrolling and add realistic detail. Compared at matching scroll depths (Playwright, 1440×900). Same structure and stack (Lenis lerp 0.1, ScrollTrigger, Rive); the gaps were execution. Techniques were matched; no branding, copy, colours or assets were taken from it.
+- **Scroll:** frame times measured on the laptop's Intel UHD (production build): 60 fps median in every section, but first-pass stalls of 417 ms (track), 183 ms and 83 ms. They were first-time image decodes and GPU uploads; a second pass had none. `lib/shell/warm.ts` now decodes each section's images within 1.5 viewports. The carousel bend is written to each card's transform instead of a CSS variable on the row (motion-craft §1.4). The track moves 1.6 px sideways per px scrolled. Page height 24,730 → 22,697 px (reference 13,581).
+- **Helmet hall of fame:** every project's livery rendered on the 3D cel helmet (`scripts/render-helmets.ts --projects`, 23 renders, 8.6–15.7 KB AVIF), on a raised graphite plate with a hairline ring so dark liveries stay visible. Per-project social cards wired for rendered projects only.
+- **Surface detail:** `scripts/contours.ts` generates survey-map contour lines (seeded, own) behind statement, pit stop, partners and footer at 6%, and a static film grain over the page at 3.5%.
+- **Full check:** typecheck, lint, audit (0 tells), links (1,462, none broken), pit wall (home 432.8 KB of 450), scroll audit (721 steps), Playwright on Chromium and WebKit, and a sweep of 38 routes at 1440×900 and 390×844 (console, failed or third-party requests, broken images, alt, sideways scroll, CLS, h1).
+  - WebKit failed 17 tests: the CSP's `upgrade-insecure-requests` makes WebKit rewrite `http://127.0.0.1` to https (Chromium exempts localhost), so nothing loaded. `scripts/lib/serve.ts` drops that directive from HTML on the local HTTP server only; production is unchanged. This also affected CI's WebKit job.
+  - One test read `overscrollBehaviorY`, which WebKit doesn't expose; now `getPropertyValue`, guarded by `CSS.supports`.
+  - The sweep caught a transient sideways overflow on `/partners/` mid-animation; `body` now has `overflow-x: clip`.
+
+### Asked of Srinivasan (reference pass)
+- Real photographs of him (5–10, his own or with rights), each with place and year, for the horizontal strip: the reference's strongest detail is real photography, and the design rules rank real photos above renders.
+- Approve a signature variant (`public/img/signature-*.svg`), so the drawn signature can replace the placeholder.
+
+### Decisions for Srinivasan (from B1)
+- The doc2md screenshot shows the empty converter (drop zone and options), but its alt says "showing a document converted to Markdown". Suggested alt: "The Doc2MD Converter in the browser, with its drop zone and OCR options."
+- The vfactor screenshot shows the client's own figures ("35+ yrs", "5–7 days", "100%"): their site's content, not our captions. Keep, or crop?
+- The social cards show the helmet turned ~69°, not 35°, so the "78" on the cheek is visible.
 
 ---
 

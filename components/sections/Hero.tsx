@@ -13,8 +13,8 @@ import Hero2D from "./Hero2D";
    resume one click away (the nav's Resume button).
 
    The signature moment: as the gantry rush ends the head rises into frame
-   (600 ms), dips 2° and looks up into the camera (900 ms, starting 150 ms
-   in), and as the eyes meet the camera SRINIVASAN slams in, characters
+   (600 ms), dips 2° and plays the look-up frames from his clip into the
+   camera (900 ms, starting 150 ms in), and as the eyes meet the camera SRINIVASAN slams in, characters
    masked up, last letters landing after the first. Then everything holds
    still: no cursor following, no idle motion.
 
@@ -43,10 +43,9 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
     setupGsap();
     const lockup = el.querySelector<HTMLElement>(".lockup");
     const quiet = el.querySelectorAll<HTMLElement>("[data-hero-quiet]");
-    const head2d = el.querySelector<HTMLElement>(".hero2d svg");
+    const head2d = el.querySelector<HTMLElement>(".hero2d__frame");
     const settle = () => {
-      headPose.rise = 1;
-      headPose.pitch = 0;
+      Object.assign(headPose, { rise: 1, look: 1, dip: 0 });
       touchHeadPose();
     };
 
@@ -59,8 +58,7 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
 
     const ctx = gsap.context(() => {
       const split = SplitText.create(lockup, { type: "chars", mask: "chars", aria: "none" });
-      headPose.rise = 0;
-      headPose.pitch = HEAD_POSE.startPitch;
+      Object.assign(headPose, { rise: 0, look: 0, dip: 0 });
       gsap.set(split.chars, { yPercent: 110 });
       gsap.set(quiet, { opacity: 0 });
       if (head2d) gsap.set(head2d, { yPercent: 40, opacity: 0 });
@@ -69,8 +67,11 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
       const landed = lookAt + HEAD_POSE.lookMs / 1000;
       const tl = gsap.timeline({ paused: true, onComplete: () => split.revert() });
       tl.to(headPose, { rise: 1, duration: HEAD_POSE.riseMs / 1000, ease: "brand-out", onUpdate: touchHeadPose }, 0)
-        .to(headPose, { pitch: HEAD_POSE.dipPitch, duration: lookAt, ease: "brand-out", onUpdate: touchHeadPose }, 0)
-        .to(headPose, { pitch: 0, duration: HEAD_POSE.lookMs / 1000, ease: "brand-in-out", onUpdate: touchHeadPose }, lookAt)
+        /* Anticipation: a 2° dip about the neck, released as frame 1 shows. */
+        .to(headPose, { dip: HEAD_POSE.dipDeg, duration: lookAt, ease: "brand-out", onUpdate: touchHeadPose }, 0)
+        .to(headPose, { dip: 0, duration: D.ui, ease: "brand-out", onUpdate: touchHeadPose }, lookAt)
+        /* Linear: the clip's frames carry their own easing. */
+        .to(headPose, { look: 1, duration: HEAD_POSE.lookMs / 1000, ease: "none", onUpdate: touchHeadPose }, lookAt)
         /* The name lands as the eyes meet the camera. */
         .to(split.chars, { yPercent: 0, duration: D.cine, ease: "brand-out", stagger: 0.03 }, landed - 0.25)
         .to(quiet, { opacity: 1, duration: D.ui, ease: "brand-out", stagger: 0.06 }, landed + 0.45);

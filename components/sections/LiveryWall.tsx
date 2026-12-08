@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Flip } from "gsap/Flip";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Icon from "@/components/primitives/Icon";
+import HelmetArt, { hasHelmetRender } from "@/components/ui/HelmetArt";
 import { D, gsap, prefersReducedMotion, setupGsap } from "@/lib/shell/gsap";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { useModal } from "@/lib/shell/useModal";
@@ -161,6 +162,9 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
     const to = thumb.getBoundingClientRect();
     const ghost = thumb.cloneNode(true) as HTMLElement;
     ghost.removeAttribute("style");
+    /* Out of its <picture>, the copy would fetch the WebP: keep the file
+       the thumb already shows. */
+    if (ghost instanceof HTMLImageElement && thumb instanceof HTMLImageElement && thumb.currentSrc) ghost.src = thumb.currentSrc;
     ghost.className = "drawer__ghost";
     Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
     document.body.append(ghost);
@@ -253,7 +257,7 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
       ) : null}
 
       <ul className="wall__grid" ref={grid}>
-        {projects.map((p) => (
+        {projects.map((p, i) => (
           <li
             key={p.slug}
             className="lcard"
@@ -287,9 +291,9 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
               }}
             >
               <span className="lcard__inner">
-                <span className="lcard__art">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- static export; a code-drawn SVG */}
-                  <img className="lcard__livery" src={`/img/helmets/${p.slug}.svg`} alt="" width={400} height={340} loading="lazy" decoding="async" />
+                <span className={hasHelmetRender(p.slug) ? "lcard__art lcard__art--render" : "lcard__art"}>
+                  {/* The first row loads at once; the title is the card's text. */}
+                  <HelmetArt slug={p.slug} className="lcard__livery" lazy={i >= 2} />
                   <span className="lcard__diagram" aria-hidden="true">
                     {p.steps.slice(0, 6).map((s, i) => (
                       <span key={s.label}>
@@ -341,13 +345,11 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
                 </header>
                 <div className="drawer__scroll">
                   <div className="drawer__content">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- static export; a code-drawn SVG */}
-                    <img
+                    <HelmetArt
+                      slug={project.slug}
                       className="drawer__thumb"
-                      src={`/img/helmets/${project.slug}.svg`}
                       alt={`${project.title}: helmet livery`}
-                      width={400}
-                      height={340}
+                      lazy={false}
                       style={{ viewTransitionName: `helmet-${project.slug}` }}
                     />
                     <h3 className="drawer__title" id="drawer-title">

@@ -18,10 +18,16 @@ this origin. Mona Sans is committed at `app/fonts/MonaSans-VF.woff2`.
 
 | Asset | Author | Source | Licence | Status |
 | --- | --- | --- | --- | --- |
-| "Hight detail racing helm" (helmet base) | radityoarifn | https://sketchfab.com/3d-models/none-dfa7143333504ec094965276b46e12f4 | CC BY (as listed on Sketchfab) | Chosen; not downloaded yet. `TODO(srini)`: confirm the licence on the model page when downloading on the main PC, and note here what was changed (livery, visor separation, decimation). |
+| "Hight detail racing helm" (helmet base), shipped as `public/models/helmet.glb` | radityoarifn (https://sketchfab.com/radityoarifn) | https://sketchfab.com/3d-models/hight-detail-racing-helm-dfa7143333504ec094965276b46e12f4 | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as stated in the downloaded file's metadata | Modified by `scripts/prep-helmet.ts`: the original textures (base colour, metal/roughness) and second UV set removed; the visor, which was painted into the texture, split off as its own `visor` mesh along the existing triangle edges; re-oriented (+Y up, facing +Z), origin moved to the neck opening and scaled to 1 unit tall; welded and meshopt-compressed. Not decimated (49,542 triangles). The site renders it with its own cel-shaded material and livery. |
 
-Until the model is fitted, the site shows a placeholder bust and helmet
-built from primitives in `components/gl/`.
+On the site the helmet is fitted over the head's hold frame
+(`lib/hero/helmetFit.ts`). Its visor, livery and brand stripe are drawn by
+the cel shader in `lib/hero/celMaterial.ts` from the helmet's own
+geometry, not from the split `visor` mesh, whose edge follows the original
+texture's triangles.
+
+The head is not a third-party asset: it is a frame sequence from a clip
+Srinivasan supplied (`scripts/head-frames.ts`; the source stays out of git).
 
 ## Sounds
 

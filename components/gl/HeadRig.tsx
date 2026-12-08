@@ -1,15 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { type Group, type Material, MathUtils, MeshStandardMaterial, Vector3 } from "three";
+import {
+  type Group,
+  LinearFilter,
+  type Material,
+  MathUtils,
+  MeshBasicMaterial,
+  SRGBColorSpace,
+  Texture,
+  Vector3,
+} from "three";
+import { type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
+import { celHelmet, celOutline, celShell, celVisor, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
 import { assets } from "@/lib/shell/assets";
 import { headFrame, headPose, helmetPose, onHeadPose } from "@/lib/shell/head";
 import { onRevealChange, REVEAL, reveal } from "@/lib/shell/reveal";
-import PlaceholderBust, { BUST } from "./PlaceholderBust";
-import PlaceholderHelmet from "./PlaceholderHelmet";
+import { prefersReducedMotion } from "@/lib/shell/gsap";
+import { getShell } from "@/lib/shell/store";
+import { type HelmetAsset, loadHelmet } from "@/lib/hero/helmetModel";
+import Helmet from "./Helmet";
 
 /* The head, the #78 helmet on its neck pivot, and the livery reveal.
+
+   The head is the frame sequence from his clip (PROMPT.md §13) on one
+   plane, with one texture whose image is swapped to the decoded bitmap for
+   the current look-up progress. The plane hangs off the neck pivot
+   (lib/hero/helmetFit.ts), so the 2° dip rotates it about the neck, and the
+   helmet, parented to the same pivot, moves with it.
 
    Layout stays in CSS: every frame the rig reads a DOM anchor and places
    itself to fill that box (DOM-to-world sync, PROMPT.md §6). There are
@@ -24,8 +44,6 @@ import PlaceholderHelmet from "./PlaceholderHelmet";
    motion). Outside the circle the bare head shows. */
 
 const FULL_RADIUS = 1e5;
-/* The helmet alone, in the bust's units: what the deep-dive box frames. */
-const HELMET_FRAME = { height: 1.36, centreY: 0.78 } as const;
 
 /* One uniform set for every helmet material: there is one canvas and one
    reveal circle, so this lives at module level and is written each frame. */
@@ -35,11 +53,18 @@ const uniforms = { uReveal: { value: new Vector3(0, 0, 0) }, uEdge: { value: REV
    livery shows only inside the circle. Module level for the same reason:
    one rig, and the frame loop toggles their visibility. */
 const plain = {
-  skin: new MeshStandardMaterial({ color: "#98a1b0", roughness: 0.85 }),
-  shell: new MeshStandardMaterial({ color: "#171b22", roughness: 0.6, metalness: 0.2 }),
-  visor: new MeshStandardMaterial({ color: "#07090c", roughness: 0.2, metalness: 0.6 }),
+  shell: celShell("#171b22"),
+  visor: celVisor("#07090c"),
 };
-const silhouette = { shell: plain.shell, visor: plain.visor, stripe: plain.shell };
+const silhouette = { shell: plain.shell, visor: plain.visor };
+
+/* The head plane's material: unlit, the frames carry their own shading. */
+const headTexture = new Texture();
+headTexture.colorSpace = SRGBColorSpace;
+headTexture.flipY = false; // the bitmaps are decoded flipped (lib/hero/frames.ts)
+headTexture.generateMipmaps = false;
+headTexture.minFilter = LinearFilter;
+const headMaterial = new MeshBasicMaterial({ map: headTexture, transparent: true, depthWrite: false });
 
 export default function HeadRig() {
   const { gl, scene, camera, invalidate } = useThree();
@@ -54,7 +79,10 @@ export default function HeadRig() {
     () =>
       <T extends Material>(material: T): T => {
         material.transparent = true;
-        material.onBeforeCompile = (shader) => {
+        /* Chain any hook the material already has (the ink outline's). */
+        const before = material.onBeforeCompile.bind(material);
+        material.onBeforeCompile = (shader, renderer) => {
+          before(shader, renderer);
           shader.uniforms.uReveal = uniforms.uReveal;
           shader.uniforms.uEdge = uniforms.uEdge;
           shader.fragmentShader = shader.fragmentShader
@@ -73,23 +101,52 @@ export default function HeadRig() {
     [],
   );
 
-  const helmetMaterials = useMemo(
-    () => ({
-      shell: masked(new MeshStandardMaterial({ color: "#f2f4f7", roughness: 0.32, metalness: 0.1 })),
-      visor: masked(new MeshStandardMaterial({ color: "#07090c", roughness: 0.12, metalness: 0.7 })),
-      stripe: masked(new MeshStandardMaterial({ color: "#1f6fff", roughness: 0.4, metalness: 0.1 })),
-    }),
-    [masked],
-  );
+  const [helmet, setHelmet] = useState<HelmetAsset | null>(null);
+  /* One painted material for both meshes (the visor is drawn in it). */
+  const helmetMaterials = useMemo(() => {
+    if (!helmet) return null;
+    const paint = masked(celHelmet(helmet.livery));
+    return { shell: paint, visor: paint };
+  }, [masked, helmet]);
   const silhouetteRef = useRef<Group>(null);
-  useEffect(() => () => Object.values(helmetMaterials).forEach((m) => m.dispose()), [helmetMaterials]);
+  const plane = useRef<HeadFrames | null>(null);
+  const shown = useRef<ImageBitmap | null>(null);
+  /* The ink outline: one material on every helmet part, masked like them. */
+  const inkMaterials = useMemo(() => {
+    const ink = masked(celOutline());
+    return { shell: ink, visor: ink };
+  }, [masked]);
+  useEffect(
+    () => () => [helmetMaterials?.shell, inkMaterials.shell].forEach((m) => m?.dispose()),
+    [helmetMaterials, inkMaterials],
+  );
 
   useEffect(() => {
-    assets.register({ id: "head", label: "Loading head", run: () => Promise.resolve() });
+    /* The whole look-up only when the entrance will play: on home, before
+       the lights go out, with motion allowed. Otherwise the hold frame. */
+    const holdOnly = window.location.pathname !== "/" || getShell().loader === "done" || prefersReducedMotion();
+    assets.register({
+      id: "head",
+      label: "Loading head",
+      run: (onProgress) =>
+        loadHeadFrames("desktop", { flipY: true, holdOnly, onProgress }).then((f) => {
+          plane.current = f;
+          invalidate();
+        }),
+    });
+    const model = loadHelmet();
+    assets.register({
+      id: "helmet",
+      label: "Loading helmet",
+      run: (onProgress) => loadHelmet(onProgress).then(setHelmet),
+    });
     assets.register({
       id: "shaders",
       label: "Compiling shaders",
       run: async () => {
+        /* Compile with the helmet in the scene, so its first frame never stalls. */
+        await model.catch(() => null);
+        await new Promise((r) => requestAnimationFrame(r));
         /* compileAsync polls KHR_parallel_shader_compile; without the
            extension the synchronous compile is the same work. */
         if (gl.extensions.has("KHR_parallel_shader_compile")) await gl.compileAsync(scene, camera);
@@ -151,7 +208,9 @@ export default function HeadRig() {
     }
     const visible = found && y + h > 0 && y < height && !document.hidden;
     group.visible = visible;
-    reveal.enabled = visible && (mode === "head" || helmetPose.reveal);
+    /* The fit matches the hold frame only, so the reveal arms once the head
+       is on it: hovering during the look-up does nothing. */
+    reveal.enabled = visible && (mode === "head" ? headPose.look >= 1 : helmetPose.reveal);
     Object.assign(headFrame, { x, y, w, h, visible, mode });
     if (!visible) return;
 
@@ -159,16 +218,28 @@ export default function HeadRig() {
     const worldH = 2 * cam.position.z * Math.tan(MathUtils.degToRad(cam.fov) / 2);
     const unit = worldH / height;
     const helmetMode = mode === "helmet";
-    plain.skin.visible = !helmetMode;
+    headMaterial.visible = !helmetMode && plane.current !== null;
+    const frames = plane.current;
+    if (frames) {
+      const bmp = frames.at(headPose.look);
+      if (bmp !== shown.current) {
+        headTexture.image = bmp;
+        headTexture.needsUpdate = true;
+        shown.current = bmp;
+        if (bmp === frames.hold) frames.release();
+      }
+    }
     if (silhouetteRef.current) silhouetteRef.current.visible = helmetMode;
     /* Head: the box frames crown to mid-chest. Helmet: it frames the shell. */
-    const scale = helmetMode ? ((h * unit) / HELMET_FRAME.height) * helmetPose.zoom : (h * unit) / BUST.height;
-    const centre = helmetMode ? HELMET_FRAME.centreY : BUST.centreY;
+    const scale = helmetMode ? ((h * unit) / HELMET_FRAME.height) * helmetPose.zoom : (h * unit) / HEAD_PLANE.height;
+    const centre = helmetMode ? HELMET_FRAME.centreY : HEAD_PLANE.centre.y;
     const below = helmetMode ? 0 : (height - y + 48) * unit * (1 - headPose.rise);
     group.scale.setScalar(scale);
+    /* The ink line: the drawing's line weight, in world (view) units. */
+    outlineUniform.value = INK.ofFrameHeight * HEAD_PLANE.height * scale;
     group.position.set((x + w / 2 - width / 2) * unit, -(y + h / 2 - height / 2) * unit - centre * scale - below, 0);
     group.rotation.y = helmetMode ? helmetPose.yaw : 0;
-    neck.current.rotation.x = MathUtils.degToRad(headPose.pitch);
+    neck.current.rotation.x = MathUtils.degToRad(headPose.dip);
 
     /* The reveal circle, in drawing-buffer pixels (origin bottom-left). */
     const m = mask.current;
@@ -199,12 +270,19 @@ export default function HeadRig() {
 
   return (
     <group ref={rig} visible={false}>
-      <PlaceholderBust neckRef={neck} skin={plain.skin}>
-        <group ref={silhouetteRef} visible={false}>
-          <PlaceholderHelmet materials={silhouette} />
+      {/* Origin: the neck pivot. */}
+      <group ref={neck}>
+        <mesh position={[HEAD_PLANE.centre.x, HEAD_PLANE.centre.y, 0]} material={headMaterial}>
+          <planeGeometry args={[HEAD_PLANE.width, HEAD_PLANE.height]} />
+        </mesh>
+        <group position={HELMET_FIT.position} rotation={HELMET_FIT.rotation} scale={HELMET_FIT.scale}>
+          <group ref={silhouetteRef} visible={false}>
+            {helmet ? <Helmet model={helmet.model} materials={silhouette} /> : null}
+          </group>
+          {helmet ? <Helmet model={helmet.model} materials={inkMaterials} /> : null}
+          {helmet && helmetMaterials ? <Helmet model={helmet.model} materials={helmetMaterials} /> : null}
         </group>
-        <PlaceholderHelmet materials={helmetMaterials} />
-      </PlaceholderBust>
+      </group>
     </group>
   );
 }

@@ -24,6 +24,12 @@ const PALETTES: readonly [string, string, string][] = [
 ];
 if (PALETTES.length !== LIVERY_PALETTE_COUNT) throw new Error("livery palettes out of step with LIVERY_PALETTE_COUNT");
 
+/** A project's base tone, pattern tone and ink ("78"). */
+export function liveryColours(project: Pick<Project, "livery">) {
+  const [base, tone, ink] = PALETTES[project.livery.palette % PALETTES.length];
+  return { base, tone, ink };
+}
+
 const BLUE = "#1f6fff";
 export const HELMET_VIEW = { w: 400, h: 340 } as const;
 /* Side view, facing right. */

@@ -148,6 +148,10 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
+  /* Content that slides in from the side never opens a sideways scroll,
+     even mid-animation (the route sweep caught one on /partners/). clip,
+     not hidden: it creates no scroll container, so sticky stages work. */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
@@ -835,22 +839,26 @@ html.js.is-loading .loader {
   -webkit-touch-callout: none;
   user-select: none;
 }
-.hero2d svg {
+.hero2d__frame {
+  position: relative;
   width: min(24rem, 78vw, 62svh);
-  height: auto;
+  aspect-ratio: 4 / 5;
+}
+.hero2d__frame > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero2d__still img {
+  width: 100%;
+  height: 100%;
+}
+.hero2d__frame.is-live .hero2d__still {
+  visibility: hidden;
+}
+.hero2d svg {
   overflow: visible;
-}
-.hero2d__bust {
-  fill: var(--graphite-mid);
-}
-.hero2d__shell {
-  fill: var(--offwhite);
-}
-.hero2d__visor {
-  fill: var(--graphite-deep);
-}
-.hero2d__stripe {
-  fill: var(--blue);
 }
 .hero2d__hint {
   position: absolute;
@@ -934,4 +942,36 @@ html.path-3d .hero2d {
   display: inline-flex;
   align-items: center;
   min-height: var(--hit);
+}
+
+/* Surface detail (scripts/contours.ts). Survey-map contour lines behind the
+   quieter sections, and fine film grain over the whole page. Both static:
+   no animation, no blend mode, so they cost nothing per scroll frame. */
+.has-contours {
+  position: relative;
+  isolation: isolate;
+}
+.has-contours::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/img/contours.svg") center / cover no-repeat;
+  opacity: 0.06;
+  pointer-events: none;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: url("/img/grain.png");
+  opacity: 0.035;
+  pointer-events: none;
+}
+@media print {
+  .has-contours::before,
+  body::after {
+    display: none;
+  }
 }

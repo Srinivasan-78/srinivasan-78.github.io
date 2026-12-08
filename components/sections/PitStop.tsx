@@ -83,7 +83,7 @@ export default function PitStop() {
   const step = detail === null ? null : PIPELINE_STEPS[detail];
 
   return (
-    <section className="pit section" data-theme="dark" ref={root} aria-labelledby="pit-title">
+    <section className="pit section has-contours" data-theme="dark" ref={root} aria-labelledby="pit-title">
       <div className="pit__sticky">
         <header className="pit__head">
           <h2 className="pit__title" id="pit-title" data-reveal>

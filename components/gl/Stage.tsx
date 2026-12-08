@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createRoot, extend, useThree } from "@react-three/fiber";
-import { AmbientLight, CylinderGeometry, DirectionalLight, Group, Mesh, SphereGeometry } from "three";
+import { AmbientLight, DirectionalLight, Group, Mesh, PlaneGeometry } from "three";
 import { expectedTasks } from "@/components/loader/LoaderController";
 import { assets } from "@/lib/shell/assets";
 import { headFrame } from "@/lib/shell/head";
@@ -25,7 +25,7 @@ import HeadRig from "./HeadRig";
    canvas takes no pointer events, so fiber's event layer is left out too.
    A new JSX element in the scene (a <boxGeometry>, say) must be added to
    this list. */
-extend({ AmbientLight, CylinderGeometry, DirectionalLight, Group, Mesh, SphereGeometry });
+extend({ AmbientLight, DirectionalLight, Group, Mesh, PlaneGeometry });
 
 function ContextGuard() {
   const gl = useThree((s) => s.gl);
