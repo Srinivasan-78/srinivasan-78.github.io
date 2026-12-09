@@ -36,7 +36,7 @@ export const RELEASE_FLOW_RETURN_PATH =
   "Rollback executes the exact same pipeline in reverse — RESTORE-based database rollback, service resets, checkpoint cleanup & external system resync, all automated";
 
 export const RELEASE_FLOW_CAPTION =
-  "Production release architecture across Azure & AWS. Automated health gates verify four conditions before traffic is routed — service state, HTTP 200, load-balancer convergence and the health-check file — with drain timeouts and retry/backoff at 5 attempts on a 2-second delay so a slow start is never mistaken for a failure.";
+  "Production release architecture across Azure & AWS. Automated health gates verify four conditions before traffic is routed (service state, HTTP 200, load-balancer convergence and the health-check file), with drain timeouts and retry/backoff at 5 attempts on a 2-second delay so a slow start is never mistaken for a failure.";
 
 /** One stage of the pipeline at full depth. */
 export type PipelineStep = {
@@ -67,7 +67,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     title: "Immutable Containers",
     shortSummary: "Lean multi-arch build & tag",
     icon: "package",
-    description: "Multi-arch Docker images are built and tagged with unique commit SHAs. Configurations are injected at runtime via environment variables to guarantee identical container behavior across staging and production. Promotion into ACR and AKS runs in GitHub Actions with real-time Azure DevOps, ACR and AKS log polling, behind two RBAC-gated workflows and BYOK encryption through Key Vault.",
+    description: "Multi-arch Docker images are built and tagged with unique commit SHAs. Configurations are injected at runtime via environment variables to guarantee identical container behaviour across staging and production. Promotion into ACR and AKS runs in GitHub Actions with real-time Azure DevOps, ACR and AKS log polling, behind two RBAC-gated workflows and BYOK encryption through Key Vault.",
     tools: ["Docker", "Azure ACR", "AKS", "AWS ECR", "Key Vault (BYOK)", "Multi-arch Buildx"],
     safetyCheck: "Images are scanned for vulnerabilities before being pushed, and promotion is RBAC-gated rather than open to anyone with pipeline access.",
   },
@@ -89,7 +89,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     icon: "check-circle",
     description: "Before routing any live user traffic to a new build, a fail-fast Apache health gate validates four conditions: service state, an HTTP 200 response, load-balancer convergence, and the presence of the health-check file. Drain timeouts and retry/backoff at 5 attempts on a 2-second delay keep a slow start from being misread as a failure, so false restarts stop happening.",
     tools: ["Python", "Apache", "Tomcat", "Synthetic Probes", "JMX / TCP Checks"],
-    safetyCheck: "Deployments halt unless all four conditions pass — service state, HTTP 200, LB convergence and health-check file.",
+    safetyCheck: "Deployments halt unless all four conditions pass: service state, HTTP 200, LB convergence and health-check file.",
   },
   {
     id: "shift",

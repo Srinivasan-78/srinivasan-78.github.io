@@ -101,7 +101,7 @@ export const PROJECTS: Project[] = [
     tags: ["CI/CD", "Chaos", "Recovery"],
     stack: ["Ansible", "Docker", "FastAPI", "GitHub Actions", "Python", "GitHub Pages"],
     overview:
-      "A deployment pipeline that ships a new version of a web service, checks whether the new version actually works, and puts the old one back automatically when it does not. Two container slots sit behind one port: the outgoing version is stopped but kept, the new one takes the port, and a health gate decides which of them keeps it. Every attempt — success, rollback, or a build that never got that far — is written to a log that a small dashboard draws as a timeline. It generalises the rollback and validation automation I built for production microservices into an open demo you can run for yourself.",
+      "A deployment pipeline that ships a new version of a web service, checks whether the new version actually works, and puts the old one back automatically when it does not. Two container slots sit behind one port: the outgoing version is stopped but kept, the new one takes the port, and a health gate decides which of them keeps it. Every attempt (success, rollback, or a build that never got that far) is written to a log that a small dashboard draws as a timeline. It generalises the rollback and validation automation I built for production microservices into an open demo you can run for yourself.",
     architecture: [
       {
         label: "Two slots, one door",
@@ -113,7 +113,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Retry with backoff",
-        body: "A service that has just started often needs a moment, so a failed check retries on a growing delay — 2s, 3s, 4.5s, capped at 10s — before the gate gives up and hands over to rollback.",
+        body: "A service that has just started often needs a moment, so a failed check retries on a growing delay (2s, 3s, 4.5s, capped at 10s) before the gate gives up and hands over to rollback.",
       },
       {
         label: "Rollback role",
@@ -125,12 +125,12 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Log and dashboard",
-        body: "Every ending appends one atomic entry — success, rollback or failed — to deployments.json. A dependency-free HTML page draws it newest-first as a colour-coded timeline and publishes to GitHub Pages after each run.",
+        body: "Every ending appends one atomic entry (success, rollback or failed) to deployments.json. A dependency-free HTML page draws it newest-first as a colour-coded timeline and publishes to GitHub Pages after each run.",
       },
     ],
     highlights: [
       "A rollback deliberately fails the run: recovering from a broken release is not a successful release",
-      "Health is three checks, not a curl — status code, body and response time",
+      "Health is three checks, not a curl: status code, body and response time",
       "Chaos testing is one workflow input away",
       "A failed build never becomes an outage, because nothing is torn down before the swap",
       "Every tunable lives in one group_vars file, with secrets kept separate",
@@ -158,11 +158,11 @@ export const PROJECTS: Project[] = [
     tags: ["Client-side", "Zero upload", "Static"],
     stack: ["pdf-lib", "pdf.js", "JSZip", "Vanilla JS", "PyMuPDF", "FastAPI"],
     overview:
-      "Nine PDF tools — merge, split, remove, extract, reorder, rotate, page numbers, add text and edit existing text — on one static page with no build step and no framework. Eight of the nine run entirely in your browser tab: the file is opened, changed and saved without ever leaving your machine, which is what makes it work offline and safe for documents you would never upload anywhere. The ninth, Edit Text, is honest about needing a small helper you run yourself, because rewriting a word in a PDF's own embedded font is something a browser genuinely cannot do.",
+      "Nine PDF tools (merge, split, remove, extract, reorder, rotate, page numbers, add text and edit existing text) on one static page with no build step and no framework. Eight of the nine run entirely in your browser tab: the file is opened, changed and saved without ever leaving your machine, which is what makes it work offline and safe for documents you would never upload anywhere. The ninth, Edit Text, is honest about needing a small helper you run yourself, because rewriting a word in a PDF's own embedded font is something a browser genuinely cannot do.",
     architecture: [
       {
         label: "One page, four screens",
-        body: "index.html holds four sections and shows one at a time, so changing screen is a CSS class rather than a page load. Three files — markup, styling and about 490 lines of JavaScript — are the whole site.",
+        body: "index.html holds four sections and shows one at a time, so changing screen is a CSS class rather than a page load. Three files (markup, styling and about 490 lines of JavaScript) are the whole site.",
       },
       {
         label: "One state object",
@@ -178,7 +178,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Local output",
-        body: "The finished bytes become a Blob and an invisible download link. Nothing was ever on a server — the file was invented in memory a second earlier.",
+        body: "The finished bytes become a Blob and an invisible download link. Nothing was ever on a server: the file was invented in memory a second earlier.",
       },
       {
         label: "Edit Text, the exception",
@@ -187,7 +187,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: [
       "Eight of the nine tools work with the network unplugged",
-      "No build step, no npm install, no framework — open the file and it runs",
+      "No build step, no npm install, no framework: open the file and it runs",
       "Redaction deletes the glyphs, because a white box leaves the words copy-pasteable underneath",
       "Click position is flipped and unscaled from screen pixels to PDF points",
       "The one tool that needs a server says so, rather than quietly uploading your file",
@@ -215,7 +215,7 @@ export const PROJECTS: Project[] = [
     tags: ["Static site", "DNS", "HTTPS"],
     stack: ["Static site", "Vanilla JS", "GitHub Pages", "Formspree", "GoatCounter", "DNS + HTTPS"],
     overview:
-      "A complete marketing site for a recruitment, RPO and lead-generation consultancy in Chennai: five static pages, no CMS, no build step. The front page asks visitors to say which of three people they are — hiring for a team, looking for a role, or buying a lead list — and sends each to the section that answers them. I delivered the whole thing: build, custom domain, DNS and HTTPS, forms, analytics consent and the legal pages. It has run itself ever since.",
+      "A complete marketing site for a recruitment, RPO and lead-generation consultancy in Chennai: five static pages, no CMS, no build step. The front page asks visitors to say which of three people they are (hiring for a team, looking for a role, or buying a lead list) and sends each to the section that answers them. I delivered the whole thing: build, custom domain, DNS and HTTPS, forms, analytics consent and the legal pages. It has run itself ever since.",
     architecture: [
       {
         label: "Five pages, two shared files",
@@ -231,7 +231,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Consent before counting",
-        body: "Nothing is requested from the analytics provider until the banner is answered — not the script, not a pixel. The answer lives in localStorage on the visitor's own device, and the privacy page has a button that clears it.",
+        body: "Nothing is requested from the analytics provider until the banner is answered: not the script, not a pixel. The answer lives in localStorage on the visitor's own device, and the privacy page has a button that clears it.",
       },
       {
         label: "Theme before first paint",
@@ -266,13 +266,13 @@ export const PROJECTS: Project[] = [
     title: "Multi-Cloud Free-Tier Platform",
     client: "Platform engineering",
     category: "Infrastructure",
-    status: "Work in progress",
+    status: "In progress",
     teaser:
       "One dashboard provisions free-tier compute across four clouds with Terraform, and an hourly sweep keeps every account tidy.",
     tags: ["Terraform", "Flask", "Ansible", "Multi-tenant"],
     stack: ["Terraform", "Python (Flask)", "Ansible", "Docker Compose", "PostgreSQL", "Bash Worker", "Fernet"],
     overview:
-      "One dashboard that provisions real compute on AWS, GCP, Azure or Oracle Cloud with Terraform, strictly inside each provider's free tier, then lists it all in one place and tears it down automatically after 24 hours. It owns no hardware: you supply your own cloud credentials and it acts on your behalf, more valet than rental company. Provisioning is the straightforward part — the interesting work is making a surprise bill structurally impossible.",
+      "One dashboard that provisions real compute on AWS, GCP, Azure or Oracle Cloud with Terraform, strictly inside each provider's free tier, then lists it all in one place and tears it down automatically after 24 hours. It owns no hardware: you supply your own cloud credentials and it acts on your behalf, more valet than rental company. Provisioning is the straightforward part; the interesting work is making a surprise bill structurally impossible.",
     architecture: [
       {
         label: "Request path",
@@ -288,7 +288,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Tenant isolation",
-        body: "Each user and provider gets its own Terraform workspace, with the module files symlinked rather than copied — one blueprint, many private state files — and every database query scoped by user, so another tenant's resource simply 404s.",
+        body: "Each user and provider gets its own Terraform workspace, with the module files symlinked rather than copied (one blueprint, many private state files) and every database query scoped by user, so another tenant's resource simply 404s.",
       },
       {
         label: "Worker & hourly sweeper",
@@ -328,7 +328,7 @@ export const PROJECTS: Project[] = [
     tags: ["Python", "LLM routing", "Failover"],
     stack: ["Python", "Claude CLI", "Groq", "Gemini", "Mistral", "OpenRouter", "Cloudflare Workers"],
     overview:
-      "One strong model plans, a crowd of free ones does the legwork. Claude splits a task into subtasks and writes the final answer, while Groq, Gemini, Mistral, Cerebras and OpenRouter run those subtasks in parallel underneath. There are three faces on the same logic — a command line, a terminal app that shows the plan executing live, and a hosted web page. Run locally, Claude is called through the CLI you are already logged into, so the planning rides your existing subscription instead of billing per token.",
+      "One strong model plans, a crowd of free ones does the legwork. Claude splits a task into subtasks and writes the final answer, while Groq, Gemini, Mistral, Cerebras and OpenRouter run those subtasks in parallel underneath. There are three faces on the same logic: a command line, a terminal app that shows the plan executing live, and a hosted web page. Run locally, Claude is called through the CLI you are already logged into, so the planning rides your existing subscription instead of billing per token.",
     architecture: [
       {
         label: "Planner",
@@ -344,7 +344,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Failover",
-        body: "A provider that rate-limits or times out hands its subtask to OpenRouter. If that fails too, the subtask records an error and the run carries on — one broken piece never kills the answer, and the synthesiser sees the error like any other result.",
+        body: "A provider that rate-limits or times out hands its subtask to OpenRouter. If that fails too, the subtask records an error and the run carries on; one broken piece never kills the answer, and the synthesiser sees the error like any other result.",
       },
       {
         label: "Synthesis",
@@ -379,7 +379,7 @@ export const PROJECTS: Project[] = [
     category: "Code intelligence",
     status: "Active",
     teaser:
-      "A GraphRAG engine and MCP server that hands an AI agent the right code — cited, budget-capped, and nothing else.",
+      "A GraphRAG engine and MCP server that hands an AI agent the right code: cited, budget-capped, and nothing else.",
     tags: ["MCP server", "GraphRAG", "Token budget"],
     stack: [
       "Python 3.11+",
@@ -394,15 +394,15 @@ export const PROJECTS: Project[] = [
       "GitHub Actions",
     ],
     overview:
-      "An AI agent asked about a codebase usually gets handed whichever files matched a keyword, and pays for all of them. repo2graph parses the repository with tree-sitter into a graph of every folder, file, function, class, import, call and inheritance, then serves retrieval over that graph to the agent directly as an MCP server — five read-only tools over stdio or authenticated HTTP, wired into Claude Code, Claude Desktop or Cursor with one command. Every answer comes back stamped with the file and line range it came from, and inside a hard token ceiling, so the model gets the function plus its callers and callees rather than a folder — and the context window stops being the thing that runs out first.",
+      "An AI agent asked about a codebase usually gets handed whichever files matched a keyword, and pays for all of them. repo2graph parses the repository with tree-sitter into a graph of every folder, file, function, class, import, call and inheritance, then serves retrieval over that graph to the agent directly as an MCP server: five read-only tools over stdio or authenticated HTTP, wired into Claude Code, Claude Desktop or Cursor with one command. Every answer comes back stamped with the file and line range it came from, and inside a hard token ceiling, so the model gets the function plus its callers and callees rather than a folder — and the context window stops being the thing that runs out first.",
     architecture: [
       {
         label: "MCP server, five read-only tools",
-        body: "repo_map sketches the repository, repo_search retrieves cited chunks, repo_neighbours walks one hop from a node, and repo_cache_stats and repo_build_status expose the server's own state. All five are annotated readOnlyHint and idempotentHint, and each description says when not to use the tool as well as when to — an agent picking the wrong tool is a wasted round trip, paid for in tokens.",
+        body: "repo_map sketches the repository, repo_search retrieves cited chunks, repo_neighbours walks one hop from a node, and repo_cache_stats and repo_build_status expose the server's own state. All five are annotated readOnlyHint and idempotentHint, and each description says when not to use the tool as well as when to: an agent picking the wrong tool is a wasted round trip, paid for in tokens.",
       },
       {
         label: "Two transports, one dispatcher",
-        body: "stdio for a local editor and JSON-RPC over POST /mcp for a hosted one, both driven by the same dispatch(). HTTP carries bearer-token or OIDC auth with stdlib-only JWT verification — the algorithm comes from the key rather than from the token, and tokens compare in constant time. Binding past loopback with no auth configured is refused at startup rather than warned about.",
+        body: "stdio for a local editor and JSON-RPC over POST /mcp for a hosted one, both driven by the same dispatch(). HTTP carries bearer-token or OIDC auth with stdlib-only JWT verification; the algorithm comes from the key rather than from the token, and tokens compare in constant time. Binding past loopback with no auth configured is refused at startup rather than warned about.",
       },
       {
         label: "The token budget is a ceiling, not a hint",
@@ -414,7 +414,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Retrieval with citations",
-        body: "BM25 lexical scoring with an identifier boost, optionally fused with dense MiniLM vectors, then a one-hop walk across the graph. Every block in the pack carries its file and line range and the reason it is there — seed, or the CALLS edge that pulled it in — so a claim about the code can be checked instead of trusted. Embeddings stay opt-in, so the default path never downloads a 90MB model, and a fusion that quietly degrades to lexical-only says so rather than pretending.",
+        body: "BM25 lexical scoring with an identifier boost, optionally fused with dense MiniLM vectors, then a one-hop walk across the graph. Every block in the pack carries its file and line range and the reason it is there (seed, or the CALLS edge that pulled it in) so a claim about the code can be checked instead of trusted. Embeddings stay opt-in, so the default path never downloads a 90MB model, and a fusion that quietly degrades to lexical-only says so rather than pretending.",
       },
       {
         label: "Parsing, and where it stops",
@@ -422,7 +422,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Incremental builds that stay identical",
-        body: "--incremental reuses a cached parse only when both the file hash and the language match, but always recomputes the resolution phase — the global name index, call confidences, inheritance, entrypoints and reach. The output is byte-identical to a full rebuild rather than merely close, which is the only version of that promise worth making.",
+        body: "--incremental reuses a cached parse only when both the file hash and the language match, but always recomputes the resolution phase: the global name index, call confidences, inheritance, entrypoints and reach. The output is byte-identical to a full rebuild rather than merely close, which is the only version of that promise worth making.",
       },
       {
         label: "Audit log with redaction by shape",
@@ -430,7 +430,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Zero graph dependencies",
-        body: "Degree counting, the force layout and GraphML generation are pure Python — no networkx. human/ gets a self-contained graph.html that settles its layout in batches across animation frames instead of one blocking loop; agent/ gets JSONL nodes, edges and chunks, an idempotent Cypher loader for Neo4j, and a manifest describing every other file.",
+        body: "Degree counting, the force layout and GraphML generation are pure Python: no networkx. human/ gets a self-contained graph.html that settles its layout in batches across animation frames instead of one blocking loop; agent/ gets JSONL nodes, edges and chunks, an idempotent Cypher loader for Neo4j, and a manifest describing every other file.",
       },
       {
         label: "Shipped every way an agent might reach it",
@@ -438,20 +438,20 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Blast-radius analysis on a pull request",
-        body: "The GitHub Action walks the graph outward from the files a PR touches and reports what else depends on them, so a reviewer sees the reach of a change before approving it rather than discovering it in production. It needs no LLM and no API key — the analysis is graph traversal, not inference.",
+        body: "The GitHub Action walks the graph outward from the files a PR touches and reports what else depends on them, so a reviewer sees the reach of a change before approving it rather than discovering it in production. It needs no LLM and no API key: the analysis is graph traversal, not inference.",
       },
     ],
     highlights: [
-      "An MCP server AI agents talk to directly — five read-only tools over stdio or authenticated HTTP, one command to add in Claude Code, Claude Desktop or Cursor",
+      "An MCP server AI agents talk to directly: five read-only tools over stdio or authenticated HTTP, one command to add in Claude Code, Claude Desktop or Cursor",
       "Token budgets are enforced rather than requested: a 12,000-token ceiling re-measured after rendering, a 50-row neighbour cap, and bounded k and hops",
       "Every retrieved block carries its file and line range and the edge that pulled it in, so an agent's claim about the code is checkable",
       "Chunks ship with their callers and callees in the header, which is what stops a model fetching three more files to understand one function",
-      "Dense retrieval is opt-in, so the default install never downloads a 90MB embedding model — and a silent fall back to lexical-only warns instead",
+      "Dense retrieval is opt-in, so the default install never downloads a 90MB embedding model — and a silent fallback to lexical-only warns instead",
       "Incremental rebuilds are byte-identical to full ones, because only parsing is cached and resolution is always recomputed",
       "HTTP refuses to bind past loopback without auth, JWT verification is stdlib-only, and audit logs redact by shape as well as by field name",
       "Honest about approximation: calls are matched by name with a confidence score, and a missing edge never proves a missing call",
       "Published to PyPI, npm, Docker, the GitHub Marketplace and the MCP Registry, released over OIDC with no stored secrets",
-      "MIT licensed, created and maintained by Srinivasan — tree-sitter parsing across 17 languages with no LLM or API key required",
+      "MIT licensed, created and maintained by Srinivasan; tree-sitter parsing across 17 languages with no LLM or API key required",
       "It indexes itself: a workflow rebuilds the graph on every push to main and publishes it to a branch",
     ],
     links: [
@@ -573,7 +573,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Four tiers, and no subagent on Opus",
-        body: "The orchestrator is the one place Opus earns its price; judgment work runs on Sonnet at high effort, craft at medium, and the hands on Haiku. If a subagent seems to need Opus the brief was too vague \u2014 tighten the brief, not the tier. Effort is left unset on Haiku agents deliberately, because the alias has pointed at models that reject the parameter outright and a rejected spawn costs more than the effort setting saves.",
+        body: "The orchestrator is the one place Opus earns its price; judgement work runs on Sonnet at high effort, craft at medium, and the hands on Haiku. If a subagent seems to need Opus the brief was too vague \u2014 tighten the brief, not the tier. Effort is left unset on Haiku agents deliberately, because the alias has pointed at models that reject the parameter outright and a rejected spawn costs more than the effort setting saves.",
       },
       {
         label: "Savings in order of effect",
@@ -622,7 +622,7 @@ export const PROJECTS: Project[] = [
     tags: ["Rust", "DevSecOps", "OSV / Secrets"],
     stack: ["Rust", "GitHub Actions", "OSV API", "REST API", "HMAC SHA-256", "reqwest", "clap"],
     overview:
-      "A compiled Rust v3.0.0 CLI and supervisor that continuously audits, secures, and standardizes every repository across the GitHub account. It combines static lockfile CVE scanning against OSV, secret and git-history leak detection, GitHub Actions workflow security auditing, a 15-category engineering scorecard, and a stack-aware PR transformer that opens pull requests with SHA-pinned CI workflows, CodeQL, Dependabot, and governance files. It also ships CI-gated Dependabot auto-merge, snapshot diffing, and an HMAC-SHA256 verified webhook listener.",
+      "A compiled Rust v3.0.0 CLI and supervisor that continuously audits, secures, and standardises every repository across the GitHub account. It combines static lockfile CVE scanning against OSV, secret and git-history leak detection, GitHub Actions workflow security auditing, a 15-category engineering scorecard, and a stack-aware PR transformer that opens pull requests with SHA-pinned CI workflows, CodeQL, Dependabot, and governance files. It also ships CI-gated Dependabot auto-merge, snapshot diffing, and an HMAC-SHA256 verified webhook listener.",
     architecture: [
       {
         label: "External cross-repo supervisor",
@@ -694,11 +694,11 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Supply Depot",
-        body: "A one-click catalogue of extra apps — PDF tools, file browser, e-book library, password manager — plus a path to run your own custom containers alongside the managed ones.",
+        body: "A one-click catalogue of extra apps (PDF tools, file browser, e-book library, password manager), plus a path to run your own custom containers alongside the managed ones.",
       },
       {
         label: "Auto-updates with a dry run",
-        body: "Opt-in updates install only minor and patch versions of the Command Center, inside a configurable window, after a cool-off, and only when pre-flight disk and queue checks pass. An Ace command runs the entire decision pipeline — window wrap, cool-off, prerelease, disk — without ever triggering an update, and the deterministic scenario suite is safe to wire into CI.",
+        body: "Opt-in updates install only minor and patch versions of the Command Center, inside a configurable window, after a cool-off, and only when pre-flight disk and queue checks pass. An Ace command runs the entire decision pipeline (window wrap, cool-off, prerelease, disk) without ever triggering an update, and the deterministic scenario suite is safe to wire into CI.",
       },
       {
         label: "Open by default",
@@ -706,7 +706,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     highlights: [
-      "Runs with the internet unplugged — install and content downloads are the only online steps",
+      "Runs with the internet unplugged; install and content downloads are the only online steps",
       "Zero built-in telemetry; nothing is sent anywhere at runtime",
       "Connectivity check falls back past a blocked 1.1.1.1 instead of declaring the box offline",
       "Auto-update logic has a full dry-run mode and a deterministic scenario suite for CI",
@@ -737,7 +737,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Retrieval & API layer",
-        body: "A FastAPI service sits over the archives, turning a question into a retrieval against the local corpus and handing the model only the passages that matter — the same bounded-context discipline that drives repo2graph, applied to prose instead of code.",
+        body: "A FastAPI service sits over the archives, turning a question into a retrieval against the local corpus and handing the model only the passages that matter: the same bounded-context discipline that drives repo2graph, applied to prose instead of code.",
       },
       {
         label: "Local inference",
@@ -750,7 +750,7 @@ export const PROJECTS: Project[] = [
     ],
     highlights: [
       "Fully offline RAG: retrieval and generation both run locally, with the internet unplugged",
-      "Self-hosted Llama 3.2 through Ollama — no API key and no per-token bill",
+      "Self-hosted Llama 3.2 through Ollama: no API key and no per-token bill",
       "FastAPI retrieval layer over offline Wikipedia and Arch Wiki .zim archives",
       "Streamlit interface for conversational querying",
       "Runs on ordinary homelab hardware",
@@ -818,7 +818,7 @@ export const PROJECTS: Project[] = [
     tags: ["Actions", "OCR", "Markdown"],
     stack: ["GitHub Actions", "Python", "Tesseract OCR", "LibreOffice", "tesseract.js", "pdf.js", "Markdown"],
     overview:
-      "AI tools and code search cannot read a PDF or a spreadsheet — they read text. This does the reading and leaves behind Markdown that anyone, or anything, can open. Point the Action at a folder of documents and it converts them on every push; or open the browser version, drop files straight in, and get the same Markdown back without committing anything anywhere.",
+      "AI tools and code search cannot read a PDF or a spreadsheet; they read text. This does the reading and leaves behind Markdown that anyone, or anything, can open. Point the Action at a folder of documents and it converts them on every push; or open the browser version, drop files straight in, and get the same Markdown back without committing anything anywhere.",
     architecture: [
       {
         label: "Per-format routing",
@@ -830,7 +830,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Browser version",
-        body: "The same conversion runs entirely in the tab, served from GitHub Pages. Files are read with the File API and never leave the machine — there is no upload endpoint, because a static host has nothing to upload to.",
+        body: "The same conversion runs entirely in the tab, served from GitHub Pages. Files are read with the File API and never leave the machine; there is no upload endpoint, because a static host has nothing to upload to.",
       },
       {
         label: "Batch in the browser",
@@ -872,7 +872,7 @@ export const PROJECTS: Project[] = [
     tags: ["WiX", "MSI", "MSBuild"],
     stack: ["WiX Toolset v3", "MSBuild", "Heat harvesting", "MSI", "XML"],
     overview:
-      "A reusable WiX Toolset scaffold that turns a desktop app build into a Windows MSI. Directory layout, shortcuts, localization and upgrade handling are already wired up, so a new project starts from a working scaffold.",
+      "A reusable WiX Toolset scaffold that turns a desktop app build into a Windows MSI. Directory layout, shortcuts, localisation and upgrade handling are already wired up, so a new project starts from a working scaffold.",
     architecture: [
       {
         label: "Component harvesting",
@@ -880,7 +880,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Install layout",
-        body: "Directory structure, shortcuts and localization are set up front and reused.",
+        body: "Directory structure, shortcuts and localisation are set up front and reused.",
       },
       {
         label: "Upgrade handling",
@@ -911,7 +911,7 @@ export const PROJECTS: Project[] = [
     tags: ["Actions", "FFmpeg", "TTS"],
     stack: ["GitHub Actions", "Python", "FFmpeg", "edge-tts", "google-genai", "openai", "DeepSeek"],
     overview:
-      "Type a topic into a workflow input and finished short-form study videos come back: researched, scripted, narrated, captioned and cut to phone shape. Four stages hand work to each other as files in a build folder rather than talking directly, so any one of them can be rerun or replaced on its own. GitHub Actions is the entire runtime — nothing is installed, nothing is hosted, and the machine disappears when the run ends.",
+      "Type a topic into a workflow input and finished short-form study videos come back: researched, scripted, narrated, captioned and cut to phone shape. Four stages hand work to each other as files in a build folder rather than talking directly, so any one of them can be rerun or replaced on its own. GitHub Actions is the entire runtime: nothing is installed, nothing is hosted, and the machine disappears when the run ends.",
     architecture: [
       {
         label: "Research",
@@ -923,7 +923,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Validation before trust",
-        body: "The script has to parse, hold 6 to 16 chunks, and keep every chunk non-empty and under 60 words — a hand-written script goes through exactly the same gate. A bad one fails here rather than five minutes later inside a finished video.",
+        body: "The script has to parse, hold 6 to 16 chunks, and keep every chunk non-empty and under 60 words; a hand-written script goes through exactly the same gate. A bad one fails here rather than five minutes later inside a finished video.",
       },
       {
         label: "Voice and word timings",
@@ -931,7 +931,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Captions and cut",
-        body: "Word timings become karaoke subtitle tags, three words to a line, with a timer covering the silence before each word — without it the highlight drifts ahead of the voice and the error compounds along the line. FFmpeg burns them into background footage scaled and cropped to 1080×1920, with padding silence and loudness normalisation.",
+        body: "Word timings become karaoke subtitle tags, three words to a line, with a timer covering the silence before each word; without it the highlight drifts ahead of the voice and the error compounds along the line. FFmpeg burns them into background footage scaled and cropped to 1080×1920, with padding silence and loudness normalisation.",
       },
       {
         label: "Packing and background continuity",
@@ -967,7 +967,7 @@ export const PROJECTS: Project[] = [
     tags: ["GitOps", "Actions", "systemd"],
     stack: ["GitHub Actions", "Bash", "systemd", "SSH / rsync", "Linux", "PaperMC"],
     overview:
-      "A Minecraft server that runs 24/7 on an ordinary Linux box and is administered without ever logging into it. The repository is the source of truth: difficulty, whitelist, ops, memory and game version are files in config/, and a push to main is the deployment. GitHub Actions is the only moving part on the GitHub side — a fresh runner loads a deploy key, rsyncs the repo across, backs the world up, applies the change and checks the service came back. The host stays a completely normal machine, so it can be any cloud VM, VPS or Pi you can SSH into.",
+      "A Minecraft server that runs 24/7 on an ordinary Linux box and is administered without ever logging into it. The repository is the source of truth: difficulty, whitelist, ops, memory and game version are files in config/, and a push to main is the deployment. GitHub Actions is the only moving part on the GitHub side: a fresh runner loads a deploy key, rsyncs the repo across, backs the world up, applies the change and checks the service came back. The host stays a completely normal machine, so it can be any cloud VM, VPS or Pi you can SSH into.",
     architecture: [
       {
         label: "The repo is the server",
@@ -975,7 +975,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Three workflows, one shared start",
-        body: "provision, deploy and backup all begin with the same composite action: write the deploy key and rsync the repo. They share a concurrency group so only one may touch the machine at a time — two runners restarting the server at once would be a mess.",
+        body: "provision, deploy and backup all begin with the same composite action: write the deploy key and rsync the repo. They share a concurrency group so only one may touch the machine at a time; two runners restarting the server at once would be a mess.",
       },
       {
         label: "Backup before touching anything",
@@ -999,7 +999,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     highlights: [
-      "Administered entirely through pull requests and pushes — nobody SSHes in to change a setting",
+      "Administered entirely through pull requests and pushes; nobody SSHes in to change a setting",
       "Every deploy backs up first, and provisioning is idempotent, so re-running it is never destructive",
       "The placeholder UUIDs deliberately fail the deploy, rather than quietly shipping a server nobody can op",
       "Nothing GitHub-specific is installed on the host: any Debian-family box you can SSH into works",
@@ -1162,7 +1162,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Trigger, then verify",
-        body: "One POST starts the run. The step checks the HTTP status as well as the returned id, because a 401 with an error body and a successful run both come back as JSON — only one of them has an id, and neither is an exception.",
+        body: "One POST starts the run. The step checks the HTTP status as well as the returned id, because a 401 with an error body and a successful run both come back as JSON; only one of them has an id, and neither is an exception.",
       },
       {
         label: "Pulling logs that are not pushed",
@@ -1170,7 +1170,7 @@ export const PROJECTS: Project[] = [
       },
       {
         label: "Credentials never in the script",
-        body: "The PAT and pipeline id arrive as step env vars rather than being interpolated into the shell, and the trigger call is silent — an earlier verbose curl printed the Basic auth header, which GitHub's secret masking cannot catch because the base64 is not the secret it was given.",
+        body: "The PAT and pipeline id arrive as step env vars rather than being interpolated into the shell, and the trigger call is silent; an earlier verbose curl printed the Basic auth header, which GitHub's secret masking cannot catch because the base64 is not the secret it was given.",
       },
       {
         label: "A bounded wait",
@@ -1184,7 +1184,7 @@ export const PROJECTS: Project[] = [
     highlights: [
       "One button: no second tab, no remembering pipeline parameters",
       "Azure's logs appear inside the GitHub run while it is still going",
-      "A run that fails in Azure fails in GitHub — the two never disagree",
+      "A run that fails in Azure fails in GitHub; the two never disagree",
       "Secrets travel through env, never through string interpolation into a shell",
       "Honest about the cost: polling keeps a runner alive for the whole deployment",
     ],
@@ -1210,7 +1210,7 @@ export const PROJECTS: Project[] = [
     architecture: [
       {
         label: "Shrink",
-        body: "Checks the filesystem, resizes it to its minimum, then moves the partition end to match. Getting that end offset right is the whole job — one sector out and the image will not mount.",
+        body: "Checks the filesystem, resizes it to its minimum, then moves the partition end to match. Getting that end offset right is the whole job: one sector out and the image will not mount.",
       },
       {
         label: "Grow back on first boot",
@@ -1250,11 +1250,11 @@ export const PROJECTS: Project[] = [
     tags: ["Local-first", "SQLite", "Ollama"],
     stack: ["Node.js", "node:sqlite", "sharp", "sql.js (WASM)", "Ollama", "WebP"],
     overview:
-      "A two-part photo browser that never touches the internet at runtime. A Node.js CLI scans a source folder, reads EXIF, builds WebP thumbnails, optionally captions and tags each image with a local Ollama vision model, and writes everything to a portable .photoapp/ folder — SQLite plus thumbnails — on a USB drive. A dependency-free static viewer copied to the drive root reads that SQLite file in the browser through sql.js and gives an Apple-Photos-style grid with filters, sorting and a lightbox. Everything on the drive uses relative paths, so it works mounted at any drive letter.",
+      "A two-part photo browser that never touches the internet at runtime. A Node.js CLI scans a source folder, reads EXIF, builds WebP thumbnails, optionally captions and tags each image with a local Ollama vision model, and writes everything to a portable .photoapp/ folder (SQLite plus thumbnails) on a USB drive. A dependency-free static viewer copied to the drive root reads that SQLite file in the browser through sql.js and gives an Apple-Photos-style grid with filters, sorting and a lightbox. Everything on the drive uses relative paths, so it works mounted at any drive letter.",
     architecture: [
       {
         label: "Indexer and viewer, no server",
-        body: "The CLI produces the data; the viewer is HTML, CSS, JS and a sql.js WASM blob. The viewer makes zero network requests after load — queries run locally in WASM — and works from file:// or a bundled zero-dependency serve.js built on Node stdlib alone.",
+        body: "The CLI produces the data; the viewer is HTML, CSS, JS and a sql.js WASM blob. The viewer makes zero network requests after load (queries run locally in WASM) and works from file:// or a bundled zero-dependency serve.js built on Node stdlib alone.",
       },
       {
         label: "Built-in SQLite, no build step",
@@ -1278,7 +1278,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     highlights: [
-      "No backend anywhere — the viewer runs from file:// and queries SQLite in WASM",
+      "No backend anywhere: the viewer runs from file:// and queries SQLite in WASM",
       "SQLite is the built-in node:sqlite module, so there is no native build step",
       "Indexing is resumable and deduplicates moved or copied photos on SHA-256",
       "AI captions and tags are optional and come from a local Ollama model over localhost",

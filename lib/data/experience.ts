@@ -48,10 +48,10 @@ export const INITIATIVES: ExperienceItem[] = [
     company: "Thomson Reuters",
     role: "DevOps & Cloud Architecture",
     category: "High-Throughput Migration",
-    title: "Parallelized Azure Storage Migration Framework",
+    title: "Parallelised Azure Storage Migration Framework",
     metrics: "Delta detection · Parallel AzCopy orchestration",
     summary:
-      "Engineered an automated data synchronization engine across Azure Storage using custom runners, chunked delta detection, and parallel AzCopy orchestration.",
+      "Engineered an automated data synchronisation engine across Azure Storage using custom runners, chunked delta detection, and parallel AzCopy orchestration.",
     problem:
       "Large enterprise asset migrations previously spanned full weekend maintenance windows, creating deployment bottlenecks and operational risk.",
     solution:
@@ -71,7 +71,7 @@ export const INITIATIVES: ExperienceItem[] = [
     problem:
       "Disaster recovery tests and environment provisioning required multiple engineers coordinating manual steps over several hours.",
     solution:
-      "Standardized configuration promotion and regional failover into parameterized GitHub Actions with pre-flight health validations and automated Azure NLB cutovers.",
+      "Standardised configuration promotion and regional failover into parameterised GitHub Actions with pre-flight health validations and automated Azure NLB cutovers.",
     stack: ["GitHub Actions", "Azure NLB", "DR Automation", "Self-Service", "Bash"],
     icon: "shield",
   },
@@ -96,7 +96,7 @@ export const INITIATIVES: ExperienceItem[] = [
     company: "Granite River Labs",
     role: "Firmware & Embedded CI",
     category: "IoT & Embedded CI",
-    title: "Project MATTER — CSA Protocol Test Harness",
+    title: "Project MATTER: CSA Protocol Test Harness",
     metrics: "CSA standard compliant · Multi-device CI/CD",
     summary:
       "Developed automated deployment pipelines and hardware-in-the-loop test harnesses for Project MATTER (Connectivity Standards Alliance) and Zigbee smart-home devices.",
@@ -115,7 +115,7 @@ export const INITIATIVES: ExperienceItem[] = [
     title: "One-Click Multi-Registry Docker Release Pipeline",
     metrics: "Automated build-to-deploy · Solo architect",
     summary:
-      "Architected end-to-end multi-architecture container pipelines, registry synchronization, and automated zero-downtime deployment for microservices backends.",
+      "Architected end-to-end multi-architecture container pipelines, registry synchronisation, and automated zero-downtime deployment for microservices backends.",
     problem:
       "Manual container builds caused version mismatches between development environments, test harnesses, and staging registries.",
     solution:
@@ -133,7 +133,7 @@ export const INITIATIVES: ExperienceItem[] = [
     summary:
       "Authored a custom Windows installer for THREAD protocol packet inspection, packaged through automated CI pipelines and proposed upstream to the official Wireshark project.",
     problem:
-      "Engineers lacked an integrated Windows distribution for analyzing THREAD low-power mesh networking packets alongside standard Wireshark disectors.",
+      "Engineers lacked an integrated Windows distribution for analysing THREAD low-power mesh networking packets alongside standard Wireshark dissectors.",
     solution:
       "Authored WiX toolset configuration and automated build scripts, packaging the drivers into a clean installer contributed to the Wireshark project.",
     stack: ["Wireshark", "THREAD Protocol", "WiX Toolset", "GitLab CI", "C/C++"],
@@ -151,7 +151,7 @@ export const INITIATIVES: ExperienceItem[] = [
     title: "Unattended Ansible Upgrade Orchestration",
     metrics: "Manual runbooks replaced",
     summary:
-      "Replaced manual upgrade runbooks across the microservices with unattended Ansible orchestration — feature-flag loops, rescue blocks and automatic rollback.",
+      "Replaced manual upgrade runbooks across the microservices with unattended Ansible orchestration: feature-flag loops, rescue blocks and automatic rollback.",
     problem:
       "Every upgrade meant an engineer walking a multi-page runbook per service, with the failure mode being a half-upgraded estate and no clean way back.",
     solution:
@@ -235,7 +235,7 @@ export const INITIATIVES: ExperienceItem[] = [
     problem:
       "Configuration lived in several places per environment, so duplicate keys, stale lifecycle values and mismatched IDs were a routine source of deployment surprises.",
     solution:
-      "Consolidated onto vars.yml / vault.yml and automated the sync — duplicate-key cleanup, lifecycle updates and ID normalisation — with conditional BYOK configuration templated through Jinja2 and Azure App Config.",
+      "Consolidated onto vars.yml / vault.yml and automated the sync (duplicate-key cleanup, lifecycle updates and ID normalisation), with conditional BYOK configuration templated through Jinja2 and Azure App Config.",
     stack: ["Ansible Vault", "Jinja2", "Azure App Config", "Key Vault", "YAML"],
     icon: "key",
   },
@@ -347,7 +347,7 @@ export const INITIATIVES: ExperienceItem[] = [
     problem:
       "Review quality varied by reviewer and repository, with formatting and test discipline left to individual habit across both embedded and enterprise product teams.",
     solution:
-      "Put the standards into the repositories themselves — linting, unit tests, formatting and PR gates — so consistency stopped depending on who happened to review. Promoted at six months and recognised twice: for Zigbee/Matter team support and on-call effort, and for product build and automation ownership.",
+      "Put the standards into the repositories themselves (linting, unit tests, formatting and PR gates) so consistency stopped depending on who happened to review. Promoted at six months and recognised twice: for Zigbee/Matter team support and on-call effort, and for product build and automation ownership.",
     stack: ["GitHub", "Linting", "Unit Tests", "PR Gates", "C#/.NET", "C/C++"],
     icon: "award",
   },

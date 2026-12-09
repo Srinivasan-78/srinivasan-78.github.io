@@ -102,7 +102,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         highlight:
           "No API key, no per-token bill and no data leaving the box: the whole retrieval and inference path is self-hosted.",
         tenure: "Active focus",
-        project: { slug: "zim-assistant", title: "Zim Assistant" },
+        project: { slug: "zim-assistant", title: "Offline RAG Knowledge Assistant" },
       },
       {
         name: "AI Coding Tools & Model APIs",

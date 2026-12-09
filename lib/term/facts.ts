@@ -30,7 +30,7 @@ export const FACTS: TermFacts = {
     {
       "slug": "multi-cloud-free-tier-platform",
       "year": 2026,
-      "status": "Work in progress",
+      "status": "In progress",
       "private": false
     },
     {

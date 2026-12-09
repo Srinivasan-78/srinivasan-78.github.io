@@ -626,8 +626,7 @@ export const TERMS_COPY = {
     {
       heading: "Content and copyright",
       paragraphs: [
-        "The written content, page designs and the résumé on this site are my own work and stay my copyright. You’re welcome to read it, quote it with attribution, share the links, and pass the résumé to colleagues while you’re considering me for a role.",
-        "A few things need my written permission first:",
+        "The written content, page designs and the résumé on this site are my own work and stay my copyright. You’re welcome to read it, quote it with attribution, share the links, and pass the résumé to colleagues while you’re considering me for a role. A few things need my written permission first:",
       ],
       bullets: [
         { text: "Republish the content as your own, in whole or in part." },
