@@ -8,8 +8,11 @@ import { isActiveRoute, NAV_ITEMS, SOCIALS } from "@/lib/nav";
 import { D, gsap, prefersReducedMotion } from "@/lib/shell/gsap";
 
 /* Fullscreen menu (PROMPT.md §8). Opens in 300 ms, closes in 200 ms
-   (asymmetric timing). The panel fades; only the links move (one entrance
-   per container), staggered 50 ms with the lead item travelling furthest.
+   (asymmetric timing; the close eases in and out so it uses its whole
+   200 ms instead of finishing in the first frames). The panel fades; only
+   the links move (one entrance per container), staggered 25 ms with the
+   lead item travelling furthest, all done within 300 ms. Reopening during
+   the close continues from the current state (interruptible).
    Image columns (the §13 image set, passed in by the layout) reveal
    through an ellipse clip-path. Focus is trapped while open;
    Esc and the back gesture close it (the shell owns the history entry).
@@ -35,6 +38,8 @@ export default function Menu({ open, onClose, images }: Props) {
     const rm = prefersReducedMotion();
     if (open) {
       returnFocus.current = document.activeElement as HTMLElement | null;
+      /* Reopened while still closing: carry on from where it is. */
+      const midClose = !el.hidden && Number(gsap.getProperty(el, "opacity")) > 0;
       el.hidden = false;
       const links = el.querySelectorAll(".menu__item");
       const cols = el.querySelectorAll(".menu__column");
@@ -43,18 +48,24 @@ export default function Menu({ open, onClose, images }: Props) {
          first link can take focus now (an autoAlpha fromTo would hold the
          dialog at visibility: hidden, where focus() does nothing). */
       gsap.set(el, { visibility: "visible" });
-      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: D.uiOpen, ease: "brand-out" });
+      if (midClose) gsap.to(el, { opacity: 1, duration: D.uiOpen, ease: "brand-out" });
+      else gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: D.uiOpen, ease: "brand-out" });
       if (!rm) {
-        gsap.fromTo(
-          links,
-          { y: (i: number) => 16 - i * 2, opacity: 0 },
-          { y: 0, opacity: 1, duration: D.uiOpen, ease: "brand-out", stagger: 0.05, overwrite: "auto" },
-        );
-        gsap.fromTo(
-          cols,
-          { clipPath: "ellipse(0% 0% at 50% 50%)" },
-          { clipPath: "ellipse(75% 75% at 50% 50%)", duration: D.cine, ease: "brand-out", stagger: 0.06 },
-        );
+        if (midClose) {
+          gsap.to(links, { y: 0, opacity: 1, duration: D.ui, ease: "brand-out", overwrite: "auto" });
+          gsap.to(cols, { clipPath: "ellipse(75% 75% at 50% 50%)", duration: D.ui, ease: "brand-out" });
+        } else {
+          gsap.fromTo(
+            links,
+            { y: (i: number) => 16 - i * 2, opacity: 0 },
+            { y: 0, opacity: 1, duration: D.ui, ease: "brand-out", stagger: 0.025, overwrite: "auto" },
+          );
+          gsap.fromTo(
+            cols,
+            { clipPath: "ellipse(0% 0% at 50% 50%)" },
+            { clipPath: "ellipse(75% 75% at 50% 50%)", duration: D.uiOpen, ease: "brand-out", stagger: 0.04 },
+          );
+        }
       } else {
         gsap.set(cols, { clipPath: "none" });
       }
@@ -64,7 +75,7 @@ export default function Menu({ open, onClose, images }: Props) {
       gsap.to(el, {
         autoAlpha: 0,
         duration: rm ? 0 : D.ui,
-        ease: "brand-out",
+        ease: "brand-in-out",
         onComplete: () => {
           el.hidden = true;
           returnFocus.current?.focus?.();

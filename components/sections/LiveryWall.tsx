@@ -209,7 +209,7 @@ export default function LiveryWall({
   /* Closing: the exit transition runs, then the drawer unmounts. */
   useEffect(() => {
     if (shown || !slug) return;
-    const timer = window.setTimeout(() => setSlug(null), 220);
+    const timer = window.setTimeout(() => setSlug(null), D.ui * 1000 + 20);
     return () => window.clearTimeout(timer);
   }, [shown, slug]);
 
@@ -220,29 +220,50 @@ export default function LiveryWall({
     flight.current = null;
     const thumb = panel.current?.querySelector<HTMLElement>(".drawer__thumb");
     if (!from || !thumb || !slug || prefersReducedMotion()) return;
-    const to = thumb.getBoundingClientRect();
+    /* The sheet (or side drawer) is still sliding in from its starting
+       style: aim at where the header will rest, not where it is now. */
+    const sheet = panel.current;
+    const m = sheet ? new DOMMatrixReadOnly(getComputedStyle(sheet).transform === "none" ? undefined : getComputedStyle(sheet).transform) : null;
+    const raw = thumb.getBoundingClientRect();
+    const to = { left: raw.left - (m?.m41 ?? 0), top: raw.top - (m?.m42 ?? 0), width: raw.width, height: raw.height };
     const ghost = thumb.cloneNode(true) as HTMLElement;
     ghost.removeAttribute("style");
     /* Out of its <picture>, the copy would fetch the WebP: keep the file
        the thumb already shows. */
     if (ghost instanceof HTMLImageElement && thumb instanceof HTMLImageElement && thumb.currentSrc) ghost.src = thumb.currentSrc;
     ghost.className = "drawer__ghost";
-    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    /* Sized once at the target and scaled down to the card's size, so the
+       flight animates transforms only (no width/height layout per frame).
+       Centred on the card; the transform origin is the centre. */
+    const sx = from.width / to.width;
+    const sy = from.height / to.height;
+    Object.assign(ghost.style, {
+      left: `${from.left + from.width / 2 - to.width / 2}px`,
+      top: `${from.top + from.height / 2 - to.height / 2}px`,
+      width: `${to.width}px`,
+      height: `${to.height}px`,
+    });
+    gsap.set(ghost, { scaleX: sx, scaleY: sy, transformOrigin: "50% 50%" });
     document.body.append(ghost);
     thumb.style.visibility = "hidden";
-    const dx = to.left - from.left;
-    const dy = to.top - from.top;
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
     gsap
       .timeline({
         defaults: { ease: "brand-in-out" },
+        /* Swap only once the thumb can paint, or it pops in a few frames
+           after the copy has gone. */
         onComplete: () => {
-          ghost.remove();
-          thumb.style.visibility = "";
+          const ready = thumb instanceof HTMLImageElement ? thumb.decode().catch(() => undefined) : Promise.resolve();
+          void ready.then(() => {
+            thumb.style.visibility = "";
+            ghost.remove();
+          });
         },
       })
-      .to(ghost, { motionPath: { path: [{ x: dx * 0.5, y: dy * 0.5 - 64 }, { x: dx, y: dy }], curviness: 1.2 }, width: to.width, height: to.height, duration: D.uiOpen }, 0)
-      .to(ghost, { scale: 1.15, duration: D.uiOpen / 2, ease: "brand-out" }, 0)
-      .to(ghost, { scale: 1, duration: D.uiOpen / 2, ease: "brand-in-out" }, D.uiOpen / 2);
+      .to(ghost, { motionPath: { path: [{ x: dx * 0.5, y: dy * 0.5 - 64 }, { x: dx, y: dy }], curviness: 1.2 }, duration: D.uiOpen }, 0)
+      .to(ghost, { scaleX: ((sx + 1) / 2) * 1.15, scaleY: ((sy + 1) / 2) * 1.15, duration: D.uiOpen / 2, ease: "brand-out" }, 0)
+      .to(ghost, { scaleX: 1, scaleY: 1, duration: D.uiOpen / 2, ease: "brand-in-out" }, D.uiOpen / 2);
     return () => {
       ghost.remove();
       thumb.style.visibility = "";
@@ -269,6 +290,7 @@ export default function LiveryWall({
     const fromHandle = !!(e.target as Element).closest(".drawer__handle");
     if (!fromHandle && (!scroller || scroller.scrollTop > 0)) return;
     drag.current = { y: e.clientY, t: e.timeStamp, last: e.clientY, v: 0, on: fromHandle };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const onDragMove = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -293,8 +315,33 @@ export default function LiveryWall({
     const dy = Math.max(0, e.clientY - d.y);
     el.style.transition = "";
     el.style.transform = "";
-    if (dy > el.offsetHeight * 0.4 || d.v > 0.5) close();
+    if (dy > el.offsetHeight * 0.4 || d.v > 0.5) {
+      el.dataset.flung = "";
+      close();
+    }
   };
+
+  /* A downward pull on content scrolled to the top must reach the drag,
+     not the browser: without this the page claims the pan, fires
+     pointercancel and the sheet never moves (mobile-native §9). */
+  useEffect(() => {
+    const scroller = panel.current?.querySelector<HTMLElement>(".drawer__scroll");
+    if (!shown || !scroller) return;
+    let startY = 0;
+    const onStart = (e: TouchEvent) => {
+      startY = e.touches[0]?.clientY ?? 0;
+    };
+    const onMove = (e: TouchEvent) => {
+      const dy = (e.touches[0]?.clientY ?? 0) - startY;
+      if (scroller.scrollTop <= 0 && dy > 0 && e.cancelable) e.preventDefault();
+    };
+    scroller.addEventListener("touchstart", onStart, { passive: true });
+    scroller.addEventListener("touchmove", onMove, { passive: false });
+    return () => {
+      scroller.removeEventListener("touchstart", onStart);
+      scroller.removeEventListener("touchmove", onMove);
+    };
+  }, [shown, slug]);
 
   return (
     <>

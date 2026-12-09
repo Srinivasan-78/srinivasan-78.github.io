@@ -4,7 +4,7 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, us
 import Link from "next/link";
 import Icon from "@/components/primitives/Icon";
 import Odometer from "@/components/ui/Odometer";
-import { gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
+import { D, gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { HELMET_34 } from "@/lib/hero/helmet34";
 import { DIVE_LENGTH, diveCameraAt, onDiveCameraEdit } from "@/lib/hero/theatre";
 import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from "@/lib/shell/head";
@@ -143,7 +143,7 @@ export default function DeepDive({ domains, stats }: Props) {
         if (next) {
           gsap.to(hud, {
             "--dive": 1,
-            duration: 0.9,
+            duration: D.cineLong,
             delay: 0.12,
             ease: "brand-in-out",
             onComplete: () => {
@@ -151,7 +151,7 @@ export default function DeepDive({ domains, stats }: Props) {
             },
           });
         } else {
-          gsap.to(hud, { "--dive": 0, duration: 0.6, ease: "brand-out" });
+          gsap.to(hud, { "--dive": 0, duration: D.cine, ease: "brand-out" });
         }
       };
       const st = ScrollTrigger.create({

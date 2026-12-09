@@ -33,7 +33,7 @@ export default function Nav({ onMenu }: { onMenu: () => void }) {
         className="icon-btn"
         onClick={toggleMute}
         aria-pressed={muted}
-        aria-label={muted ? "Unmute sounds" : "Mute sounds"}
+        aria-label="Mute sounds"
       >
         <Icon name={muted ? "volumeOff" : "volume"} size={20} />
       </button>

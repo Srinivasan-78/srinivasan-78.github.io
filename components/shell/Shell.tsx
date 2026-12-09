@@ -7,7 +7,7 @@ import Lenis from "lenis";
 import EggTrigger from "@/components/egg/EggTrigger";
 import PerfGuard from "@/components/primitives/PerfGuard";
 import { SITE_URL } from "@/lib/nav";
-import { gsap, prefersReducedMotion, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
+import { D, gsap, prefersReducedMotion, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { dropOverlays, overlayDepth, popOverlay } from "@/lib/shell/overlay";
 import { getLenis, lockScroll, setLenis, unlockScroll } from "@/lib/shell/scroll";
 import { getShell, setShell, useShell } from "@/lib/shell/store";
@@ -147,7 +147,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     transition.current = 0;
     const done = () => gsap.set(el, { visibility: "hidden", clearProps: "opacity,clipPath" });
     if (prefersReducedMotion()) {
-      gsap.to(el, { opacity: 0, duration: 0.15, ease: "none", onComplete: done });
+      gsap.to(el, { opacity: 0, duration: D.press, ease: "none", onComplete: done });
       return;
     }
     gsap.to(el, {
@@ -186,7 +186,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       };
       gsap.killTweensOf(el);
       if (prefersReducedMotion()) {
-        gsap.fromTo(el, { visibility: "visible", clipPath: VISOR_FULL, opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none", onComplete: push });
+        gsap.fromTo(el, { visibility: "visible", clipPath: VISOR_FULL, opacity: 0 }, { opacity: 1, duration: D.press, ease: "none", onComplete: push });
         return;
       }
       gsap.fromTo(

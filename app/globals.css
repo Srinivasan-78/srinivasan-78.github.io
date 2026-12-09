@@ -199,6 +199,19 @@ button {
   color: inherit;
   touch-action: manipulation;
 }
+a {
+  touch-action: manipulation;
+}
+/* Controls: a long press must not select their label (mobile-native §8). */
+button,
+.icon-btn,
+.tab,
+.lcard__btn,
+.more__summary {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 input,
 select,
 textarea {
@@ -795,8 +808,8 @@ html.js.is-loading .loader {
   font-weight: 500;
 }
 .chip__dot {
-  width: 8px;
-  height: 8px;
+  width: var(--s-2);
+  height: var(--s-2);
   border-radius: var(--r-pill);
   background: var(--red);
 }

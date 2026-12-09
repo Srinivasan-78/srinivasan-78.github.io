@@ -843,6 +843,9 @@ html.path-3d .dive__svg {
   gap: var(--s-1);
 }
 .skill-card__proof {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
   color: var(--text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1425,6 +1428,13 @@ html:not(.path-3d) .dive__helmet {
   transform: translateY(100%);
   transition-duration: var(--d-ui);
 }
+/* Closing eases in and out over its 200 ms: brand-out would move 43% in
+   the first frame and read as a cut. After a swipe the sheet is already
+   moving, so it keeps decelerating (data-flung). */
+.sheet-scrim[data-open="false"],
+.drawer[data-open="false"]:not([data-flung]) {
+  transition-timing-function: var(--ease-in-out);
+}
 @starting-style {
   .sheet-scrim {
     opacity: 0;
@@ -1451,6 +1461,7 @@ html:not(.path-3d) .dive__helmet {
   display: flex;
   gap: var(--s-1);
   padding: 0 var(--s-4);
+  touch-action: none;
 }
 .drawer__close {
   margin-left: auto;
@@ -2232,8 +2243,21 @@ textarea.field__input {
   .field.is-shaking {
     animation: none;
   }
+  /* The drawer keeps its fade (opacity only) and drops the slide. */
   .drawer,
-  .sheet-scrim,
+  .drawer[data-open="false"] {
+    transform: none;
+    transition: opacity var(--d-ui) var(--ease-out);
+  }
+  .drawer[data-open="false"] {
+    opacity: 0;
+  }
+  @starting-style {
+    .drawer {
+      transform: none;
+      opacity: 0;
+    }
+  }
   .pit-detail,
   .pit__stage,
   .pit__back {
