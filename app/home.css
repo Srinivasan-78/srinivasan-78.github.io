@@ -993,7 +993,14 @@ html:not(.path-3d) .dive__helmet {
     gap: var(--s-16);
   }
 }
-/* Sticky stage and the visor zoom (not under reduced motion). */
+/* Sticky stage and the visor zoom (not under reduced motion). --dive (0 to
+   1, tweened on the HUD by DeepDive) is not inherited, so its frames
+   restyle the HUD alone, not every element under it. */
+@property --dive {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 .dive.is-live {
   height: 260svh;
 }

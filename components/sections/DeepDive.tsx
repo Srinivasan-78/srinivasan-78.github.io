@@ -126,6 +126,11 @@ export default function DeepDive({ domains, stats }: Props) {
           setActive(null);
         }
       };
+      /* --dive is tweened on the HUD, its only reader, and registered as
+         non-inherited (home.css): on the section it was inherited by every
+         descendant, so each frame of the 0.9 s dive restyled the whole
+         section (209 elements, 36 ms a frame on the reference phone). */
+      const hud = el.querySelector<HTMLElement>(".dive__hud");
       const dive = (next: boolean) => {
         if (next === dived) return;
         dived = next;
@@ -133,9 +138,10 @@ export default function DeepDive({ domains, stats }: Props) {
         el.toggleAttribute("data-dived", next);
         /* Any open card was closed by toggleSpots, which always runs first:
            closing it here too would step history back twice. */
-        gsap.killTweensOf(el);
+        if (!hud) return;
+        gsap.killTweensOf(hud);
         if (next) {
-          gsap.to(el, {
+          gsap.to(hud, {
             "--dive": 1,
             duration: 0.9,
             delay: 0.12,
@@ -145,7 +151,7 @@ export default function DeepDive({ domains, stats }: Props) {
             },
           });
         } else {
-          gsap.to(el, { "--dive": 0, duration: 0.6, ease: "brand-out" });
+          gsap.to(hud, { "--dive": 0, duration: 0.6, ease: "brand-out" });
         }
       };
       const st = ScrollTrigger.create({
@@ -173,7 +179,7 @@ export default function DeepDive({ domains, stats }: Props) {
       return () => {
         onDiveCameraEdit(null);
         st.kill();
-        gsap.killTweensOf(el);
+        if (hud) gsap.killTweensOf(hud);
         Object.assign(helmetPose, { yaw: 0, zoom: 1, lift: 0, reveal: true });
         el.classList.remove("is-live");
         el.removeAttribute("data-dived");
@@ -182,7 +188,7 @@ export default function DeepDive({ domains, stats }: Props) {
           list.inert = false;
         });
         delete el.dataset.odo;
-        el.style.removeProperty("--dive");
+        hud?.style.removeProperty("--dive");
       };
     });
     return () => {

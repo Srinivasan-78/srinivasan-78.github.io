@@ -51,6 +51,13 @@ export type WallProject = {
 const OVERLAY = "drawer";
 const CELLS = { cols: 12, rows: 10 };
 
+/* The hover tilt and dissolve are for a fine pointer that can hover. A
+   touch screen that also reports mouse-type pointer events (an emulated
+   phone, a stylus) ran the 120-cell dissolve for every card that slid
+   under a resting pointer while scrolling: 50 frames over 20 ms on the
+   reference phone profile. Touch keeps its tap-to-show behaviour. */
+const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 /* The server's span pattern (lib/wall.ts) can end on a short row: 14 cards
    leave one 4-wide card beside an empty band. Walk the twelve-column rows
    the way auto-placement does (the featured card holds 6 columns of two
@@ -161,7 +168,7 @@ export default function LiveryWall({
   }, []);
 
   const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    if (e.pointerType !== "mouse" || prefersReducedMotion() || !canHover()) return;
     const inner = e.currentTarget.querySelector<HTMLElement>(".lcard__inner");
     if (!inner) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -327,7 +334,7 @@ export default function LiveryWall({
               type="button"
               className="lcard__btn"
               aria-haspopup="dialog"
-              onPointerEnter={(e) => e.pointerType === "mouse" && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram")}
+              onPointerEnter={(e) => e.pointerType === "mouse" && canHover() && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram")}
               onPointerMove={onMove}
               onPointerLeave={onLeave}
               onPointerDown={(e) => {

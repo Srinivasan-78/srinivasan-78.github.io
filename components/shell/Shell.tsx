@@ -337,8 +337,19 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     const app = document.getElementById("app");
     if (!menuOpen) return;
     lockScroll("menu");
-    if (app) app.inert = true;
+    /* Inert after the menu's first frame: it restyles the whole page
+       (736 elements, about 48 ms on the reference phone), which held the
+       paint after the Menu tap past the 200 ms INP budget. The menu covers
+       the page and takes focus at once, so nothing is reachable meanwhile. */
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        if (app) app.inert = true;
+      });
+    });
     return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       unlockScroll("menu");
       if (app && getShell().loader === "done") app.inert = false;
     };
