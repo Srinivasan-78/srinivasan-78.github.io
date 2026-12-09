@@ -177,3 +177,147 @@ test("the head is still drawn in section 2 after the stage can remount", async (
   const spread = Math.max(...channels.slice(0, 3).map((c) => c.stdev));
   expect(spread).toBeGreaterThan(20);
 });
+
+/* --- §16b, §18: clean consoles, overlays, WebGL fallbacks --- */
+
+/* Console errors and CSP violations on a page. The 404 page's own document
+   404 is expected; /pit-wall.json exists only after `npm run pit-wall`
+   (CI runs it last), so a 404 for that one file is tolerated. The pit
+   radio's console.info is not an error and is not collected. */
+async function watch(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __csp: string[] };
+    w.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => w.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    const where = m.location().url ?? "";
+    if (/pit-wall\.json/.test(where) || /pit-wall\.json/.test(m.text())) return;
+    errors.push(`${m.text()} (${where})`);
+  });
+  return {
+    errors,
+    csp: () => page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []),
+  };
+}
+
+const CLEAN_ROUTES = [...ROUTES, ...PROJECTS.slice(0, 1)];
+
+for (const path of CLEAN_ROUTES) {
+  test(`${path} has no console errors, no CSP violations and no sideways scroll`, { tag: "@viewports" }, async ({ page }) => {
+    const seen = await watch(page);
+    await ready(page, path);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(1000);
+    const overflow = await page.evaluate(() => ({ scroll: document.scrollingElement!.scrollWidth, inner: window.innerWidth }));
+    expect(overflow.scroll, `scrollWidth ${overflow.scroll} > innerWidth ${overflow.inner}`).toBeLessThanOrEqual(overflow.inner);
+    expect(seen.errors).toEqual([]);
+    expect(await seen.csp()).toEqual([]);
+  });
+}
+
+test("the 404 page has no console errors beyond its own 404", { tag: "@viewports" }, async ({ page }) => {
+  const seen = await watch(page);
+  const response = await page.goto("/ran-wide-into-the-gravel/", { waitUntil: "load" });
+  expect(response?.status()).toBe(404);
+  await page.waitForTimeout(1000);
+  const overflow = await page.evaluate(() => ({ scroll: document.scrollingElement!.scrollWidth, inner: window.innerWidth }));
+  expect(overflow.scroll).toBeLessThanOrEqual(overflow.inner);
+  /* The document's own 404 is logged as a failed resource load. */
+  expect(seen.errors.filter((e) => !/status of 404/.test(e) || !e.includes("ran-wide-into-the-gravel"))).toEqual([]);
+  expect(await seen.csp()).toEqual([]);
+});
+
+test("a lost WebGL context leaves home readable", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop" && info.project.name !== "desktop-firefox", "the 3D path on desktop");
+  const seen = await watch(page);
+  await ready(page, "/");
+  const canvas = page.locator(".stage canvas");
+  test.skip((await canvas.count()) === 0, "no WebGL here: nothing to lose");
+  const lost = await canvas.evaluate((c: HTMLCanvasElement) => {
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_lose_context");
+    if (!ext) return false;
+    ext.loseContext();
+    return true;
+  });
+  expect(lost).toBe(true);
+  await expect(page.locator("html")).toHaveClass(/\bpath-2d\b/);
+  await page.waitForTimeout(800);
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".hero .lockup")).toBeVisible();
+  await expect(page.locator("main").first()).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+  await page.waitForTimeout(500);
+  await expect(page.locator("#contact")).toBeAttached();
+  /* The lost context itself may log a WebGL warning; only uncaught errors count. */
+  expect(seen.errors.filter((e) => e.startsWith("pageerror"))).toEqual([]);
+});
+
+test("the phone takes the 2D path and creates no WebGL context", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "390×844 projects only");
+  await page.addInitScript(() => {
+    const w = window as unknown as { __gl: string[] };
+    w.__gl = [];
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (/webgl/i.test(type)) w.__gl.push(type);
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof orig;
+    if (typeof OffscreenCanvas !== "undefined") {
+      const off = OffscreenCanvas.prototype.getContext;
+      OffscreenCanvas.prototype.getContext = function (this: OffscreenCanvas, type: string, ...rest: unknown[]) {
+        if (/webgl/i.test(type)) w.__gl.push(`offscreen ${type}`);
+        return (off as (...a: unknown[]) => unknown).call(this, type, ...rest);
+      } as typeof off;
+    }
+  });
+  await ready(page, "/");
+  await page.waitForTimeout(1500);
+  await expect(page.locator("html")).toHaveClass(/\bpath-2d\b/);
+  await expect(page.locator(".stage canvas")).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __gl: string[] }).__gl)).toEqual([]);
+});
+
+async function openDrawer(page: Page) {
+  const card = page.locator(".lcard__btn").first();
+  await card.scrollIntoViewIfNeeded();
+  await card.focus();
+  await page.keyboard.press("Enter");
+  const drawer = page.getByRole("dialog").filter({ has: page.locator("#drawer-title") });
+  await expect(drawer).toBeVisible();
+  return { card, drawer };
+}
+
+test("Back closes the menu without leaving the page", async ({ page }) => {
+  await ready(page, "/");
+  const button = page.getByRole("button", { name: "Menu", exact: true });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await page.goBack();
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.locator("#app")).not.toHaveAttribute("inert", "");
+});
+
+test("Back closes the livery drawer without leaving the page", async ({ page }) => {
+  await ready(page, "/");
+  const { drawer } = await openDrawer(page);
+  await page.goBack();
+  await expect(drawer).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.locator("#app")).not.toHaveAttribute("inert", "");
+});
+
+test("the livery drawer closes with Escape and returns focus to its card", async ({ page }) => {
+  await ready(page, "/");
+  const { card, drawer } = await openDrawer(page);
+  await expect(drawer.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(card).toBeFocused();
+  expect(new URL(page.url()).pathname).toBe("/");
+});
