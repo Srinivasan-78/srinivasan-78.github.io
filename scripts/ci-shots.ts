@@ -21,7 +21,7 @@ import { type Browser, chromium } from "@playwright/test";
 import { CHROMIUM_ARGS, serve } from "./lib/serve";
 
 const DIR = join(".cache", "ci-shots");
-const PAGES = ["/on-track/", "/off-track/", "/calendar/", "/partners/", "/pit-wall/", "/projects/repo2graph/", "/not-a-page/"];
+const PAGES = ["/work/", "/garage/", "/season/", "/crew/", "/pit-wall/", "/projects/repo2graph/", "/not-a-page/"];
 const FORMS = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, mobile: false, scale: 1 },
   { name: "phone", viewport: { width: 390, height: 844 }, mobile: true, scale: 2 },

@@ -1,7 +1,7 @@
-/* Inner pages (PROMPT.md §11): On Track, Off Track, Calendar, Partners,
+/* Inner pages (PROMPT.md §11): Work, Garage, Season, Crew,
    project pages, Pit Wall, legal, 404 and the redirect stubs. Tokens only;
    hover inside (hover: hover) and (pointer: fine); the print block for
-   /on-track is at the end. */
+   /work is at the end. */
 
 /* ---------------------------------------------------------------
    Shared
@@ -38,8 +38,8 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-/* On Track / Off Track: the home Split's pairing (.split__title), with the
-   first word in Titillium 900 and TRACK in Mona Sans. */
+/* Work / Garage: the home Split's pairing (.split__title), with THE in
+   Mona Sans and the name in Titillium 900. */
 .page-head__sans {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -189,7 +189,7 @@
 }
 
 /* ---------------------------------------------------------------
-   /on-track
+   /work
    --------------------------------------------------------------- */
 .company {
   display: grid;
@@ -488,7 +488,7 @@
 }
 
 /* ---------------------------------------------------------------
-   /off-track
+   /garage
    --------------------------------------------------------------- */
 .favs {
   display: flex;
@@ -580,7 +580,7 @@
 }
 
 /* ---------------------------------------------------------------
-   /calendar
+   /season
    --------------------------------------------------------------- */
 .rounds {
   margin: 0;
@@ -722,7 +722,7 @@
 }
 
 /* ---------------------------------------------------------------
-   /partners
+   /crew
    --------------------------------------------------------------- */
 .plist {
   margin: 0;
@@ -1247,7 +1247,7 @@
 }
 
 /* ---------------------------------------------------------------
-   Print: /on-track (recruiters print). Near-black on white, no race
+   Print: /work (recruiters print). Near-black on white, no race
    report split across a page break, the recommendation in full, link URLs
    after their text, and a footer with where to find the rest.
    --------------------------------------------------------------- */

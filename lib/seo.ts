@@ -18,10 +18,10 @@ const OG_IMAGE = {
    the helmet in that project's livery (a new project needs the script run
    once). Other pages use /og.png. */
 const OG_PAGES: Record<string, string> = {
-  "/on-track/": "/img/og/on-track.png",
-  "/off-track/": "/img/og/off-track.png",
-  "/calendar/": "/img/og/calendar.png",
-  "/partners/": "/img/og/partners.png",
+  "/work/": "/img/og/work.png",
+  "/garage/": "/img/og/garage.png",
+  "/season/": "/img/og/season.png",
+  "/crew/": "/img/og/crew.png",
   "/pit-wall/": "/img/og/pit-wall.png",
   /* Only projects that have been rendered, so a new project never points at a missing card. */
   ...Object.fromEntries(

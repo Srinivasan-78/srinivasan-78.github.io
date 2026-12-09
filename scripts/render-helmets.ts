@@ -64,7 +64,7 @@ const ONLY_OVER = process.argv.includes("--over");
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length).split(",");
 
 /** Main routes with their own card; home is public/og.png. */
-const ROUTES = ["on-track", "off-track", "calendar", "partners", "pit-wall"] as const;
+const ROUTES = ["work", "garage", "season", "crew", "pit-wall"] as const;
 
 const C = { graphite: "#0f0f10", offwhite: "#f5f5f4", muted: "rgb(245 245 244 / 0.72)", red: "#e8112d" };
 

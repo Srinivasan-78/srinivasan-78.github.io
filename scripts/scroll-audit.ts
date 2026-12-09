@@ -3,7 +3,7 @@
    time, letting motion settle at each step:
 
      npm run build && npm run scroll-audit             every page
-     npm run scroll-audit -- /on-track/ /calendar/     only these
+     npm run scroll-audit -- /work/ /season/     only these
 
    It fails on:
    - dead scroll: a step that changes nothing on screen, outside the pinned
@@ -39,7 +39,7 @@ import { type Browser, chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { CHROMIUM_ARGS, serve } from "./lib/serve";
 
-const PAGES = ["/", "/on-track/", "/off-track/", "/calendar/", "/partners/", "/pit-wall/", "/projects/repo2graph/", "/privacy/", "/terms/", "/thank-you/", "/not-a-page/"];
+const PAGES = ["/", "/work/", "/garage/", "/season/", "/crew/", "/pit-wall/", "/projects/repo2graph/", "/privacy/", "/terms/", "/thank-you/", "/not-a-page/"];
 const FORMS = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, mobile: false, accentMax: 0.02 },
   { name: "phone", viewport: { width: 390, height: 844 }, mobile: true, accentMax: 0.025 },

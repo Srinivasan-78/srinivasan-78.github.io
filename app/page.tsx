@@ -102,7 +102,7 @@ export default function Home() {
         </header>
         <LiveryWall projects={wallProjects(featuredProjects())} phoneLimit={6} />
         <div className="wall__cta">
-          <Btn href="/off-track/">See the full garage</Btn>
+          <Btn href="/garage/">See the full garage</Btn>
         </div>
       </section>
       <PitStop />

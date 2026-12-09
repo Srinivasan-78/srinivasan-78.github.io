@@ -65,6 +65,7 @@
   color: var(--text-muted);
 }
 .lapchart__scroll {
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -113,6 +114,9 @@
   fill: none;
   stroke: var(--text);
   stroke-width: 1.5;
+}
+.lapchart__over {
+  fill: var(--text);
 }
 .lapchart__mark--fill {
   fill: var(--text);

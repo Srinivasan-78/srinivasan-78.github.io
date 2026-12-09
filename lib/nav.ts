@@ -2,10 +2,10 @@
    shows every page with the current one marked (recognition over recall). */
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
-  { href: "/on-track/", label: "On Track" },
-  { href: "/off-track/", label: "Off Track" },
-  { href: "/calendar/", label: "Calendar" },
-  { href: "/partners/", label: "Partners" },
+  { href: "/work/", label: "Work" },
+  { href: "/garage/", label: "Garage" },
+  { href: "/season/", label: "Season" },
+  { href: "/crew/", label: "Crew" },
 ] as const;
 
 export const SOCIALS = [

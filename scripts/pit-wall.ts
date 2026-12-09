@@ -11,7 +11,7 @@
    - JavaScript per route, gzip, against the §15 budgets. Home is every
      script it requests before any interaction. Every other route is what
      it requests that home did not.
-   - The Telemetry chart chunk: what /on-track requests once the section
+   - The Telemetry chart chunk: what /work requests once the section
      scrolls into view.
    - The loader payload: the critical assets the start lights wait for.
    - Home page weight: the bytes on disk of every same-origin file home
@@ -55,10 +55,10 @@ const BUDGET = {
 };
 const ROUTES = [
   "/",
-  "/on-track/",
-  "/off-track/",
-  "/calendar/",
-  "/partners/",
+  "/work/",
+  "/garage/",
+  "/season/",
+  "/crew/",
   "/pit-wall/",
   "/projects/repo2graph/",
   "/privacy/",
@@ -165,7 +165,7 @@ async function main() {
         measure: "on top of home",
       });
     }
-    if (route === "/on-track/") {
+    if (route === "/work/") {
       const before = new Set(seen);
       const found = await page.evaluate(() => {
         const el = document.querySelector(".telemetry");

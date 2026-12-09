@@ -11,7 +11,7 @@
    unless it introduced a route collision. */
 const base = (process.argv[2] ?? "https://srinidevops.com").replace(/\/$/, "");
 
-const OWN = ["/", "/on-track/", "/off-track/", "/calendar/", "/partners/", "/pit-wall/", "/thank-you/", "/privacy/", "/terms/", "/sitemap.xml", "/robots.txt", "/resume.pdf", "/pit-wall.json", "/projects/", "/certifications/", "/hobby/", "/contact/"];
+const OWN = ["/", "/work/", "/garage/", "/season/", "/crew/", "/pit-wall/", "/thank-you/", "/privacy/", "/terms/", "/sitemap.xml", "/robots.txt", "/resume.pdf", "/pit-wall.json", "/projects/", "/certifications/", "/hobby/", "/contact/", "/on-track/", "/off-track/", "/calendar/", "/partners/"];
 const ELSEWHERE = [
   "/devshed/",
   "/devshed/self-healing-deployment/dashboard/",

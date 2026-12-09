@@ -28,7 +28,7 @@ import { useModal } from "@/lib/shell/useModal";
    - phoneLimit: on a phone (≤ 600 px) only the first n cards show; the
      page's "See the full garage" link follows. Wider screens show all.
 
-   Also used on /off-track with every project, grouped. */
+   Also used on /garage with every project, grouped. */
 
 export type WallProject = {
   slug: string;

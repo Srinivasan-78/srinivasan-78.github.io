@@ -1,7 +1,7 @@
 /* Vikram Bhat's recommendation, verbatim (build brief §3). Never edit a
    word of `text`: it is a quotation, so the original spellings
    ("Srinivas", "CI/ CD") stay. The numbers inside it are his, not ours.
-   `excerpt` is the pull-quote on /on-track and must be an exact substring
+   `excerpt` is the pull-quote on /work and must be an exact substring
    of `text`; assertExcerpt() checks that when this module loads, so a
    build with a drifted excerpt fails instead of misquoting him. */
 

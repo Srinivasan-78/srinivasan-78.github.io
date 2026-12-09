@@ -375,7 +375,7 @@ function sidePattern(spec: LiverySpec, t: Tones, rand: () => number, id: string)
       /* A 2/2 twill weave over the lower shell, under a clean crown. */
       const p = `${id}-weave`;
       out.push(
-        `<defs><pattern id="${p}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${t.soft}"/><path d="M0 0h8v4H0ZM8 4h8v4H8ZM4 8h8v4H4ZM12 12h4v4h-4ZM0 12h4v4H0Z" fill="#626266"/></pattern></defs>`,
+        `<defs><pattern id="${p}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="scale(1.5)"><rect width="16" height="16" fill="${t.soft}"/><path d="M0 0h8v4H0ZM8 4h8v4H8ZM4 8h8v4H4ZM12 12h4v4h-4ZM0 12h4v4H0Z" fill="#626266"/></pattern></defs>`,
         `<path d="M0 340V150C100 136 260 120 400 112V340Z" fill="url(#${p})"/>`,
         `<path d="M0 150C100 136 260 120 400 112" fill="none" stroke="${t.ink}" stroke-width="6"/>`,
       );

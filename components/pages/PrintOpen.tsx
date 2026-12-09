@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-/* Printing /on-track opens every disclosure (the race reports in full, the
+/* Printing /work opens every disclosure (the race reports in full, the
    whole recommendation) and closes again the ones that were closed (§11). */
 export default function PrintOpen() {
   useEffect(() => {

@@ -2,9 +2,9 @@
 
    1. Writes out/.nojekyll, so GitHub Pages serves the _next folder.
    2. Flattens the per-segment prefetch files. Next 16.4 exports a nested
-      route's segment data as folders (on-track/__next.on-track/__PAGE__.txt)
+      route's segment data as folders (work/__next.work/__PAGE__.txt)
       but the client router requests it with dots
-      (on-track/__next.on-track.__PAGE__.txt). On a static host that is a 404
+      (work/__next.work.__PAGE__.txt). On a static host that is a 404
       on every hover prefetch, followed by a fallback to the full payload.
       Copying each file to the dotted name makes the prefetch hit. Remove
       this step when Next exports the dotted name itself. */

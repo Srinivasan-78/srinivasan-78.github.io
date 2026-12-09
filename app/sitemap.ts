@@ -12,10 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
      /thank-you are noindex and stay out (§6). */
   const routes: [string, number][] = [
     ["", 1.0],
-    ["/on-track", 0.9],
-    ["/off-track", 0.9],
-    ["/calendar", 0.6],
-    ["/partners", 0.6],
+    ["/work", 0.9],
+    ["/garage", 0.9],
+    ["/season", 0.6],
+    ["/crew", 0.6],
     ...PROJECTS.map((p) => [`/projects/${p.slug}`, 0.6] as [string, number]),
     ["/pit-wall", 0.3],
     ["/privacy", 0.3],

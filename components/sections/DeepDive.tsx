@@ -11,6 +11,7 @@ import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from 
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { getLenis } from "@/lib/shell/scroll";
 import { useHoldReveal } from "@/lib/shell/useHoldReveal";
+import "./hud.css";
 
 /* Section 6 (§10): the helmet deep dive, the peak of the page.
 
@@ -619,16 +620,43 @@ export default function DeepDive({ domains, stats }: Props) {
         </div>
         <div className="dive__hud">
           <h3 className="sr-only">By the numbers</h3>
-          <dl className="hud">
-            {stats.map((stat, i) => (
-              <div key={stat.label} className="hud__stat" style={{ "--n": i } as CSSProperties}>
-                <dt className="label">{stat.label}</dt>
-                <dd className="hud__value">
-                  <Odometer value={stat.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* The onboard display (hud.css): a bezel round the four figures,
+              a 15-light rev bar and three sector minis that light in turn
+              as the dive runs on (CSS scroll timeline), and a DRS tag that
+              opens once the bar is full. Decoration only: the figures are
+              the content. */}
+          <div className="wheel">
+            <div className="wheel__bar" aria-hidden="true">
+              <span className="wheel__sectors">
+                {[0, 1, 2].map((s) => (
+                  <span key={s} className="wheel__sector" style={{ "--s": s } as CSSProperties}>
+                    S{s + 1}
+                  </span>
+                ))}
+              </span>
+              <span className="wheel__revs">
+                {Array.from({ length: 15 }, (_, i) => (
+                  <span key={i} className="wheel__led" style={{ "--i": i } as CSSProperties} />
+                ))}
+              </span>
+              <span className="wheel__drs">DRS</span>
+            </div>
+            <dl className="hud">
+              {stats.map((stat, i) => (
+                <div key={stat.label} className="hud__stat" style={{ "--n": i } as CSSProperties}>
+                  <dt className="label">
+                    <span className="hud__ch" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {stat.label}
+                  </dt>
+                  <dd className="hud__value">
+                    <Odometer value={stat.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
     </section>

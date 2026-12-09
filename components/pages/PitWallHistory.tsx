@@ -29,9 +29,7 @@ function Spark({ id, label, points }: { id: string; label: string; points: { sha
       <h3 className="monitor__label">{label}</h3>
       <p className="monitor__value">{size(latest.value)}</p>
       <svg className="degradation__spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t`}>
-        <title id={`${id}-t`}>
-          {label} over {points.length} builds: {size(first.value)} to {size(latest.value)}
-        </title>
+        <title id={`${id}-t`}>{`${label} over ${points.length} builds: ${size(first.value)} to ${size(latest.value)}`}</title>
         <path className="degradation__line" d={d} />
         <circle className="degradation__dot" cx={x(points.length - 1)} cy={y(latest.value)} r="2.5" />
       </svg>

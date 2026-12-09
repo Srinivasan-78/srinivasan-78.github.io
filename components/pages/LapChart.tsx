@@ -86,13 +86,21 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
   const times = timed.map((l) => l.run.duration as number);
   const lo = times.length ? Math.min(...times) : 0;
   const hi = times.length ? Math.max(...times) : 60;
-  const span = Math.max(hi - lo, 10);
+  /* A few very long laps (a cold cache, a stuck runner) would flatten the
+     rest: the scale stops at four times the median lap, and a longer lap is
+     drawn at the top edge with a caret and its own time. */
+  const sortedTimes = [...times].sort((a, b) => a - b);
+  const median = sortedTimes.length ? sortedTimes[Math.floor(sortedTimes.length / 2)] : 60;
+  const cap = Math.max(median * 4, lo + 10);
+  const top = Math.min(hi, cap);
+  const span = Math.max(top - lo, 10);
   const yMin = Math.max(0, lo - span * 0.15);
-  const yMax = hi + span * 0.15;
+  const yMax = top + span * 0.15;
   const plotW = W - PAD.left - PAD.right;
   const plotBottom = LANE_Y - 22;
   const x = (lap: number) => PAD.left + (laps.length === 1 ? plotW / 2 : ((lap - 1) / (laps.length - 1)) * plotW);
-  const y = (s: number) => plotBottom - ((s - yMin) / (yMax - yMin)) * (plotBottom - PAD.top);
+  const y = (s: number) => plotBottom - ((Math.min(s, yMax) - yMin) / (yMax - yMin)) * (plotBottom - PAD.top);
+  const over = timed.filter((l) => (l.run.duration as number) > yMax);
   const fastest = timed.reduce<(typeof timed)[number] | null>((best, l) => (!best || (l.run.duration as number) < (best.run.duration as number) ? l : best), null);
 
   /* The trace breaks at every lap that was not classified. */
@@ -112,7 +120,7 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
   for (const l of laps) if (l.result !== "classified") counts[l.result] += 1;
   const first = laps[0].run;
   const last = laps[laps.length - 1].run;
-  const ticks = [yMin + (yMax - yMin) * 0.1, (yMin + yMax) / 2, yMax - (yMax - yMin) * 0.1].map((s) => Math.round(s));
+  const ticks = !timed.length ? [] : [yMin + (yMax - yMin) * 0.1, (yMin + yMax) / 2, yMax - (yMax - yMin) * 0.1].map((s) => Math.round(s));
   const desc = [
     `${laps.length} completed runs from ${DAY.format(new Date(first.created_at))} to ${DAY.format(new Date(last.created_at))}.`,
     `${timed.length} classified, ${counts.dnf} DNF, ${counts["red-flag"]} red flag, ${counts["safety-car"]} safety car.`,
@@ -124,7 +132,7 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
       <figcaption className="lapchart__title">{title}</figcaption>
       <div className="lapchart__scroll">
         <svg className="lapchart__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t ${id}-d`}>
-          <title id={`${id}-t`}>{title}: run time per lap</title>
+          <title id={`${id}-t`}>{`${title}: run time per lap`}</title>
           <desc id={`${id}-d`}>{desc}</desc>
           {ticks.map((s) => (
             <g key={s}>
@@ -145,6 +153,19 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
           {timed.map((l) => (
             <circle key={l.lap} className="lapchart__dot" cx={x(l.lap)} cy={y(l.run.duration as number)} r="2.5" />
           ))}
+          {over.map((l) => (
+            <g key={`o${l.lap}`}>
+              <path className="lapchart__over" d={`M${x(l.lap) - 4} ${PAD.top - 4}L${x(l.lap)} ${PAD.top - 10}L${x(l.lap) + 4} ${PAD.top - 4}Z`} />
+              <text className="lapchart__axis" x={x(l.lap) + 7} y={PAD.top - 5}>
+                {lapTime(l.run.duration as number)}
+              </text>
+            </g>
+          ))}
+          {!timed.length ? (
+            <text className="lapchart__axis" x={PAD.left + plotW / 2} y={(PAD.top + plotBottom) / 2} textAnchor="middle">
+              No classified lap in this window
+            </text>
+          ) : null}
           {fastest ? (
             <g>
               <path className="lapchart__fastest" d={`M${x(fastest.lap)} ${y(fastest.run.duration as number) - 6}V${y(fastest.run.duration as number) - 18}`} />

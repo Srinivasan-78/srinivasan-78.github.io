@@ -3,10 +3,10 @@
    motion is judged by looking, not by reading code.
 
      npm run motion-frames -- menu                  open, hold, close (Esc)
-     npm run motion-frames -- drawer                livery drawer, /off-track/
+     npm run motion-frames -- drawer                livery drawer, /garage/
      npm run motion-frames -- hero                  home, scroll 0 → 1.5 viewports
-     npm run motion-frames -- scroll --route /calendar/ --from 0 --to 1800
-     npm run motion-frames -- nav --route /calendar/ --link /partners/
+     npm run motion-frames -- scroll --route /season/ --from 0 --to 1800
+     npm run motion-frames -- nav --route /season/ --link /crew/
                                                     the visor wipe and the
                                                     page head's entrance
    Options: --route /path/   --viewport 1440x900 | phone   --px 12 (scroll
@@ -60,10 +60,10 @@ function args(): Args {
   const mobile = vp === "phone";
   const [width, height] = mobile ? [390, 844] : vp.split("x").map(Number);
   if (!width || !height) throw new Error(`bad --viewport "${vp}": WxH or phone`);
-  const route = flag("route") ?? (kind === "drawer" ? "/off-track/" : "/");
+  const route = flag("route") ?? (kind === "drawer" ? "/garage/" : "/");
   const from = Number(flag("from") ?? 0);
   const to = Number(flag("to") ?? (kind === "hero" ? Math.round(height * 1.5) : height * 2));
-  return { kind, link: flag("link") ?? "/partners/", route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
+  return { kind, link: flag("link") ?? "/crew/", route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
 }
 
 /* Runs in the page each frame: set every CSS transition and Web Animation
@@ -75,7 +75,9 @@ const SYNC = `(() => {
   const seen = (window.__mfSeen ??= new WeakMap());
   for (const a of document.getAnimations()) {
     if (!seen.has(a)) seen.set(a, now);
-    if (a.playState !== "idle") a.currentTime = now - seen.get(a);
+    /* Scroll- and view-timeline animations follow the scroll position, not
+       time: setting currentTime on them throws. */
+    if (a.playState !== "idle" && a.timeline instanceof DocumentTimeline) a.currentTime = now - seen.get(a);
   }
 })()`;
 

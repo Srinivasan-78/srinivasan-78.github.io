@@ -40,12 +40,12 @@ export type Project = {
      of its folder's first commit). Private repos: the year Srinivasan
      gives, until then a TODO. */
   year: number | TodoSrini;
-  /* The /off-track section this project is listed under. */
+  /* The /garage section this project is listed under. */
   group: ProjectGroup;
   /* Deterministic livery: `seed` feeds the generator, `palette` indexes
      one of LIVERY_PALETTE_COUNT palettes. */
   livery: { seed: string; palette: number };
-  /* Position on the home Livery Wall, 1-based. Absent: /off-track only. */
+  /* Position on the home Livery Wall, 1-based. Absent: /garage only. */
   featuredOrder?: number;
   /* "owner/name" of the public GitHub repository the code lives in.
      Several projects share one repository (devshed, pennywright); the

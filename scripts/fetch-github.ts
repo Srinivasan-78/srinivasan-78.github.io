@@ -19,7 +19,7 @@
    Test the fallback with a bad host:
      FETCH_GITHUB_API=https://invalid.example npx tsx scripts/fetch-github.ts
 
-   Per-year languages (the /on-track stint chart): the byte counts from the
+   Per-year languages (the /work stint chart): the byte counts from the
    languages endpoint of every public repo referenced by PROJECTS, summed
    by the year the repo was created. Nothing is estimated: a year with no
    such repo has no entry. */

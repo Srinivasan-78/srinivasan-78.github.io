@@ -24,7 +24,7 @@ export default function Partners() {
       <Marquee items={employers} label="employers strip" toggle={false} />
       <Marquee items={upstream} label="upstream contributions strip" reverse toggle={false} />
       <div className="partners__cta band">
-        <Btn href="/partners/">See the partners</Btn>
+        <Btn href="/crew/">Meet the crew</Btn>
         <MarqueeToggle label="employer and upstream strips" />
       </div>
     </section>

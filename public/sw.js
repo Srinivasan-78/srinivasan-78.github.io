@@ -15,7 +15,7 @@
      and anything that is not a same-origin GET (Formspree included). */
 
 const CACHE = "srini-f1-v1";
-const PRECACHE = ["/", "/on-track/", "/off-track/", "/calendar/", "/partners/", "/manifest.webmanifest", "/favicon.ico"];
+const PRECACHE = ["/", "/work/", "/garage/", "/season/", "/crew/", "/manifest.webmanifest", "/favicon.ico"];
 
 const storable = (res) => !!res && res.status === 200 && res.type === "basic" && !res.redirected;
 

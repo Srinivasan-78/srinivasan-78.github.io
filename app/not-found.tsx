@@ -55,11 +55,11 @@ export default function NotFound() {
         </Btn>
         {/* The two links wrap as one row, never one under the button. */}
         <span className="lost__links">
-          <Link className="link" href="/on-track/">
-            On Track
+          <Link className="link" href="/work/">
+            Work
           </Link>
-          <Link className="link" href="/off-track/">
-            Off Track
+          <Link className="link" href="/garage/">
+            Garage
           </Link>
         </span>
       </div>

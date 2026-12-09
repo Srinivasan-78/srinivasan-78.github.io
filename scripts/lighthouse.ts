@@ -6,7 +6,7 @@
         bestPractices, seo, machine }]
 
      npm run lighthouse                   the default routes, both forms
-     npm run lighthouse -- /on-track/     only these routes
+     npm run lighthouse -- /work/     only these routes
      LH_MACHINE="main PC" npm run lighthouse
 
    Scores depend on the machine, so every row carries the machine label.
@@ -19,7 +19,7 @@ import { promisify } from "node:util";
 import { chromium } from "@playwright/test";
 import { serve } from "./lib/serve";
 
-const ROUTES = ["/", "/on-track/", "/off-track/", "/projects/repo2graph/"];
+const ROUTES = ["/", "/work/", "/garage/", "/projects/repo2graph/"];
 const FORMS = ["desktop", "mobile"] as const;
 /* Async on purpose: the static server below runs in this process, and a
    synchronous child would stop it answering Lighthouse. */

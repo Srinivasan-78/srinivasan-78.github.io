@@ -1,4 +1,4 @@
-/* DRAFT for approval at Checkpoint 2: the /calendar rounds.
+/* DRAFT for approval at Checkpoint 2: the /season rounds.
 
    Every round is a dated fact already in the repo: the degree, each role
    start (build brief §3), certification years (grouped from CERTS),

@@ -722,7 +722,7 @@ html.path-3d .swagger__slot {
 }
 
 /* ---------------------------------------------------------------
-   5. On Track / Off Track
+   5. The day job / The garage
    --------------------------------------------------------------- */
 .split {
   position: relative;
@@ -770,6 +770,7 @@ html.path-3d .swagger__slot {
   text-transform: uppercase;
 }
 .split__display {
+  display: block;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.07em; /* matches Mona's cap height (pages.css .page-head__display) */
@@ -801,11 +802,12 @@ html.path-3d .swagger__slot {
   }
 }
 @media (min-width: 1280px) {
-  /* The halves share one subgrid of title, body and button rows, so ON
-     TRACK and OFF TRACK sit on one line whatever their body lengths; the
-     1fr rows centre the block on the art. Side by side only from 1280:
-     each half needs 24rem for OFF TRACK at 72 px on one line (OFF at 1.07em), and the art
-     column gives way first. */
+  /* The halves share one subgrid of title, body and button rows, so THE
+     DAY JOB and THE GARAGE share a top line whatever their body lengths;
+     the 1fr rows centre the block on the art. Each title is two lines,
+     THE over the name (.split__display is a block). Side by side only from
+     1280: each half keeps 24rem, enough for DAY JOB at 72 px (1.07em) on
+     one line, and the art column gives way first. */
   .split {
     grid-template-columns: minmax(24rem, 1fr) minmax(16rem, 26rem) minmax(24rem, 1fr);
     grid-template-rows: 1fr auto auto auto 1fr;

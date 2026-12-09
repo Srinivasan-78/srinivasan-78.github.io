@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   output: "export",
-  /* Every route is a folder with an index.html (/on-track/index.html), so
+  /* Every route is a folder with an index.html (/work/index.html), so
      GitHub Pages serves it without a redirect and hash links resolve. */
   trailingSlash: true,
   images: { unoptimized: true },

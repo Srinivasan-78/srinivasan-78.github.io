@@ -45,8 +45,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <article>
         <header className="section project-head band" data-theme="dark">
           <p>
-            <Link className="link" href="/off-track/">
-              <Icon name="arrowLeft" size={16} /> Off Track
+            <Link className="link" href="/garage/">
+              <Icon name="arrowLeft" size={16} /> Garage
             </Link>
           </p>
           <div className="project-head__grid">

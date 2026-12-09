@@ -487,3 +487,20 @@ On the main PC, in this order:
 9. Merge and deploy only on Srinivasan's word. After launch: resubmit the sitemap in Search Console (§17).
 
 **On the temporary laptop, before handing it back:** sign out of Claude Code (`/logout`) and of GitHub (`gh auth logout`, and the Git credential in Windows Credential Manager), and delete this folder and `~/.claude/projects/` if the laptop is not yours.
+
+---
+
+## v14 (laptop, 2026-12-09)
+
+Owner decisions are in the top block of `PROMPT.md` (v14). Work landed on the laptop, in parallel agents with a shared build lock (`scripts/build-locked.ts`):
+
+- **Circuit-board textures** replace the survey contours: `scripts/pcb-traces.ts` writes `public/img/pcb/{statement,pit,partners,footer}.svg`, a different seed per section.
+- **Season circuits:** every round has a different real circuit (`scripts/circuits.ts`, `data/circuits.geojson` from bacinger/f1-circuits, MIT), drawn on in CSS; credited in `CREDITS.md` and `REUSE.toml`.
+- **Reference pass:** ghost helmet outline and a reshaped reveal; red visor page wipe and page-head entrances; head at about 58% of viewport height; display-size Statement; real diagram on livery card hover with a red trace; helmet art in inner page heads (1024 px and up); 404 kerb; footer link hover.
+- **Photo strip (ready, empty):** greyscale at rest, full colour near the viewport centre, small parallax, caption "PLACE, YEAR". With no photos the track is unchanged.
+
+### Photos (Srinivasan supplies them on the main PC)
+
+1. Put the originals in `assets-src/photos/` (git-ignored; metadata including GPS is stripped on prep).
+2. Beside them, `photos.json`, in track order: `[{ "file": "...", "place": "...", "year": 2024, "alt": "...", "focal": [0.5, 0.4] }]` (`focal` optional).
+3. `npx tsx scripts/prep-images.ts`, then build, then commit `public/img/photos/` and `lib/data/images.ts`.

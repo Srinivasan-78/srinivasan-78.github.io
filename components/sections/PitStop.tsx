@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import Icon from "@/components/primitives/Icon";
@@ -9,6 +9,7 @@ import { D, gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { useModal } from "@/lib/shell/useModal";
 import { tidy } from "@/lib/text";
+import "./pit.css";
 
 /* Section 7b (§10): the release flow as a pit-crew sequence. Six stops,
    Commit → Verify; each scroll step lights one stage and shows its note.
@@ -27,6 +28,12 @@ import { tidy } from "@/lib/text";
    and the retry parameters are design parameters and stay (rule 2). */
 
 const OVERLAY = "pit-detail";
+
+/* The health gate, from RELEASE_FLOW_CAPTION and PIPELINE_STEPS "gate":
+   the four conditions it checks, and its retry/backoff parameters
+   (design parameters, not outcome figures; rule 2). */
+const GATE_CHECKS = ["Service state", "HTTP 200", "Load-balancer convergence", "Health-check file"];
+const RETRY = { attempts: 5, delay: 2 };
 
 export default function PitStop() {
   const root = useRef<HTMLElement>(null);
@@ -229,6 +236,39 @@ export default function PitStop() {
                   <span className="sr-only">: open the full stage</span>
                 </button>
                 {stage.note ? <p className="pit__note">{tidy(stage.note)}</p> : null}
+                {stage.label === "Gate" ? (
+                  <div className="pit__gate">
+                    <ul className="pit__checks" aria-label="Health gate checks">
+                      {GATE_CHECKS.map((check, k) => (
+                        <li key={check} className="pit__check" style={{ "--k": k } as CSSProperties}>
+                          <svg className="pit__tick" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                            <rect className="pit__tick-box" x="0.5" y="0.5" width="11" height="11" rx="2" />
+                            <path className="pit__tick-mark" d="M3 6.2 5.1 8.3 9 4" />
+                          </svg>
+                          {check}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="pit__retry">
+                      <span className="pit__pips" aria-hidden="true">
+                        {Array.from({ length: RETRY.attempts }, (_, p) => (
+                          <span key={p} className="pit__pip" style={{ "--p": p } as CSSProperties} />
+                        ))}
+                      </span>
+                      Retry: {RETRY.attempts} attempts, {RETRY.delay} s apart
+                    </p>
+                  </div>
+                ) : null}
+                {stage.label === "Promote" ? (
+                  /* The lollipop board: STOP until the gate has passed, GO at
+                     the promote step (pit.css, on the pin's scroll timeline). */
+                  <span className="pit__board" aria-hidden="true">
+                    <span className="pit__disc">
+                      <span className="pit__face pit__face--stop">Stop</span>
+                      <span className="pit__face pit__face--go">Go</span>
+                    </span>
+                  </span>
+                ) : null}
               </li>
             ))}
           </ol>
