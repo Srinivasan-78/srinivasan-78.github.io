@@ -276,6 +276,109 @@ html:not(.js) .marquee:has(.marquee__toggle) {
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+/* Srinivasan's photographs (v14, track only). Full bleed in the frame: the
+   picture layer is 12% wider than the frame so it can slide inside it
+   (lib/shell/trackPhotos.ts), and a neutral layer above it with
+   mix-blend-mode: saturation takes the colour out. Only that layer's
+   opacity changes, so the image itself is never refiltered. No red tint:
+   §14 keeps red off everything but its listed uses. */
+.tile--photo .tile__frame {
+  position: relative;
+  isolation: isolate;
+}
+.tile__photo {
+  position: absolute;
+  inset: 0 -6%;
+}
+.tile__photo > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tile__mono {
+  position: absolute;
+  inset: 0;
+  background: var(--graphite-mid);
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+/* The resting strip (no script, reduced motion) is a native scroller, so a
+   view timeline on it sees each photo cross the screen: colour through the
+   middle, greyscale towards the edges. Linear because it is tied 1:1 to
+   scroll (the §7 scrub exception). Where scroll timelines are missing the
+   photos simply stay in colour. */
+.track {
+  --ease-scrub: linear;
+}
+@supports (animation-timeline: view()) {
+  /* Named on the figure: the frame clips (overflow: hidden), which would
+     make it the nearest scroll container for an anonymous view(). */
+  .track:not(.is-live) .tile--photo {
+    view-timeline: --photo inline;
+  }
+  .track:not(.is-live) .tile__mono {
+    animation: photo-colour var(--ease-scrub) both;
+    animation-timeline: --photo;
+  }
+}
+@supports not (animation-timeline: view()) {
+  .track:not(.is-live) .tile__mono {
+    opacity: 0;
+  }
+}
+@keyframes photo-colour {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  40%,
+  60% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Screenshots sit in a pit-wall monitor: the plate is the bezel, with a
+   thicker chin carrying one small status light, and the screen inside has
+   its own hairline edge and a corner concentric with the bezel's. Applies
+   wherever a screenshot shows (carousel and track, both paths). */
+.tile--desktop .tile__frame,
+.tile--phone .tile__frame {
+  position: relative;
+  --bezel: var(--s-2);
+  --chin: var(--s-6);
+}
+.tile--desktop .tile__frame > picture,
+.tile--phone .tile__frame > picture,
+.carousel .tile--desktop .tile__frame > picture,
+.carousel .tile--phone .tile__frame > picture,
+.track .tile--desktop .tile__frame > picture,
+.track .tile--phone .tile__frame > picture,
+.track.is-live .tile--desktop .tile__frame > picture,
+.track.is-live .tile--phone .tile__frame > picture {
+  position: absolute;
+  inset: var(--bezel) var(--bezel) var(--chin);
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  border-radius: max(var(--r-min), calc(var(--r-card) - var(--bezel)));
+  box-shadow: 0 0 0 1px var(--line);
+}
+.tile--desktop .tile__frame::after,
+.tile--phone .tile__frame::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--bezel) + var(--s-1));
+  bottom: calc((var(--chin) - var(--s-1)) / 2);
+  width: var(--s-1);
+  height: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--text-muted);
+}
 
 /* ---------------------------------------------------------------
    2. Marquee + signature + carousel
@@ -365,16 +468,21 @@ html.path-3d .swagger__slot {
   height: var(--s-12);
   color: var(--text-muted);
 }
+/* The line at display size across the full measure, in Titillium 900
+   capitals: the muted words recede and the key words carry it in full
+   white. The sub stays in Mona Sans, muted, with its own key words. */
 .statement__line {
-  max-width: 16ch;
-  font-size: var(--fs-4xl);
-  font-weight: 500;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: var(--fs-statement);
+  font-weight: 900;
+  line-height: var(--lh-display);
   letter-spacing: var(--track-display);
+  text-transform: uppercase;
   color: var(--text-muted);
+  padding-bottom: 0.06em; /* the reveal bar and descenders never clip */
 }
 .statement__line strong {
-  font-weight: 700;
+  font-weight: 900;
   color: var(--text);
 }
 .statement__sub {
@@ -386,14 +494,7 @@ html.path-3d .swagger__slot {
   font-weight: 600;
   color: var(--text);
 }
-/* Wide screens: the line grows a step (88 px, inside the 6rem display
-   cap) and the sub widens with it, so the valley fills its width calmly
-   instead of hugging the left 45%. Still muted, still one line of weight. */
 @media (min-width: 1600px) {
-  .statement__line {
-    max-width: 18ch;
-    font-size: var(--fs-statement-wide);
-  }
   .statement__sub {
     max-width: 52ch;
     font-size: var(--fs-xl);
@@ -443,6 +544,99 @@ html.path-3d .swagger__slot {
   line-height: var(--lh-title);
   letter-spacing: var(--track-title);
   text-wrap: balance;
+}
+/* The lap bar: a hairline split into three sectors that fills with the
+   strip's progress, each sector label lighting as the fill reaches it.
+   Resting strip: the strip's own horizontal scroll timeline. Pinned strip:
+   the section's view timeline over the stretch it is pinned for (contain),
+   which is exactly the range HomeMotion's scrub runs over. Fill and label
+   colour only (no movement of content), so it stays under reduced motion.
+   Without scroll timelines it is not shown at all. */
+.track__rail {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .track {
+    view-timeline: --track-run block;
+  }
+  .track__sticky {
+    timeline-scope: --strip-run;
+  }
+  .track__strip {
+    scroll-timeline: --strip-run inline;
+  }
+  .track__rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: var(--s-8) var(--gutter) 0;
+  }
+  .track__rail::before,
+  .track__fill {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+  .track__fill {
+    height: 2px;
+    background: var(--text);
+    transform-origin: left;
+    animation: track-fill var(--ease-scrub) both;
+    animation-timeline: --strip-run;
+  }
+  .track__sector {
+    padding: var(--s-2) 0 0 var(--s-2);
+    border-left: 1px solid var(--line);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--track-caps);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    animation: track-sector var(--ease-scrub) both;
+    animation-timeline: --strip-run;
+    animation-range: 0% 1%;
+  }
+  /* Children: the fill, then S1, S2, S3. */
+  .track__sector:nth-child(3) {
+    animation-range: 33.3% 34.3%;
+  }
+  .track__sector:nth-child(4) {
+    animation-range: 66.6% 67.6%;
+  }
+  .track.is-live .track__rail {
+    position: absolute;
+    inset: auto var(--gutter) var(--s-12);
+    margin: 0;
+  }
+  .track.is-live .track__fill,
+  .track.is-live .track__sector {
+    animation-timeline: --track-run;
+    animation-range: contain 0% contain 1%;
+  }
+  .track.is-live .track__fill {
+    animation-range: contain 0% contain 100%;
+  }
+  .track.is-live .track__sector:nth-child(3) {
+    animation-range: contain 33.3% contain 34.3%;
+  }
+  .track.is-live .track__sector:nth-child(4) {
+    animation-range: contain 66.6% contain 67.6%;
+  }
+}
+@keyframes track-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes track-sector {
+  to {
+    color: var(--text);
+  }
 }
 .track.is-live {
   height: calc(100svh + var(--travel, 0px));
@@ -1368,6 +1562,58 @@ html:not(.path-3d) .dive__helmet {
 .lcard[data-face="diagram"] .lcard__steps {
   opacity: 1;
 }
+/* The architecture diagram (lib/diagram.ts, two columns) over the dark
+   silhouette, in off-white with its red first and last steps. It fits the
+   art's box less the helmet's visor side, so it sits on the shell. */
+.lcard__chart {
+  position: absolute;
+  inset: var(--s-4);
+  display: grid;
+  padding: 7% 6% 9% 4%;
+  color: var(--offwhite);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-press) var(--ease-out);
+}
+.lcard__chart svg {
+  width: 100%;
+  height: 100%;
+}
+.lcard[data-face="diagram"] .lcard__chart {
+  opacity: 1;
+}
+/* A narrow card gives the diagram the whole plate, so its labels stay as
+   large as the card allows. */
+@container (max-width: 400px) {
+  .lcard__chart {
+    inset: var(--s-2);
+    padding: 0;
+  }
+}
+/* The hover trace: a 1 px red line drawn once round the card's edge (the
+   rect's length is 1, so dashoffset 1 → 0 draws it). Only the hover rule
+   below moves it. */
+.lcard__trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lcard__trace rect {
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  rx: var(--r-card);
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--d-ui) var(--ease-out);
+}
 @container (max-width: 400px) {
   .lcard__steps {
     padding-inline: 12% 6%;
@@ -1792,7 +2038,7 @@ html:not(.path-3d) .dive__helmet {
 /* The road back: a red bracket under the stages, drawn with DrawSVG from
    Verify (right) back to Commit (left) on its own beat (--back runs 0 to
    1). Red is the site's focal-stroke colour; a hairline in --line was
-   lost in the contour layer behind the section. The arrow tip shows as
+   lost in the trace layer behind the section. The arrow tip shows as
    the line arrives. */
 .pit__road {
   position: relative;
@@ -1904,7 +2150,7 @@ html:not(.path-3d) .dive__helmet {
     height: 360svh;
     /* The resume callout's top padding takes in the pinned stage's empty
        foot (--pit-foot, measured by PitStop), so the two sit one
-       --section-y apart; the contours fade out above the overlap. */
+       --section-y apart; the traces fade out above the overlap. */
     --contour-foot: min(var(--pit-foot, 0px), var(--section-y));
     margin-bottom: calc(-1 * var(--contour-foot));
   }
@@ -2030,7 +2276,7 @@ html.interior-live .footer__visor {
   clip-path: none;
   background: transparent;
 }
-/* Inside the helmet the survey-map contours would draw over the interior. */
+/* Inside the helmet the circuit-board traces would draw over the interior. */
 html.interior-live .footer.has-contours::before {
   display: none;
 }
@@ -2173,7 +2419,11 @@ html:not(.interior-live) main.page ~ .footer .footer__visor {
   min-width: var(--hit);
   min-height: var(--hit);
   color: var(--text);
-  text-decoration: none;
+  /* The site's link hover (the 2 px underline), faded in: at rest the
+     line is there but transparent, so hovering never shifts the text. */
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--d-press) var(--ease-out);
 }
 @media (min-width: 768px) {
   .footer__email {
@@ -2321,10 +2571,16 @@ textarea.field__input {
   .drawer__bar .icon-btn:hover {
     background: var(--line);
   }
-  .link:hover,
-  .footer__links a:hover {
+  .link:hover {
     text-decoration-line: underline;
     text-decoration-thickness: 2px;
+  }
+  .footer__links a:hover {
+    text-decoration-color: currentColor;
+  }
+  .lcard__btn:hover .lcard__trace rect {
+    stroke-dashoffset: 0;
+    transition-duration: var(--d-ui-open);
   }
   .pit__btn:hover .pit__label {
     text-decoration: underline;
@@ -2344,6 +2600,10 @@ textarea.field__input {
   .dive__spots[data-hinted] .spot__dot::after,
   .field.is-shaking {
     animation: none;
+  }
+  /* The trace appears whole: a colour change, no drawing motion. */
+  .lcard__trace rect {
+    transition: none;
   }
   /* The drawer keeps its fade (opacity only) and drops the slide. */
   .drawer,

@@ -25,6 +25,11 @@ export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="page lost band section" data-theme="dark">
       <svg className="lost__scene" viewBox="0 0 600 180" fill="none" aria-hidden="true" data-placeholder="gravel">
+        {/* The kerb on the corner's exit, and the two tyre lines the car
+            left as it ran wide across the gravel. */}
+        <path className="lost__kerb lost__kerb--base" d="M0 156h230c44 0 66-33 66-76V0" />
+        <path className="lost__kerb" d="M0 156h230c44 0 66-33 66-76V0" />
+        <path className="lost__skid" d="M300 124c34-4 62-12 92-22M302 140c34-6 64-14 94-26" />
         <path d="M0 150h230c40 0 60-30 60-70V0" stroke="currentColor" strokeWidth="1.5" />
         <path d="M0 110h200c24 0 40-18 40-44V0" stroke="currentColor" strokeWidth="1.5" strokeDasharray="14 10" />
         {GRAVEL.map((g, i) => (

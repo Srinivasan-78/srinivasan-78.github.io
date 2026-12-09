@@ -20,12 +20,21 @@ import { getShell, safeStorage, setShell, STORAGE } from "@/lib/shell/store";
 const CADENCE_MS = 150;
 const RED_FLAG_MS = 10_000;
 
-/* The critical assets per render path. The persistent canvas loads the head
-   on every route of the 3D path. The 2D path waits for the phone frames
-   only on home (components/sections/Hero2D.tsx). */
+/* The critical assets per route and render path. Only home shows the hero
+   head on first paint, so only home waits for it: the 3D head, helmet and
+   shader compile, or the 2D path's phone frames (components/sections/
+   Hero2D.tsx). Every other route (subpages, the 404) counts the fonts
+   alone. The persistent canvas still loads the head there, after the
+   lights; AssetManager.register ignores ids that are not expected, so its
+   tasks cannot hold the gantry. */
+const HOME_TASKS = { "3d": ["fonts", "head", "helmet", "shaders"], "2d": ["fonts", "frames"] } as const;
+
+export function isHomeRoute(pathname = window.location.pathname) {
+  return pathname === "/" || pathname === "/index.html";
+}
+
 export function expectedTasks(path: "3d" | "2d") {
-  if (path === "3d") return ["fonts", "head", "helmet", "shaders"];
-  return window.location.pathname === "/" ? ["fonts", "frames"] : ["fonts"];
+  return isHomeRoute() ? [...HOME_TASKS[path]] : ["fonts"];
 }
 
 export default function LoaderController() {

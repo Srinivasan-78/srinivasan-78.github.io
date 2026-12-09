@@ -30,6 +30,7 @@
 
    Outputs:
    - public/img/helmets/s78-front.svg   viewBox 0 0 720 900
+   - public/img/helmets/s78-ghost.svg   its shell outline alone (the 2D ghost)
    - public/img/helmets/s78-34.svg      viewBox cropped to the helmet
    - public/img/helmets/s78-34-dark.svg the same view as a dark cel
                                         silhouette (the deep dive's 2D path:
@@ -763,6 +764,12 @@ async function main() {
   mkdirSync("public/img/helmets", { recursive: true });
   mkdirSync(".cache", { recursive: true });
   writeFileSync("public/img/helmets/s78-front.svg", wrap(`0 0 ${VIEW.w} ${VIEW.h}`, "The #78 helmet, front view", "s78f", frontFile));
+  /* The 2D hero's ghost: the shell's outline alone in off-white, drawn
+     faintly outside the reveal so the head reads as wearing a helmet. */
+  writeFileSync(
+    "public/img/helmets/s78-ghost.svg",
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><path d="${closedPath(resample(f.outline, 72))}" fill="none" stroke="#f5f5f4" stroke-width="${f.ink}" stroke-linejoin="round"/></svg>\n`,
+  );
   writeFileSync("public/img/helmets/s78-34.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78q", threeFile));
   writeFileSync("public/img/helmets/s78-34-dark.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78k", threeDark));
   writeFileSync(

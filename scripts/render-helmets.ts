@@ -11,8 +11,10 @@
       route in public/img/og/<route>.png. The copy is each page's own
       metadata title (read from app/<route>/page.tsx) and the name and role
       from lib/seo.ts; nothing is written here.
-   3. Every project's livery on the same helmet (lib/projects.ts, the
-      livery from lib/livery.ts painted as on the brand helmet):
+   3. Every project's livery on the same helmet (lib/projects.ts; each
+      project's own livery from lib/hero/liveryProjects.ts, its side view on the cheeks
+      and its crown stripes, base and visor tint in the shader, through
+      lib/hero/liveryTexture.ts):
       public/img/helmets/render/<slug>.{avif,webp}, 800×680 (the wall's
       400×340 card art at 2×), three-quarter view turned to 1.4 rad so the
       whole "78" is on the visible cheek, transparent; the shared
@@ -55,7 +57,7 @@ const LIVERY_DIR = join(PUBLIC, "img", "helmets", "render");
 const OG_PROJECTS = join(OG_DIR, "projects");
 const MANIFEST = join(ROOT, "lib", "data", "helmetRenders.ts");
 /** The livery render: the wall card's 400×340 art at 2×. */
-const LIVERY = { width: 800, height: 680, yaw: 1.4, nudge: 24 } as const;
+const LIVERY = { width: 800, height: 680, yaw: 1.4 } as const;
 
 const ONLY_PROJECTS = process.argv.includes("--projects");
 const ONLY_OVER = process.argv.includes("--over");
@@ -215,7 +217,7 @@ async function fitTitle(page: Page) {
 /** The card's helmet, 540×540, in the brand livery or a project's. */
 async function cardHelmet(render: Page, project?: Project) {
   const shot: Shot = { width: 540, height: 540, pixelRatio: 2, mode: "helmet", yaw: project ? LIVERY.yaw : 1.2 };
-  if (project) Object.assign(shot, { project: { slug: project.slug, title: project.title, livery: project.livery }, nudge: LIVERY.nudge });
+  if (project) shot.project = { slug: project.slug, title: project.title, livery: project.livery };
   return sharp(await shoot(render, shot)).resize(540, 540, { kernel: "lanczos3" }).png().toBuffer();
 }
 
@@ -259,7 +261,7 @@ async function liveries(browser: import("@playwright/test").Browser, render: Pag
     const project = { slug: p.slug, title: p.title, livery: p.livery };
     /* Drawn at 2× and reduced, for a clean ink edge. */
     const png = await sharp(
-      await shoot(render, { width: LIVERY.width, height: LIVERY.height, pixelRatio: 2, mode: "helmet", yaw: LIVERY.yaw, project, nudge: LIVERY.nudge }),
+      await shoot(render, { width: LIVERY.width, height: LIVERY.height, pixelRatio: 2, mode: "helmet", yaw: LIVERY.yaw, project }),
     )
       .resize(LIVERY.width, LIVERY.height, { kernel: "lanczos3" })
       .png()

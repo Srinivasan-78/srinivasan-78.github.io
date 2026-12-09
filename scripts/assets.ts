@@ -3,7 +3,7 @@
 
    Run: npx tsx scripts/assets.ts
 
-   - public/img/helmets/<slug>.svg    one livery per project (lib/livery.ts)
+   - public/img/helmets/<slug>.svg    one livery per project (lib/hero/liveryProjects.ts)
    - public/img/diagrams/<slug>.svg   one diagram per project, or
      <slug>-1.svg, <slug>-2.svg when it is split (lib/diagram.ts)
    - public/img/signature-<variant>.svg   three variants (lib/signature.ts)
@@ -14,7 +14,8 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { diagramParts, diagramSvg } from "../lib/diagram";
-import { HELMET_SHELL, HELMET_VIEW, helmetSvg } from "../lib/livery";
+import { projectLiverySvg } from "../lib/hero/liveryProjects";
+import { HELMET_SHELL, HELMET_VIEW } from "../lib/livery";
 import { PROJECTS } from "../lib/projects";
 import { SIGNATURE_VARIANTS, signaturePath } from "../lib/signature";
 
@@ -27,7 +28,7 @@ const write = (path: string, body: string) => {
 };
 
 for (const project of PROJECTS) {
-  write(`public/img/helmets/${project.slug}.svg`, helmetSvg(project));
+  write(`public/img/helmets/${project.slug}.svg`, projectLiverySvg(project, project.slug, false));
   const parts = diagramParts(project.architecture);
   parts.forEach((_, i) => {
     const name = parts.length > 1 ? `${project.slug}-${i + 1}` : project.slug;

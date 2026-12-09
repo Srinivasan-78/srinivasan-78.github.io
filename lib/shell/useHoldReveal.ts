@@ -13,7 +13,9 @@ import { safeStorage, STORAGE } from "@/lib/shell/store";
    `svg`, and this animates its radius and moves its centre. Lifting the
    finger hides it. A move of more than 10 px before the hold completes is
    a scroll, not a hold. The keyboard toggle (reveal.full) opens the mask
-   fully. The hint shows once per session, on the first touch. */
+   fully. The hint is a visible chip ("Hold to reveal") until the first
+   hold completes; then it fades and stays gone for the session
+   (sessionStorage s78-hint). */
 export function useHoldReveal(
   root: RefObject<HTMLElement | null>,
   svg: RefObject<SVGSVGElement | null>,
@@ -25,11 +27,14 @@ export function useHoldReveal(
     const el = root.current;
     const svgEl = svg.current;
     const c = circle.current;
+    const tip = hint.current;
     if (!el || !svgEl || !c) return;
     const rm = prefersReducedMotion();
     let timer = 0;
     let start: { x: number; y: number } | null = null;
     let shown = false;
+    const store = safeStorage("session");
+    if (tip && store?.getItem(STORAGE.hint)) tip.setAttribute("data-seen", "");
 
     const place = (x: number, y: number) => {
       const ctm = svgEl.getScreenCTM();
@@ -44,6 +49,11 @@ export function useHoldReveal(
     };
     const show = (x: number, y: number) => {
       shown = true;
+      if (tip && !tip.hasAttribute("data-seen")) {
+        tip.setAttribute("data-seen", "");
+        store?.setItem(STORAGE.hint, "1");
+        gsap.to(tip, { autoAlpha: 0, duration: D.ui, ease: "brand-out", overwrite: true });
+      }
       setRadius(REVEAL.radius2d * place(x, y), REVEAL.growMs);
     };
     const hide = () => {
@@ -55,16 +65,6 @@ export function useHoldReveal(
     };
 
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "touch") {
-        const store = safeStorage("session");
-        if (hint.current && !store?.getItem(STORAGE.hint)) {
-          store?.setItem(STORAGE.hint, "1");
-          gsap
-            .timeline()
-            .fromTo(hint.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: D.ui, ease: "brand-out" })
-            .to(hint.current, { autoAlpha: 0, duration: D.ui, ease: "brand-out" }, "+=2.4");
-        }
-      }
       start = { x: e.clientX, y: e.clientY };
       timer = window.setTimeout(() => start && show(start.x, start.y), REVEAL.holdMs);
     };

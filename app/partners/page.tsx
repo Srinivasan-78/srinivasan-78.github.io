@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
 import { ROLE_HISTORY, tenureLabel, type ExperienceCompany } from "@/lib/data/experience";
 import { upstreamChange } from "@/lib/github";
@@ -30,7 +31,11 @@ export default function Partners() {
   return (
     <main id="main" tabIndex={-1} className="page page--partners" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="Teams & upstream." lede="Where I’ve worked, and code I’ve contributed to other people’s projects." />
+        <PageHead
+          title="Teams & upstream."
+          lede="Where I’ve worked, and code I’ve contributed to other people’s projects."
+          art={<HelmetArt slug="multi-cloud-free-tier-platform" className="page-head__helmet" />}
+        />
       </section>
 
       <section className="section band partners-list" data-theme="dark" aria-labelledby="teams-title">

@@ -5,6 +5,7 @@ import { type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
 import { HEAD_FRAMES } from "@/lib/hero/headFrames";
 
 const HELMET_2D_FILE = "/img/helmets/s78-front.svg";
+const HELMET_2D_GHOST = "/img/helmets/s78-ghost.svg";
 import { assets } from "@/lib/shell/assets";
 import { prefersReducedMotion } from "@/lib/shell/gsap";
 import { headPose, onHeadPose } from "@/lib/shell/head";
@@ -21,8 +22,8 @@ import { useHoldReveal } from "@/lib/shell/useHoldReveal";
 
    Livery reveal: press and hold on the head for 300 ms and the helmet shows
    in a 120 px circle under the finger (an SVG mask); lifting hides it. There
-   are no swipe gestures, so nothing fights scrolling. The hint shows once,
-   on the first touch (sessionStorage s78-hint).
+   are no swipe gestures, so nothing fights scrolling. A "Hold to reveal"
+   chip shows until the first hold (sessionStorage s78-hint).
 
    The helmet is the cel-shaded front view from scripts/helmet-svg.ts, its
    outline traced from the hold frame, so it fits the head exactly. */
@@ -57,7 +58,11 @@ export default function Hero2D() {
       ctx.drawImage(bmp, 0, 0, c.width, c.height);
       shown = bmp;
       frame.current?.classList.add("is-live");
-      if (bmp === frames.hold) frames.release();
+      if (bmp === frames.hold) {
+        /* On the hold frame the helmet fits the head: the ghost fades in. */
+        frame.current?.classList.add("is-held");
+        frames.release();
+      }
     };
     const holdOnly = window.location.pathname !== "/" || getShell().loader === "done" || prefersReducedMotion();
     const load = (onProgress?: (f: number) => void) =>
@@ -96,11 +101,15 @@ export default function Hero2D() {
           {/* The cel #78 helmet traced from the hold frame (scripts/helmet-svg.ts). */}
           {/* An <image>, not inline markup: the traced SVG is 15 KB of path data
               the home script budget does not need to carry. */}
+          {/* The ghost: the shell's outline, faint, outside the reveal. */}
+          <image className="hero2d__ghost" href={HELMET_2D_GHOST} width={VIEW.w} height={VIEW.h} />
           <image className="hero2d__helmet" href={HELMET_2D_FILE} width={VIEW.w} height={VIEW.h} mask="url(#hero2d-mask)" />
         </svg>
       </div>
-      <p className="hero2d__hint" ref={hint}>
-        Hold to see the helmet.
+      {/* The hold has no other visible cue on a phone: a chip under the
+          head until the first hold. Fades in with the hero's quiet items. */}
+      <p className="hero2d__hint" ref={hint} data-hero-quiet aria-hidden="true">
+        Hold to reveal
       </p>
     </div>
   );

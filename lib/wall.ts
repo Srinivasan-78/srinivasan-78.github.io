@@ -58,6 +58,9 @@ export function wallProjects(list: Project[], { featureFirst = true }: { feature
       stats: projectStats(project),
       steps: project.architecture.map((s) => ({ label: tidy(s.label), body: tidy(s.body) })),
       diagrams: diagramParts(project.architecture).map((_, part) => diagramSvg(project, part, { columns: 3, idSuffix: "-drawer" })),
+      /* The card's hover face: the first part in two columns, which fits the
+         helmet's proportions and reads half again larger than three. */
+      chart: project.architecture.length ? diagramSvg(project, 0, { columns: 2, idSuffix: "-card" }) : "",
       span,
       featured: featureFirst && i === 0,
       offset: i % 3 === 2,

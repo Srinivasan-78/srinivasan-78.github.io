@@ -24,6 +24,8 @@ type Report = {
   echarts: { gzipBytes: number; budgetBytes: number } | null;
   loader: { bytes: number; files: number; budgetDesktopBytes: number; budgetMobileBytes: number };
   lighthouse: Lighthouse[] | null;
+  /** Set when the Lighthouse rows come from an earlier build's CI checks. */
+  lighthouseFrom?: { sha: string; builtAt: string } | null;
   audits: { tells: Audit; scroll: Audit; links: Audit };
 };
 
@@ -63,6 +65,40 @@ function Check({ label, audit }: { label: string; audit: Audit }) {
         {audit ? audit.detail : "This check did not run for this build."}
       </p>
     </li>
+  );
+}
+
+/* Race control: one line per gate, the count read from the check's own
+   detail line (scripts/audit-tells.ts, link-check.ts, scroll-audit.ts). */
+function count(audit: Audit, pattern: RegExp, zero: RegExp) {
+  if (!audit) return null;
+  const n = audit.detail.match(pattern)?.[1];
+  if (n) return Number(n);
+  return zero.test(audit.detail) || audit.ok ? 0 : null;
+}
+
+function RaceControl({ report }: { report: Report }) {
+  const over = report.routes.filter((r) => r.gzipBytes > r.budgetBytes).length;
+  const line = (gate: string, audit: Audit, n: number | null, unit: string) =>
+    !audit ? `${gate}: NOT RUN` : n == null ? `${gate}: ${audit.ok ? "PASSED" : "FAILED"}` : `${gate}: ${n} ${unit}`;
+  const lines = [
+    { key: "tells", ok: report.audits.tells?.ok, text: line("AUDIT", report.audits.tells, count(report.audits.tells, /^(\d+) tells/, /^0 tells/), "tells") },
+    { key: "links", ok: report.audits.links?.ok, text: line("LINK CHECK", report.audits.links, count(report.audits.links, /(\d+) broken/, /none broken/), "broken") },
+    { key: "scroll", ok: report.audits.scroll?.ok, text: line("SCROLL AUDIT", report.audits.scroll, count(report.audits.scroll, /^(\d+) findings/, /no dead scroll/), "findings") },
+    { key: "budgets", ok: over === 0, text: `JS BUDGETS: ${over} of ${report.routes.length} routes over` },
+  ];
+  const time = new Date(report.builtAt).toISOString().slice(11, 16);
+  return (
+    <ol className="racecontrol" aria-label="Race control: this build's gate results">
+      {lines.map((l) => (
+        <li key={l.key} className="racecontrol__line" data-within={l.ok || undefined}>
+          <time className="racecontrol__time" dateTime={report.builtAt}>
+            {time}
+          </time>
+          <span>{l.text}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -136,6 +172,9 @@ export default function PitWall() {
         </div>
       </dl>
 
+      <h2 className="h-sub">Race control</h2>
+      <RaceControl report={report} />
+
       <h2 className="h-sub">JavaScript per route, gzip</h2>
       <ul className="monitors">
         {report.routes.map((r) => (
@@ -177,6 +216,12 @@ export default function PitWall() {
               ))}
             </tbody>
           </table>
+          {report.lighthouseFrom ? (
+            <p className="meta">
+              Lighthouse runs in the CI checks, not in the deploy build. These scores are from build <code>{report.lighthouseFrom.sha.slice(0, 7)}</code>,{" "}
+              <time dateTime={report.lighthouseFrom.builtAt}>{WHEN.format(new Date(report.lighthouseFrom.builtAt))}</time>.
+            </p>
+          ) : null}
           {report.lighthouse[0].machine ? <p className="meta">Measured on: {report.lighthouse[0].machine}. Scores change with the machine.</p> : null}
         </div>
       ) : (

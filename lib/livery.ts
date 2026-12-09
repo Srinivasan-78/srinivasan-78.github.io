@@ -30,14 +30,14 @@ export function liveryColours(project: Pick<Project, "livery">) {
   return { base, tone, ink };
 }
 
-const RED = "#e8112d";
+export const RED = "#e8112d";
 export const HELMET_VIEW = { w: 400, h: 340 } as const;
 /* Side view, facing right. */
 export const HELMET_SHELL =
   "M40 196C40 96 112 28 206 28c92 0 158 62 158 150 0 22-6 38-16 52l-22 62c-4 12-14 20-28 20H150c-62 0-110-48-110-116Z";
 export const HELMET_VISOR = "M214 132h142c6 14 8 30 8 46 0 8-1 16-3 22H236c-22 0-40-16-40-36 0-18 6-32 18-32Z";
 
-function rng(seed: string) {
+export function rng(seed: string) {
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
     h ^= seed.charCodeAt(i);
@@ -108,3 +108,4 @@ export function helmetSvg(
     `</svg>`,
   ].join("");
 }
+

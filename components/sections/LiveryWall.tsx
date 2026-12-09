@@ -14,9 +14,11 @@ import { useModal } from "@/lib/shell/useModal";
 /* Section 7 (§10): the Livery Wall. Every project gets its own helmet.
 
    - Not a uniform grid: the spans come from the server (see wallLayout).
-   - Hover (fine pointer): the card's inner layer tilts up to 6°, and the
-     livery pixel-dissolves into the project's diagram steps. Touch: the
-     first tap shows the diagram, the second opens the drawer.
+   - Hover (fine pointer): the card's inner layer tilts up to 6°, a 1 px
+     red line traces its edge, and the livery pixel-dissolves into the
+     project's architecture diagram (its numbered steps when it has none).
+     The diagram's markup goes in on the first hover, not with the page.
+     Touch: the first tap shows the diagram, the second opens the drawer.
    - Select: a drawer (a bottom sheet on phones) with the explanation,
      stack, stats, links and the full diagram. It owns one history entry.
    - The helmet flies from the card to the drawer header on an arc.
@@ -43,6 +45,8 @@ export type WallProject = {
   steps: { label: string; body: string }[];
   /** One inline SVG per diagram part (lib/diagram.ts). */
   diagrams: string[];
+  /** The card's hover diagram (part 1, two columns), or "" for none. */
+  chart: string;
   span: number;
   featured: boolean;
   offset: boolean;
@@ -145,8 +149,10 @@ export default function LiveryWall({
   }, [year]);
 
   /* --- Hover: tilt and the pixel dissolve --- */
-  const face = useCallback((card: HTMLElement, next: "livery" | "diagram") => {
+  const face = useCallback((card: HTMLElement, next: "livery" | "diagram", chart?: string) => {
     if (card.dataset.face === next) return;
+    const slot = card.querySelector<HTMLElement>(".lcard__chart");
+    if (next === "diagram" && chart && slot && !slot.childElementCount) slot.innerHTML = chart;
     const host = card.querySelector<HTMLElement>(".lcard__pixels");
     if (!host) return;
     if (prefersReducedMotion()) {
@@ -381,7 +387,7 @@ export default function LiveryWall({
               type="button"
               className="lcard__btn"
               aria-haspopup="dialog"
-              onPointerEnter={(e) => e.pointerType === "mouse" && canHover() && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram")}
+              onPointerEnter={(e) => e.pointerType === "mouse" && canHover() && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram", p.chart)}
               onPointerMove={onMove}
               onPointerLeave={onLeave}
               onPointerDown={(e) => {
@@ -394,7 +400,7 @@ export default function LiveryWall({
                 if (!keyboard && tapped.current !== p.slug) {
                   grid.current?.querySelectorAll<HTMLElement>('.lcard[data-face="diagram"]').forEach((c) => face(c, "livery"));
                   tapped.current = p.slug;
-                  face(card, "diagram");
+                  face(card, "diagram", p.chart);
                   return;
                 }
                 open(p.slug, card);
@@ -407,16 +413,25 @@ export default function LiveryWall({
                   <span className="lcard__diagram" aria-hidden="true" />
                   <span className="lcard__pixels" aria-hidden="true" />
                 </span>
-                {/* The steps sit over the art, not inside its mask, so the
-                    helmet's curve never cuts a line of text. */}
-                <span className="lcard__steps" aria-hidden="true">
-                  {p.steps.slice(0, 6).map((s, i) => (
-                    <span key={s.label}>
-                      <b>{String(i + 1).padStart(2, "0")}</b>
-                      <span>{s.label}</span>
-                    </span>
-                  ))}
-                </span>
+                {/* The diagram (or, without one, the steps) sits over the
+                    art, not inside its mask, so the helmet's curve never
+                    cuts a line of text. */}
+                {p.chart ? (
+                  <span className="lcard__chart" aria-hidden="true" />
+                ) : (
+                  <span className="lcard__steps" aria-hidden="true">
+                    {p.steps.slice(0, 6).map((s, i) => (
+                      <span key={s.label}>
+                        <b>{String(i + 1).padStart(2, "0")}</b>
+                        <span>{s.label}</span>
+                      </span>
+                    ))}
+                  </span>
+                )}
+                {/* The hover trace: a 1 px red line drawn round the card. */}
+                <svg className="lcard__trace" aria-hidden="true">
+                  <rect pathLength="1" />
+                </svg>
               </span>
               <span className="lcard__meta">
                 <span className="lcard__title" title={p.title}>

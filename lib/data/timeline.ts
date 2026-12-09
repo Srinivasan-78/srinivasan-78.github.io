@@ -10,12 +10,16 @@
    Dates are ISO strings: "YYYY" when only the year is known, "YYYY-MM"
    or "YYYY-MM-DD" otherwise. `end` is null for a single-date round or a
    role that is current. `track` is the number fed to the Rive track
-   outline (tracks.riv, input `round`); for now it is the round number. */
+   outline (tracks.riv, input `round`), an index into data/circuits.json:
+   each round gets a different real circuit, the one that held its first
+   Grand Prix in the round's year where there is one, otherwise the next
+   unused circuit in the file's order. */
 
 import { CERTS } from "@/lib/certs";
 import { PROJECTS } from "@/lib/projects";
 import { repoStats, upstreamChange } from "@/lib/github";
 import type { TodoSrini } from "@/lib/todo";
+import CIRCUITS from "@/data/circuits.json";
 
 export type TimelineKind = "education" | "role" | "certifications" | "upstream" | "release";
 
@@ -28,10 +32,13 @@ export type TimelineRound = {
   /** A round made of several things (a year's certifications): listed under the result. */
   items?: string[];
   track: number;
+  /** The circuit drawn for the round (data/circuits.json); `debut` when it
+      held its first Grand Prix in the round's year. */
+  circuit: { name: string; firstGp: number; debut: boolean };
   kind: TimelineKind;
 };
 
-type Draft = Omit<TimelineRound, "round" | "track">;
+type Draft = Omit<TimelineRound, "round" | "track" | "circuit">;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -143,6 +150,26 @@ function sortKey(start: string): string {
   return start.startsWith("TODO") ? "9999" : start;
 }
 
+/* One circuit per round, never repeated while any is unused. */
+function circuitFor(start: string, used: Set<number>): number {
+  const year = Number(start.slice(0, 4));
+  let i = CIRCUITS.findIndex((c, n) => !used.has(n) && c.firstgp === year);
+  if (i < 0) i = CIRCUITS.findIndex((_, n) => !used.has(n));
+  if (i < 0) i = used.size % CIRCUITS.length;
+  used.add(i);
+  return i;
+}
+
+const usedCircuits = new Set<number>();
 export const TIMELINE: TimelineRound[] = DRAFTS.map((d, i) => ({ d, i }))
   .sort((a, b) => sortKey(a.d.start).localeCompare(sortKey(b.d.start)) || a.i - b.i)
-  .map(({ d }, i) => ({ ...d, round: i + 1, track: i + 1 }));
+  .map(({ d }, i) => {
+    const track = circuitFor(d.start, usedCircuits);
+    const c = CIRCUITS[track];
+    return {
+      ...d,
+      round: i + 1,
+      track,
+      circuit: { name: c.name, firstGp: c.firstgp, debut: String(c.firstgp) === d.start.slice(0, 4) },
+    };
+  });

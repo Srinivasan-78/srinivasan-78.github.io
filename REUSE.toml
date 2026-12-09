@@ -58,3 +58,15 @@ SPDX-FileCopyrightText = [
   "2026 Srinivasan Vijayaraghavan <srinivasan.shyam2000@gmail.com> (modifications)",
 ]
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Circuit outlines for the Season rounds: bacinger/f1-circuits (MIT),
+# vendored subset and the outlines scripts/circuits.ts derives from it
+# (see CREDITS.md). Not official, not endorsed by Formula One Licensing B.V.
+[[annotations]]
+path = ["data/circuits.geojson", "data/circuits.json", "public/img/tracks.svg"]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2019-2025 Tomislav Bacinger (https://github.com/bacinger/f1-circuits)",
+  "2026 Srinivasan Vijayaraghavan <srinivasan.shyam2000@gmail.com> (projection and simplification)",
+]
+SPDX-License-Identifier = "MIT"

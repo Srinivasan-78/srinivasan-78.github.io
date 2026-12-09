@@ -6,6 +6,9 @@
      npm run motion-frames -- drawer                livery drawer, /off-track/
      npm run motion-frames -- hero                  home, scroll 0 → 1.5 viewports
      npm run motion-frames -- scroll --route /calendar/ --from 0 --to 1800
+     npm run motion-frames -- nav --route /calendar/ --link /partners/
+                                                    the visor wipe and the
+                                                    page head's entrance
    Options: --route /path/   --viewport 1440x900 | phone   --px 12 (scroll
    pixels per frame)   --frames 60 (per phase)   --open 700 --close 450 (ms
    captured per phase).
@@ -43,7 +46,7 @@ const POP = 0.02;
 const POP_RATIO = 6;
 const DEAD_RUN = 6;
 
-type Args = { kind: string; route: string; viewport: { width: number; height: number }; mobile: boolean; from: number; to: number; px: number; open: number; close: number };
+type Args = { kind: string; link: string; route: string; viewport: { width: number; height: number }; mobile: boolean; from: number; to: number; px: number; open: number; close: number };
 
 function args(): Args {
   const argv = process.argv.slice(2);
@@ -52,7 +55,7 @@ function args(): Args {
     return i >= 0 ? argv[i + 1] : undefined;
   };
   const kind = argv.find((a, i) => !a.startsWith("--") && !argv[i - 1]?.startsWith("--")) ?? "menu";
-  if (!["menu", "drawer", "hero", "scroll"].includes(kind)) throw new Error(`unknown interaction "${kind}": menu, drawer, hero or scroll`);
+  if (!["menu", "drawer", "hero", "scroll", "nav"].includes(kind)) throw new Error(`unknown interaction "${kind}": menu, drawer, hero, scroll or nav`);
   const vp = flag("viewport") ?? "1440x900";
   const mobile = vp === "phone";
   const [width, height] = mobile ? [390, 844] : vp.split("x").map(Number);
@@ -60,7 +63,7 @@ function args(): Args {
   const route = flag("route") ?? (kind === "drawer" ? "/off-track/" : "/");
   const from = Number(flag("from") ?? 0);
   const to = Number(flag("to") ?? (kind === "hero" ? Math.round(height * 1.5) : height * 2));
-  return { kind, route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
+  return { kind, link: flag("link") ?? "/partners/", route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
 }
 
 /* Runs in the page each frame: set every CSS transition and Web Animation
@@ -149,6 +152,16 @@ async function capture(page: Page, a: Args) {
     await still(4);
     await page.keyboard.press("Escape");
     await shoot("close", n(a.close));
+  } else if (a.kind === "nav") {
+    /* A route change: hover first, so the page is prefetched as it is
+       for a visitor, then click and keep the frames through the arrival. */
+    const link = `#app a[href="${a.link}"]`;
+    if (!(await page.$(link))) throw new Error(`no link to ${a.link} on this page`);
+    await page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" })), link);
+    await settle(page, 1500);
+    await still(4);
+    await click(link);
+    await shoot("open", n(a.open + 300));
   } else {
     await page.evaluate((y) => window.scrollTo(0, y), a.from);
     await settle(page, 800);

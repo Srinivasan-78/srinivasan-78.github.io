@@ -14,7 +14,6 @@
 import {
   ACESFilmicToneMapping,
   AmbientLight,
-  type Color,
   DirectionalLight,
   Group,
   type Material,
@@ -28,8 +27,8 @@ import {
 } from "three";
 import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
-import { type LiveryProject, liveryTexturesFor, loadHelmet } from "@/lib/hero/helmetModel";
-import { liveryColours } from "@/lib/livery";
+import { type LiveryProject, loadHelmet } from "@/lib/hero/helmetModel";
+import { projectLivery } from "@/lib/hero/liveryTexture";
 
 export type Shot = {
   width: number;
@@ -43,12 +42,10 @@ export type Shot = {
   yaw?: number;
   /** The deep dive's zoom on the helmet box. */
   zoom?: number;
-  /** Paint the helmet in this project's livery instead of the brand one:
-      its side textures, and its base tone over the rest of the shell. */
+  /** Paint the helmet in this project's livery instead of the brand one
+      (lib/hero/liveryTexture.ts): its side textures, and its base tone,
+      crown stripes and visor tint over the rest of the shell. */
   project?: LiveryProject;
-  /** With `project`: move the "78" this far toward the visor (side-view
-      units, see liveryTexturesFor). */
-  nudge?: number;
   /** "dive": the deep dive's dark silhouette (celDive), as HeadRig draws
       it outside the reveal circle, for checking that look. */
   look?: "cel" | "dive";
@@ -73,7 +70,8 @@ function dress(model: Object3D, material: Material) {
 window.renderHelmet = async (shot) => {
   const asset = await loadHelmet();
   const { model } = asset;
-  const livery = shot.project ? await liveryTexturesFor(shot.project, shot.nudge) : asset.livery;
+  const own = shot.project ? await projectLivery(shot.project) : null;
+  const livery = own?.livery ?? asset.livery;
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -102,17 +100,7 @@ window.renderHelmet = async (shot) => {
   helmet.position.set(...HELMET_FIT.position);
   helmet.rotation.set(...HELMET_FIT.rotation);
   helmet.scale.set(...HELMET_FIT.scale);
-  const paint = celHelmet(livery);
-  if (shot.project) {
-    /* The shader's base tone is the brand's off-white; a project's shell is
-       its own base tone, so the cheeks and the crown read as one paint. */
-    const base = liveryColours(shot.project).base;
-    const compile = paint.onBeforeCompile.bind(paint);
-    paint.onBeforeCompile = (shader, renderer) => {
-      compile(shader, renderer);
-      (shader.uniforms.uBase.value as Color).set(base);
-    };
-  }
+  const paint = celHelmet(livery, own?.paint);
   if (shot.look === "dive") {
     /* The deep dive's resting look, drawn as HeadRig draws it outside the
        reveal circle. */
@@ -139,7 +127,7 @@ window.renderHelmet = async (shot) => {
 
   gl.render(scene, camera);
   const url = canvas.toDataURL("image/png");
-  if (shot.project) {
+  if (own) {
     livery.left.dispose();
     livery.right.dispose();
   }

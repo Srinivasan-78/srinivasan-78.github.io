@@ -14,15 +14,19 @@ import { getShell, setShell, useShell } from "@/lib/shell/store";
 import Menu, { type MenuImage } from "./Menu";
 import Nav from "./Nav";
 import Reveals from "./Reveals";
+import { enterPage } from "@/lib/shell/enter";
 
 /* The persistent app shell (PROMPT.md §6). It lives in the root layout, so
    the nav, the menu, the transition overlay, Lenis and the one WebGL canvas
    survive every route change and WebGL never re-initialises.
 
-   Page transitions: an internal link click plays the visor wipe (the visor
-   drops, ≤ 160 ms), pushes the route, and the visor lifts away (200 ms) once
-   the new page is in: under 400 ms end to end. Back and forward replay it
-   in reverse. Modified clicks, new-tab targets, downloads, files, external
+   Page transitions: an internal link click plays the visor wipe (a red
+   visor-shaped panel drops over the page, ≤ 160 ms), pushes the route, and
+   carries on down and away (200 ms) once the new page is in, while the
+   page head rises into place (lib/shell/enter.ts): under 400 ms end to
+   end. Back and forward replay it in reverse. Only transforms move, so the
+   wipe stays on the compositor; transition.riv replaces the panel later
+   behind the same go() / uncover() hooks. Modified clicks, new-tab targets, downloads, files, external
    links and /devshed/ (another repository's pages) are never intercepted.
 
    Overlays push one history entry, so the browser or OS back gesture closes
@@ -32,9 +36,10 @@ const Stage = dynamic(() => import("@/components/gl/Stage"), { ssr: false });
 
 const COVER_S = 0.16;
 const UNCOVER_S = 0.2;
-const VISOR_UP = "inset(0% 0% 100% 0%)";
-const VISOR_FULL = "inset(0% 0% 0% 0%)";
-const VISOR_DOWN = "inset(100% 0% 0% 0%)";
+/* The panel's yPercent: above the viewport, covering it, below it. */
+const VISOR_UP = -100;
+const VISOR_FULL = 0;
+const VISOR_DOWN = 100;
 
 function navHeight() {
   return document.getElementById("nav")?.offsetHeight ?? 72;
@@ -145,13 +150,13 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     window.clearTimeout(failsafe.current);
     if (!el || !dir) return;
     transition.current = 0;
-    const done = () => gsap.set(el, { visibility: "hidden", clearProps: "opacity,clipPath" });
+    const done = () => gsap.set(el, { visibility: "hidden", clearProps: "opacity,transform" });
     if (prefersReducedMotion()) {
       gsap.to(el, { opacity: 0, duration: D.press, ease: "none", onComplete: done });
       return;
     }
     gsap.to(el, {
-      clipPath: dir === 1 ? VISOR_DOWN : VISOR_UP,
+      yPercent: dir === 1 ? VISOR_DOWN : VISOR_UP,
       duration: UNCOVER_S,
       ease: "brand-out",
       onComplete: done,
@@ -186,13 +191,13 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       };
       gsap.killTweensOf(el);
       if (prefersReducedMotion()) {
-        gsap.fromTo(el, { visibility: "visible", clipPath: VISOR_FULL, opacity: 0 }, { opacity: 1, duration: D.press, ease: "none", onComplete: push });
+        gsap.fromTo(el, { visibility: "visible", yPercent: VISOR_FULL, opacity: 0 }, { opacity: 1, duration: D.press, ease: "none", onComplete: push });
         return;
       }
       gsap.fromTo(
         el,
-        { visibility: "visible", opacity: 1, clipPath: VISOR_UP },
-        { clipPath: VISOR_FULL, duration: COVER_S, ease: "brand-out", onComplete: push },
+        { visibility: "visible", opacity: 1, yPercent: VISOR_UP },
+        { yPercent: VISOR_FULL, duration: COVER_S, ease: "brand-out", onComplete: push },
       );
     },
     [router, uncover],
@@ -218,7 +223,9 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       requestAnimationFrame(() => resolve());
       return;
     }
-    /* Two frames, so the new page has painted under the visor. */
+    /* The new page's head is under the visor: set it down now, and it
+       rises as the visor lifts. Two frames, so the page has painted. */
+    if (dir) enterPage();
     requestAnimationFrame(() => requestAnimationFrame(uncover));
   }, [pathname, uncover]);
 
@@ -305,7 +312,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       if (el && window.location.pathname !== lastPath.current && !transition.current) {
         transition.current = -1;
         gsap.killTweensOf(el);
-        gsap.set(el, { visibility: "visible", opacity: 1, clipPath: VISOR_FULL });
+        gsap.set(el, { visibility: "visible", opacity: 1, yPercent: VISOR_FULL });
         failsafe.current = window.setTimeout(uncover, 1500);
       }
     };
@@ -422,7 +429,9 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       <div className="progress" id="progress" data-nav-theme="dark" aria-hidden="true">
         <div className="progress__bar" ref={bar} />
       </div>
-      <div className="wipe" ref={wipe} aria-hidden="true" />
+      <div className="wipe" ref={wipe} aria-hidden="true">
+        <span className="wipe__mark">S78</span>
+      </div>
       <PerfGuard />
       <Reveals />
       <EggTrigger />

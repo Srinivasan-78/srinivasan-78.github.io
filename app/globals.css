@@ -726,13 +726,6 @@ html.js.is-loading .loader {
      back as a px offset and added to every yPercent). Hidden at rest. */
   visibility: hidden;
 }
-/* The page head's entrance masks (lib/shell/enter.ts): a little room
-   under each line, so the display face's tight leading never clips a
-   comma or an ampersand while the line rises. */
-.enter-line-mask {
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
-}
 .wipe__mark {
   font-family: var(--font-display);
   font-weight: 900;
@@ -898,6 +891,7 @@ html.js.is-loading .loader {
   width: var(--s-8);
   height: var(--s-8);
   color: var(--text-muted);
+  --track-w: 4.5;
 }
 .ship__name {
   font-weight: 600;
@@ -1051,6 +1045,7 @@ html.path-3d .hero2d {
   .rotate svg {
     width: var(--s-16);
     height: var(--s-16);
+    --track-w: 2.4;
   }
 }
 
@@ -1083,19 +1078,30 @@ html.path-3d .hero2d {
   min-height: var(--hit);
 }
 
-/* Surface detail (scripts/contours.ts). Survey-map contour lines behind the
-   quieter sections, and fine film grain over the whole page. Both static:
-   no animation, no blend mode, so they cost nothing per scroll frame. */
-.has-contours {
+/* Circuit outlines (components/rive/TrackGlyph.tsx): the stroke width is
+   in the glyph's 100-unit box, so each placement sets --track-w for a
+   line about 1.5 px wide at its size. */
+.track-glyph {
+  stroke-width: var(--track-w, 1.6);
+}
+
+/* Surface detail (scripts/pcb-traces.ts). Circuit-board traces behind the
+   quieter sections, each section its own seed and composition, and fine
+   film grain over the whole page. Both static: no animation, no blend
+   mode, so they cost nothing per scroll frame. (The class keeps its old
+   name; .has-traces is the same layer.) */
+.has-contours,
+.has-traces {
   position: relative;
   isolation: isolate;
 }
-.has-contours::before {
+.has-contours::before,
+.has-traces::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/img/contours.svg") center / cover no-repeat;
+  background: url("/img/pcb/statement.svg") center / cover no-repeat;
   opacity: 0.06;
   pointer-events: none;
   /* The lines fade in and out with the section, never a hard horizontal cut.
@@ -1108,6 +1114,16 @@ html.path-3d .hero2d {
     transparent calc(100% - var(--contour-foot, 0px))
   );
 }
+/* One board per section: no two share a pattern. */
+.pit:is(.has-contours, .has-traces)::before {
+  background-image: url("/img/pcb/pit.svg");
+}
+.partners:is(.has-contours, .has-traces)::before {
+  background-image: url("/img/pcb/partners.svg");
+}
+.footer:is(.has-contours, .has-traces)::before {
+  background-image: url("/img/pcb/footer.svg");
+}
 /* The grain is a layer of the page's ground (body, every .section, the
    track), not an overlay: it sits under content, so screenshots, renders
    and type are never textured. The top layer is the ground colour at
@@ -1117,7 +1133,8 @@ html.path-3d .hero2d {
   --grain: linear-gradient(color-mix(in srgb, var(--bg) 96.5%, transparent) 0 0), url("/img/grain.png");
 }
 @media print {
-  .has-contours::before {
+  .has-contours::before,
+  .has-traces::before {
     display: none;
   }
   :root,

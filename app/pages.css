@@ -49,6 +49,41 @@
 .page-head__display {
   font-size: 1.07em; /* cap height 0.69em vs Mona's 0.74em, measured */
 }
+/* The art beside the title (PageHead `art`): wide screens only, at the
+   right edge of the measure, level with the title and behind it where a
+   long title runs into it (type over the picture, as in the hero). */
+.page-head__art {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .page-head--art {
+    position: relative;
+    isolation: isolate;
+  }
+  .page-head__art {
+    position: absolute;
+    top: calc(var(--nav-h) + var(--page-top) - var(--s-8));
+    right: var(--gutter);
+    z-index: -1;
+    display: block;
+    width: clamp(14rem, 20vw, 26rem);
+    pointer-events: none;
+  }
+  .page-head__helmet {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The calendar's circuit: the current round's outline, drawn large in
+     a heavier line than the rounds' own glyphs. */
+  .page-head__track {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--text-muted);
+    --track-w: 0.9;
+  }
+}
 .page-head__lede {
   max-width: 60ch;
   font-size: var(--fs-lg);
@@ -577,13 +612,56 @@
   font-family: var(--font-sans);
   text-transform: none;
 }
+/* The round's circuit (components/rive/TrackGlyph.tsx) and its name: a
+   fact from the dataset, small, under the outline (beside it on phones). */
 .round__track {
-  width: var(--s-24);
-  height: auto;
+  view-timeline: --circuit block;
+  display: grid;
+  grid-template-columns: var(--s-16) minmax(0, 1fr);
+  column-gap: var(--s-4);
+  align-items: center;
+  margin: 0;
   color: var(--text-muted);
 }
-.round[aria-current] .round__track {
+.round__track svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  --track-w: 2.2;
+}
+.round[aria-current] .round__track svg {
   color: var(--text);
+}
+.round__circuit {
+  display: grid;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+.round__debut {
+  color: var(--text-muted);
+}
+/* Draw-on as the round enters the viewport, driven by scroll in CSS (no
+   JS). The dash is set on the <svg> and inherited through the <use> by
+   the line, whose pathLength is 1; the start tick never dashes. Without
+   scroll timelines, or with reduced motion, the outline is simply drawn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .round__track svg {
+      stroke-dasharray: 1 1;
+      animation: track-draw var(--ease-out) both;
+      animation-timeline: --circuit;
+      animation-range: cover 10% cover 40%;
+    }
+  }
+}
+@keyframes track-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 .round__body {
   display: grid;
@@ -615,6 +693,13 @@
     grid-template-columns: 12rem var(--s-24) minmax(0, 1fr);
     gap: var(--s-8);
     align-items: start;
+  }
+  .round__track {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2);
+  }
+  .round__track svg {
+    --track-w: 1.6;
   }
 }
 /* Wide: the text runs to the measure and the date takes a right-aligned
@@ -859,9 +944,27 @@
   padding-block: calc(var(--nav-h) + var(--s-12)) var(--s-24);
 }
 .lost__scene {
-  width: min(100%, 36rem);
+  width: min(100%, 44rem);
   height: auto;
   color: var(--text);
+}
+/* The kerb: red blocks on an off-white strip, as painted on the exit. */
+.lost__kerb {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6;
+  stroke-dasharray: 12 12;
+}
+.lost__kerb--base {
+  stroke: var(--text);
+  stroke-dasharray: none;
+}
+.lost__skid {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.18;
 }
 .lost__title {
   font-family: var(--font-display);

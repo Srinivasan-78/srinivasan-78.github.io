@@ -1,6 +1,7 @@
 import PrintOpen from "@/components/pages/PrintOpen";
 import Telemetry from "@/components/sections/Telemetry";
 import Btn from "@/components/ui/Btn";
+import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
 import { CERTS } from "@/lib/certs";
 import { CLEARANCE_DATA } from "@/lib/data/authorization";
@@ -58,7 +59,7 @@ export default function OnTrack() {
             <>
               <span className="page-head__display">On</span> <span className="page-head__sans">Track</span>
             </>
-          } lede={tidy(HOME_COPY.bio)}>
+          } lede={tidy(HOME_COPY.bio)} art={<HelmetArt slug="self-healing-deployment" className="page-head__helmet" />}>
           <p className="page-head__actions">
             <Btn href={RESUME_HREF} variant="primary" download>
               Download resume

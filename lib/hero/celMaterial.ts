@@ -8,6 +8,7 @@ import {
   NearestFilter,
   RedFormat,
   type Texture,
+  Vector3,
 } from "three";
 
 /* The helmet's cel look (PROMPT.md §13, "Helmet look"): one look for every
@@ -154,17 +155,32 @@ export const HELMET_PAINT = {
   stripe: { halfWidth: 0.028 },
 } as const;
 
-export function celHelmet(livery: { right: Texture; left: Texture }) {
+/** A project livery's paint beyond its side view (lib/livery.ts
+    liveryPaint): the shell's base tone, the visor tint, and up to three
+    stripes over the crown (centre x and half width in helmet units, drawn
+    in order). The defaults are the brand helmet: off-white, one red stripe. */
+export type HelmetPaintOptions = {
+  base?: string;
+  visor?: string;
+  stripes?: readonly { x: number; w: number; colour: string }[];
+};
+const BRAND_STRIPES = [{ x: 0, w: HELMET_PAINT.stripe.halfWidth, colour: "#e8112d" }] as const;
+
+export function celHelmet(livery: { right: Texture; left: Texture }, paint: HelmetPaintOptions = {}) {
   const m = new MeshToonMaterial({ color: new Color("#ffffff"), gradientMap: toonRamp() });
   m.customProgramCacheKey = () => "s78-cel-helmet";
   const P = HELMET_PAINT;
   const f = (n: number) => n.toFixed(4);
+  const stripes = [...(paint.stripes ?? BRAND_STRIPES)].slice(0, 3);
+  const slot = (i: number) => stripes[i] ?? { x: 0, w: 0, colour: "#000000" };
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uLiveryR = { value: livery.right };
     shader.uniforms.uLiveryL = { value: livery.left };
-    shader.uniforms.uBase = { value: new Color("#f5f5f4") };
-    shader.uniforms.uRed = { value: new Color("#e8112d") };
-    shader.uniforms.uVisor = { value: new Color("#080808") };
+    shader.uniforms.uBase = { value: new Color(paint.base ?? "#f5f5f4") };
+    shader.uniforms.uStripeX = { value: new Vector3(slot(0).x, slot(1).x, slot(2).x) };
+    shader.uniforms.uStripeW = { value: new Vector3(slot(0).w, slot(1).w, slot(2).w) };
+    shader.uniforms.uStripeC = { value: [0, 1, 2].map((i) => new Color(slot(i).colour)) };
+    shader.uniforms.uVisor = { value: new Color(paint.visor ?? "#080808") };
     shader.uniforms.uGlint = { value: new Color("#f5f5f4") };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;\nvarying vec3 vHelmN;")
@@ -178,7 +194,9 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
         uniform sampler2D uLiveryR;
         uniform sampler2D uLiveryL;
         uniform vec3 uBase;
-        uniform vec3 uRed;
+        uniform vec3 uStripeX;
+        uniform vec3 uStripeW;
+        uniform vec3 uStripeC[3];
         uniform vec3 uVisor;
         uniform vec3 uGlint;`,
       )
@@ -199,9 +217,12 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
           float side = smoothstep(0.55, 0.8, abs(normalize(mix(n, normalize(s78e), 0.75)).x));
           vec3 col = mix(uBase, liv, side);
           float aa = fwidth(vHelm.x) * 1.5;
-          float stripe = 1.0 - smoothstep(${f(P.stripe.halfWidth)} - aa, ${f(P.stripe.halfWidth)} + aa, abs(vHelm.x));
-          stripe *= smoothstep(0.55, 0.6, vHelm.y) * step(n.y, 0.999) * (1.0 - side);
-          col = mix(col, uRed, stripe);
+          float crown = smoothstep(0.55, 0.6, vHelm.y) * step(n.y, 0.999) * (1.0 - side);
+          for (int i = 0; i < 3; i++) {
+            float sw = uStripeW[i];
+            float stripe = (1.0 - smoothstep(sw - aa, sw + aa, abs(vHelm.x - uStripeX[i]))) * step(0.0001, sw);
+            col = mix(col, uStripeC[i], stripe * crown);
+          }
           vec2 d = abs(vec2((vHelm.x - ${f(P.visor.x)}) / ${f(P.visor.rx)}, (vHelm.y - ${f(P.visor.y)}) / ${f(P.visor.ry)}));
           float r = pow(pow(d.x, ${f(P.visor.power)}) + pow(d.y, ${f(P.visor.power)}), ${f(1 / P.visor.power)});
           float ra = fwidth(r) * 1.5;

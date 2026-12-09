@@ -9,17 +9,18 @@ import type { Material, Mesh, Object3D } from "three";
    of the deep dive), so each use gets its own clone of the scene graph; the
    geometry is shared. */
 
-type Props = { model: Object3D; materials: { shell: Material; visor: Material } };
+type Props = { model: Object3D; materials: { shell: Material; visor: Material }; renderOrder?: number };
 
-export default function Helmet({ model, materials }: Props) {
+export default function Helmet({ model, materials, renderOrder = 0 }: Props) {
   const object = useMemo(() => {
     const copy = model.clone(true);
     copy.traverse((o) => {
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
       mesh.material = /visor/i.test(mesh.name) ? materials.visor : materials.shell;
+      mesh.renderOrder = renderOrder;
     });
     return copy;
-  }, [model, materials]);
+  }, [model, materials, renderOrder]);
   return <primitive object={object} />;
 }

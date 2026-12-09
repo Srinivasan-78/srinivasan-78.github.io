@@ -1,6 +1,7 @@
 import Link from "next/link";
 import GameLibrary from "@/components/pages/GameLibrary";
 import LiveryWall from "@/components/sections/LiveryWall";
+import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
 import { BY_GENRE, FAVOURITES, GAME_COUNT, PURSUITS } from "@/lib/data/gaming";
 import { HOME_COPY } from "@/lib/data/profile";
@@ -46,6 +47,7 @@ export default function OffTrack() {
               {tidy(after)}
             </>
           }
+          art={<HelmetArt slug="repo2graph" className="page-head__helmet" />}
         />
       </section>
 

@@ -2,7 +2,8 @@
    scripts/prep-images.ts reads this, processes the screenshots that exist
    in .cache/shots/, and writes lib/data/images.ts.
 
-   No photographs. Screenshots come from scripts/shoot-tools.ts; generated
+   No photographs in this list (Srinivasan's own photos come from
+   PHOTO_MANIFEST, below). Screenshots come from scripts/shoot-tools.ts; generated
    entries are drawn in code (lib/livery.ts, lib/diagram.ts) and rendered
    inline, so their text is real markup. Order matters: no two entries of
    the same kind sit next to each other, and two tiles of one project sit at
@@ -39,3 +40,28 @@ export const IMAGE_SET: ImageSource[] = [
   { id: "pdf-tools-phone", slug: "pdf-tools", kind: "screenshot", source: "phone", alt: "PDF Tools on a phone screen.", focal: [0.5, 0.3], use: ["carousel"] },
   { id: "cairn-diagram", slug: "cairn", kind: "generated", source: "diagram", alt: "Diagram of how Cairn is built, as numbered steps.", focal: [0.5, 0.5], use: ["carousel"] },
 ];
+
+/* Photographs (v14 owner decision, 9 December 2026: this overrides §13's
+   "no photographs"). Only Srinivasan's own photographs, never stock or a
+   stand-in. They are not listed here: he drops them into PHOTO_DIR with a
+   PHOTO_MANIFEST beside them, and scripts/prep-images.ts turns each one
+   into a `kind: "photo"` entry used only by the home track, where it sits
+   greyscale at rest and turns full colour near the middle of the screen,
+   captioned "PLACE, YEAR". With no manifest the track is unchanged. */
+export const PHOTO_DIR = "assets-src/photos";
+export const PHOTO_MANIFEST = `${PHOTO_DIR}/photos.json`;
+
+/** One entry of assets-src/photos/photos.json. The array order is the
+    order the photos appear in along the track. */
+export type PhotoSource = {
+  /** The file name inside assets-src/photos/ (JPEG, PNG, WebP, AVIF, TIFF or HEIF). */
+  file: string;
+  /** Where it was taken, as the caption should read: "Chennai". */
+  place: string;
+  /** The year it was taken. */
+  year: number;
+  /** What the photo shows, for screen readers. */
+  alt: string;
+  /** The point to keep in frame when cropping, 0–1 from the left and top. Default [0.5, 0.5]. */
+  focal?: [number, number];
+};

@@ -10,8 +10,9 @@ import { isTodo } from "@/lib/todo";
    it at Checkpoint 2). The current round is the role still running (its
    end is "present"), and is the only red on the page.
 
-   The track outlines are placeholder drawings, not real circuits; Part B
-   swaps them for tracks.riv. */
+   Every round draws a different real circuit (open map data, MIT, see
+   CREDITS.md; never official track artwork), named under its outline.
+   Part B swaps the SVG for tracks.riv. */
 export const metadata = pageMetadata({
   title: "Calendar",
   description: "The career so far as a race calendar: the degree, each role, certifications, upstream contributions and first releases.",
@@ -30,7 +31,11 @@ export default function Calendar() {
   return (
     <main id="main" tabIndex={-1} className="page page--calendar" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="Calendar" lede={`${TIMELINE.length} rounds so far, in the order they happened.`} />
+        <PageHead
+          title="Calendar"
+          lede={`${TIMELINE.length} rounds so far, in the order they happened.`}
+          art={<TrackGlyph round={TIMELINE.find((r) => r.round === current)?.track ?? 0} className="page-head__track" />}
+        />
       </section>
       <section className="section band rounds-wrap" data-theme="dark" aria-label="Rounds">
         <ol className="rounds">
@@ -45,7 +50,13 @@ export default function Calendar() {
                   </span>
                 ) : null}
               </p>
-              <TrackGlyph round={r.track} className="round__track" />
+              <figure className="round__track">
+                <TrackGlyph round={r.track} />
+                <figcaption className="round__circuit">
+                  {r.circuit.name}
+                  {r.circuit.debut ? <span className="round__debut">First Grand Prix {r.circuit.firstGp}</span> : null}
+                </figcaption>
+              </figure>
               <div className="round__body">
                 <h2 className="round__label">{r.label}</h2>
                 <p className="meta round__date">{isTodo(r.start) ? r.start : r.end ? rangeLabel(r.start, r.end) : r.kind === "role" ? rangeLabel(r.start, null) : dateLabel(r.start)}</p>

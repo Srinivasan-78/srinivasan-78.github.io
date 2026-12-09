@@ -3,13 +3,18 @@ name: CI
 # Every pull request is built and checked the way the brief's §17 asks:
 # types, lint, the static export, the tell audit, the link check, the
 # browser tests and the scroll audit. The pit wall numbers are written last,
-# from those results, and gate the JavaScript budgets.
+# from those results, and gate the JavaScript budgets. Pushes to main run
+# the same checks so the pit wall history (job pit-wall-history) gets a
+# point for every build on main as well as every pull request build.
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
-# Read-only by default; only the ci-shots job below can write, and only to
-# the `ci-shots` branch and this pull request's comment.
+# Read-only by default; only the ci-shots and pit-wall-history jobs below
+# can write: to the `ci-shots` branch and this pull request's comment, and
+# to the `pit-wall-data` branch.
 permissions:
   contents: read
 
@@ -22,10 +27,15 @@ jobs:
     name: Build and check
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # actions: read lets scripts/fetch-runs.ts list this repo's workflow runs.
+    permissions:
+      contents: read
+      actions: read
     env:
       NEXT_PUBLIC_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     outputs:
       shots: ${{ steps.shots.outcome == 'success' }}
+      pitwall: ${{ steps.pitwall-file.outputs.ready }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
@@ -56,6 +66,14 @@ jobs:
       # Public data only, with the workflow's own read token, so the
       # telemetry charts build from real contribution data.
       - run: npx tsx scripts/fetch-github.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The /pit-wall laps and build history: this repo's deploy and CI
+      # runs, and the history file on the `pit-wall-data` branch. On any
+      # network failure it keeps the committed data/runs.json.
+      - name: Workflow runs and pit wall history
+        run: npx tsx scripts/fetch-runs.ts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -100,6 +118,21 @@ jobs:
         if: always()
         run: npm run pit-wall -- --gate
 
+      # The gate above fails the job when a budget is over, but the file is
+      # still written: the history records failing builds too.
+      - name: Pit wall file
+        id: pitwall-file
+        if: always()
+        run: |
+          if [ -f out/pit-wall.json ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ always() && steps.pitwall-file.outputs.ready == 'true' }}
+        with:
+          name: pit-wall
+          path: out/pit-wall.json
+          retention-days: 3
+
       # Review shots (§17): section screenshots at 1440x900 and 390x844 and
       # a 390x844 scroll-through MP4 of home, for the ci-shots job below.
       # They run whenever the build exists, so a failing check still gets
@@ -133,6 +166,8 @@ jobs:
             out/pit-wall.json
             test-results/
           retention-days: 14
+          # .cache/ is a dot folder, which upload-artifact skips by default.
+          include-hidden-files: true
 
   # Publishes the review shots: pushes them to the orphan branch `ci-shots`
   # under pr-<n>/<short-sha>/ and creates or updates one comment on the pull
@@ -201,3 +236,69 @@ jobs:
             gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@shots/comment.md > /dev/null
             echo "Created the comment."
           fi
+
+  # The pit wall history (/pit-wall "Tyre degradation" and the Lighthouse
+  # rows the deploy build shows): appends this build's summary from
+  # out/pit-wall.json to history.json on the orphan branch `pit-wall-data`,
+  # which scripts/fetch-runs.ts reads before the next build. One entry per
+  # commit and ref ("main" or "pr-<n>"), newest 200 kept. Pushes to main,
+  # and pull requests from this repository only: forks and Dependabot get a
+  # read-only token.
+  pit-wall-history:
+    name: Pit wall history
+    needs: checks
+    if: >-
+      ${{ !cancelled() && needs.checks.outputs.pitwall == 'true'
+      && (github.event_name == 'push'
+      || (github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.actor != 'dependabot[bot]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REF_NAME: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: pit-wall
+          path: pw
+
+      - name: Append to the pit-wall-data branch
+        run: |
+          # Lighthouse rows only when this build measured them (not the
+          # fallback copied from the history); the scroll audit's contrast
+          # samples are left out.
+          entry=$(jq -c --arg ref "$REF_NAME" '{
+            sha, builtAt, ref: $ref,
+            homeJsBytes: ([.routes[]? | select(.route == "/") | .gzipBytes][0] // null),
+            pageWeightBytes: (.pageWeight.bytes // null),
+            audits: ((.audits // {}) | with_entries(.value |= (if . then {ok, detail} else null end))),
+            lighthouse: (if .lighthouseFrom then null else .lighthouse end)
+          }' pw/pit-wall.json)
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git init -q branch && cd branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config http.https://github.com/.extraheader "$auth"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in 1 2 3 4 5; do
+            if git fetch -q --depth 1 origin pit-wall-data; then
+              git checkout -q -B pit-wall-data FETCH_HEAD
+            else
+              git symbolic-ref HEAD refs/heads/pit-wall-data
+            fi
+            [ -f history.json ] || echo '[]' > history.json
+            jq --argjson e "$entry" \
+              '[.[] | select(.sha != $e.sha or .ref != $e.ref)] + [$e] | .[-200:]' \
+              history.json > history.next && mv history.next history.json
+            git add history.json
+            git commit -q -m "pit-wall: $REF_NAME $(jq -r '.sha[0:7]' <<< "$entry")" || { echo "Nothing changed."; exit 0; }
+            git push -q origin pit-wall-data && exit 0
+            echo "Push raced another run, retrying ($attempt)."
+            git reset -q --hard
+            sleep $((attempt * 5))
+          done
+          exit 1

@@ -14,6 +14,9 @@
    - The Telemetry chart chunk: what /on-track requests once the section
      scrolls into view.
    - The loader payload: the critical assets the start lights wait for.
+   - Home page weight: the bytes on disk of every same-origin file home
+     requests before any interaction (HTML, CSS, scripts, fonts, images,
+     models), for the per-build trend on /pit-wall.
 
    What it reads from other steps, when their files exist in .cache/:
    - lighthouse.json   [{ route, form: "desktop" | "mobile", performance,
@@ -21,7 +24,13 @@
    - audit-tells.json, scroll-audit.json, link-check.json
                        { ok: boolean, detail: string }
    A missing file is recorded as null, and the page says so instead of
-   showing a zero. Nothing is estimated. */
+   showing a zero. Nothing is estimated.
+
+   Lighthouse only runs in CI's pull request checks, not in the deploy
+   build. When .cache/lighthouse.json is missing, the newest Lighthouse rows
+   in the pit wall history (data/runs.json, fetched before the build by
+   scripts/fetch-runs.ts) are used instead, and `lighthouseFrom` names the
+   build they were measured on, so the page can say so. */
 import { execSync } from "node:child_process";
 import {
   existsSync,
@@ -91,10 +100,12 @@ async function main() {
     });
     const page = await context.newPage();
     const seen = new Set<string>();
+    const files = new Set<string>();
     page.on("request", (r) => {
       const url = new URL(r.url());
-      if (url.origin === base && url.pathname.endsWith(".js"))
-        seen.add(url.pathname);
+      if (url.origin !== base) return;
+      files.add(url.pathname);
+      if (url.pathname.endsWith(".js")) seen.add(url.pathname);
     });
     await page.goto(base + route, { waitUntil: "load" });
     await page
@@ -106,7 +117,7 @@ async function main() {
       .catch(() => {});
     await page.waitForLoadState("networkidle").catch(() => {});
     await page.waitForTimeout(1500);
-    return { context, page, seen };
+    return { context, page, seen, files };
   }
 
   const routes: {
@@ -118,13 +129,23 @@ async function main() {
   let charts: { gzipBytes: number; budgetBytes: number } | null = null;
   let stage3d = false;
   let home = new Set<string>();
+  let pageWeight: { route: string; bytes: number; files: number } | null =
+    null;
 
   for (const route of ROUTES.filter((r) =>
     existsSync(join(OUT, r, "index.html")),
   )) {
-    const { context, page, seen } = await load(route);
+    const { context, page, seen, files } = await load(route);
     if (route === "/") {
       home = new Set(seen);
+      const onDisk = [...files]
+        .map((p) => join(OUT, p.endsWith("/") ? `${p}index.html` : p))
+        .filter((f) => existsSync(f) && statSync(f).isFile());
+      pageWeight = {
+        route,
+        bytes: onDisk.reduce((sum, f) => sum + statSync(f).size, 0),
+        files: onDisk.length,
+      };
       stage3d = await page.evaluate(() =>
         Boolean(document.querySelector("canvas")),
       );
@@ -205,6 +226,31 @@ async function main() {
     }
   }
 
+  /* Lighthouse: this build's own run, else the newest in the history. */
+  type HistoryEntry = { sha: string; builtAt: string; lighthouse?: unknown[] | null };
+  let lighthouse = read<unknown[]>("lighthouse.json");
+  let lighthouseFrom: { sha: string; builtAt: string } | null = null;
+  if (!lighthouse?.length) {
+    lighthouse = null;
+    try {
+      const history = (
+        JSON.parse(readFileSync(join("data", "runs.json"), "utf8")) as {
+          history?: HistoryEntry[];
+        }
+      ).history ?? [];
+      const last = history
+        .filter((e) => Array.isArray(e.lighthouse) && e.lighthouse.length)
+        .sort((a, b) => a.builtAt.localeCompare(b.builtAt))
+        .at(-1);
+      if (last) {
+        lighthouse = last.lighthouse ?? null;
+        lighthouseFrom = { sha: last.sha, builtAt: last.builtAt };
+      }
+    } catch {
+      /* No history snapshot: Lighthouse stays null. */
+    }
+  }
+
   const report = {
     schemaVersion: 1,
     sha,
@@ -217,7 +263,9 @@ async function main() {
       budgetDesktopBytes: BUDGET.loaderDesktop,
       budgetMobileBytes: BUDGET.loaderMobile,
     },
-    lighthouse: read<unknown[]>("lighthouse.json"),
+    pageWeight,
+    lighthouse,
+    lighthouseFrom,
     audits: {
       tells: read<{ ok: boolean; detail: string }>("audit-tells.json"),
       scroll: read<{ ok: boolean; detail: string }>("scroll-audit.json"),
@@ -238,7 +286,7 @@ async function main() {
     routes.filter((r) => r.gzipBytes > r.budgetBytes).length +
     (charts && charts.gzipBytes > charts.budgetBytes ? 1 : 0);
   console.log(
-    `pit-wall: ${routes.length} routes, ${over} over budget, loader ${(loaderBytes / KB).toFixed(0)} KB, 3D stage ${stage3d ? "loaded" : "not loaded"}`,
+    `pit-wall: ${routes.length} routes, ${over} over budget, loader ${(loaderBytes / KB).toFixed(0)} KB, home weight ${pageWeight ? `${(pageWeight.bytes / KB).toFixed(0)} KB` : "not measured"}, 3D stage ${stage3d ? "loaded" : "not loaded"}, Lighthouse ${lighthouse ? (lighthouseFrom ? `from build ${lighthouseFrom.sha.slice(0, 7)}` : "this build") : "none"}`,
   );
   for (const r of routes) row(r.route, r.gzipBytes, r.budgetBytes);
   if (charts) row("charts (lazy)", charts.gzipBytes, charts.budgetBytes);
