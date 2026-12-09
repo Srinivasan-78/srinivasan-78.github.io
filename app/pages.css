@@ -29,14 +29,20 @@
   padding-top: calc(var(--nav-h) + var(--page-top));
   padding-bottom: var(--s-16);
 }
+/* Words never split and punctuation never sits alone: at the 52 px floor
+   "UPSTREAM." (Crew) is wider than a 320 px column, so the size also
+   follows the viewport below about 390 px (15.5vw fits the longest title
+   word with room to spare). break-word only breaks a word that still
+   cannot fit on a line of its own. */
 .page-head__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: var(--fs-display);
+  font-size: min(var(--fs-display), 15.5vw);
   line-height: var(--lh-display);
   letter-spacing: var(--track-display);
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 /* Two-face titles (the home Split's pairing): a word in Mona Sans beside
    Titillium 900. Unused by the v14 page heads (Work, Garage), kept for
@@ -80,7 +86,7 @@
     width: var(--art-w);
     translate: 22% 0;
     rotate: -12deg;
-    opacity: 0.55;
+    opacity: 0.42;
     mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
     pointer-events: none;
   }
@@ -531,8 +537,10 @@
   vector-effect: non-scaling-stroke;
   visibility: hidden;
 }
-.tchart__hit:hover line {
-  visibility: visible;
+@media (hover: hover) and (pointer: fine) {
+  .tchart__hit:hover line {
+    visibility: visible;
+  }
 }
 /* Draw-on: the line is revealed left to right as the chart scrolls into
    view (scroll-driven, so it is tied to the visitor's own scroll). Without
@@ -587,8 +595,10 @@
   stroke: var(--bg);
   stroke-width: 2px;
 }
-.stints__seg:hover rect {
-  fill: color-mix(in srgb, var(--text) calc(var(--tint) + 8%), var(--bg));
+@media (hover: hover) and (pointer: fine) {
+  .stints__seg:hover rect {
+    fill: color-mix(in srgb, var(--text) calc(var(--tint) + 8%), var(--bg));
+  }
 }
 .stints__name {
   fill: var(--text);
@@ -910,7 +920,7 @@
   font-size: var(--fs-4xl);
   line-height: 1.05;
   letter-spacing: var(--track-display);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .project-head__teaser {
   max-width: 44ch;
@@ -1092,7 +1102,7 @@
 .lost__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: var(--fs-display);
+  font-size: min(var(--fs-display), 15.5vw); /* as .page-head__title */
   line-height: var(--lh-display);
   letter-spacing: var(--track-display);
   text-transform: uppercase;

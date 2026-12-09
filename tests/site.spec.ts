@@ -147,6 +147,28 @@ test("the page works with JavaScript off", async ({ browser }) => {
   await context.close();
 });
 
+/* §18: the Telemetry charts are SVG drawn at build time, so they are there
+   with JavaScript off, load no script of their own, and each one is an
+   image with a name plus a data table (or the visible TODO when the build
+   has no data for it). */
+test("the telemetry charts render without JavaScript, each with a data table", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/work/");
+  const charts = page.locator(".charts .chart");
+  await expect(charts).toHaveCount(2);
+  let drawn = 0;
+  for (const chart of await charts.all()) {
+    if (await chart.locator(".chart__todo").count()) continue;
+    await expect(chart.getByRole("img")).toHaveCount(1);
+    await expect(chart.getByRole("img")).toHaveAccessibleName(/\S/);
+    await expect(chart.locator("table tbody tr").first()).toBeAttached();
+    drawn++;
+  }
+  expect(drawn).toBeGreaterThan(0);
+  await context.close();
+});
+
 test("the reaction test opens on boxbox and closes with Escape", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "keyboard trigger");
   await ready(page, "/crew/");

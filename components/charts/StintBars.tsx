@@ -45,7 +45,7 @@ export default function StintBars({ id, title, desc, rows, rest = "Other" }: Pro
         return (
           <div key={row.label} className="stints__row">
             <span className="stints__label">{row.label}</span>
-            <svg className="stints__bar" width="100%" height="28">
+            <svg className="stints__bar" width="100%" height="28" aria-hidden="true">
               {row.parts.map((p) => {
                 const from = at;
                 at += p.share;

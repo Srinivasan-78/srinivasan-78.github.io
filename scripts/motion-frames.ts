@@ -10,7 +10,10 @@
                                                     the visor wipe and the
                                                     page head's entrance
    nav: a /projects/<slug>/ link not on the page opens that card's drawer
-   first; --back then goes back and keeps the frames of the return.
+   first; --back then goes back and keeps the frames of the return. The
+   helmet morph (a view transition) does not survive the fake clock:
+   Chrome aborts it after 4 s of held rendering, so this shows the
+   navigation without it; seek its animations in real time instead.
    MOTION_DIR sets the output folder.
    Options: --route /path/   --viewport 1440x900 | phone   --px 12 (scroll
    pixels per frame)   --frames 60 (per phase)   --open 700 --close 450 (ms

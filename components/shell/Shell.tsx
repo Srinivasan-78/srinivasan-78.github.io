@@ -57,6 +57,21 @@ const canMorph = () => "startViewTransition" in document && !prefersReducedMotio
     element per page: the drawer's thumb, or the project page's head). */
 const named = (slug: string) =>
   [...document.querySelectorAll<HTMLElement>("[style]")].find((el) => el.style.getPropertyValue("view-transition-name") === `helmet-${slug}`);
+/** Wholly on screen and inside every clipping ancestor (the drawer's
+    scroller): a snapshot ignores clipping, so a helmet scrolled under the
+    drawer's edge would pop into view on the first frame. */
+function unclipped(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (getComputedStyle(p).overflowY === "visible") continue;
+    const c = p.getBoundingClientRect();
+    top = Math.max(top, c.top);
+    bottom = Math.min(bottom, c.bottom);
+  }
+  return r.height > 0 && r.top >= top - 1 && r.bottom <= bottom + 1;
+}
 
 export default function Shell({ children, menuImages }: { children: React.ReactNode; menuImages: MenuImage[] }) {
   const router = useRouter();
@@ -293,7 +308,8 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       const fromOverlay = overlayDepth() > 0;
       const anchor = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
       const slug = anchor?.dataset.vt ? HELMET_PAGE.exec(url.pathname)?.[1] : undefined;
-      if (slug && canMorph() && named(slug)) {
+      const source = slug && canMorph() ? named(slug) : undefined;
+      if (slug && source && unclipped(source)) {
         /* The helmet morph (§8), in place of the visor: the helmet named
            helmet-<slug> (the drawer's thumb) travels into the project
            page's head art, which carries the same name; the rest of the
@@ -358,9 +374,15 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       morphed.current = null;
       if (m && lastPath.current === `/projects/${m.slug}/` && window.location.pathname === m.from && !transition.current && canMorph() && named(m.slug)) {
         e.stopImmediatePropagation();
-        /* The project page as it was, so the helmet leaves from where it is seen. */
-        window.scrollTo(0, y);
-        getLenis()?.scrollTo(y, { immediate: true, force: true });
+        /* The browser restores the home page's scroll onto the project page
+           a task after this event: put the page back as it was in the
+           frame the old state is captured (rAF runs before the capture),
+           so the helmet leaves from where it is seen. */
+        const at = y;
+        requestAnimationFrame(() => {
+          window.scrollTo(0, at);
+          getLenis()?.scrollTo(at, { immediate: true, force: true });
+        });
         let card: HTMLElement | undefined;
         void morph(
           () => router.replace(window.location.pathname + window.location.search, { scroll: false }),

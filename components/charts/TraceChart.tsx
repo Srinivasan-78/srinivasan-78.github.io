@@ -78,7 +78,7 @@ export default function TraceChart({ id, title, desc, points, bands = [], unit }
         </g>
       ))}
 
-      <svg x="0" y={`${TOP}%`} width="100%" height={`${BOTTOM - TOP}%`} viewBox="0 0 1000 100" preserveAspectRatio="none" overflow="visible">
+      <svg x="0" y={`${TOP}%`} width="100%" height={`${BOTTOM - TOP}%`} viewBox="0 0 1000 100" preserveAspectRatio="none" overflow="visible" aria-hidden="true">
         {shaded.map((b) => (
           <rect key={b.name} className={b.i % 2 ? "tchart__band tchart__band--alt" : "tchart__band"} x={r1(b.from)} y="0" width={r1(b.to - b.from)} height="100" />
         ))}
