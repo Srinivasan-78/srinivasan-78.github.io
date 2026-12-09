@@ -23,7 +23,8 @@ const TYPES: Record<string, string> = {
   ".webmanifest": "application/manifest+json",
 };
 
-export const OUT = resolve("out");
+/* OUT_DIR lets parallel agents serve their own build snapshot (.cache/out-<name>). */
+export const OUT = resolve(process.env.OUT_DIR ?? "out");
 
 /* The pages' CSP ends with upgrade-insecure-requests, which is right on the
    HTTPS host. Chromium exempts http://127.0.0.1 from it; WebKit does not,

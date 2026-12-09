@@ -42,7 +42,8 @@
   --fs-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); /* 28 → 36 */
   --fs-3xl: clamp(2rem, 1rem + 4vw, 3rem); /* 32 → 48 */
   --fs-4xl: clamp(2.5rem, 1rem + 6vw, 4.5rem); /* 40 → 72 */
-  --fs-statement-wide: 5.5rem; /* the statement on screens ≥ 1600 px: 88 px, under the 6rem display cap */
+  /* The statement, set full measure in Titillium: 40 px on phones, 111 px at 1440, 136 px cap. */
+  --fs-statement: clamp(2.5rem, 0.5rem + 6.6vw, 8.5rem);
   --fs-display: clamp(3.25rem, 0.5rem + 13.2vw, 13rem); /* fit-to-width lockup, 100 px+ on desktop */
   /* The hero name beside the Latest ship card (≥ 1024 px): the display size,
      or smaller if needed to fit the space left of the card's 20rem column. */
@@ -369,6 +370,9 @@ html.scroll-locked {
   line-height: 1.2;
 }
 .roll__track {
+  /* Two rows tall inside a one-row window: without this the flex parent
+     squeezes the track to 1.2em and -50% moves only half a row. */
+  flex-shrink: 0;
   display: grid;
   grid-auto-rows: 1.2em;
   transition: transform var(--d-ui) var(--ease-out);
@@ -699,14 +703,42 @@ html.js.is-loading .loader {
 /* ---------------------------------------------------------------
    7. Transition overlay (visor wipe) and scroll progress
    --------------------------------------------------------------- */
+/* The visor: a red panel taller than the screen by its two curved edges,
+   so the leading edge sweeps across as an arc, like a visor dropping. It
+   moves by transform only (Shell.tsx tweens yPercent: -100 above, 0 over,
+   100 below). The fill carries the S78 mark, so the red is a label's
+   fill, not a bare field. */
 .wipe {
+  --wipe-arc: var(--s-24);
   position: fixed;
-  inset: 0;
+  top: calc(-1 * var(--wipe-arc));
+  left: 0;
+  right: 0;
   z-index: var(--z-wipe);
-  background: var(--graphite);
+  display: grid;
+  place-items: center;
+  height: calc(100lvh + 2 * var(--wipe-arc));
+  border-radius: 50% / var(--wipe-arc);
+  background: var(--red-fill);
+  color: var(--offwhite);
   pointer-events: none;
-  clip-path: inset(50% 0 50% 0 round 0 0 var(--r-pill) var(--r-pill));
+  /* No resting transform: GSAP owns it (a CSS translate would be read
+     back as a px offset and added to every yPercent). Hidden at rest. */
   visibility: hidden;
+}
+/* The page head's entrance masks (lib/shell/enter.ts): a little room
+   under each line, so the display face's tight leading never clips a
+   comma or an ampersand while the line rises. */
+.enter-line-mask {
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.wipe__mark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--fs-4xl);
+  line-height: 1;
+  letter-spacing: var(--track-display);
 }
 .progress {
   position: fixed;
@@ -764,11 +796,16 @@ html.js.is-loading .loader {
   padding: calc(var(--nav-h) + var(--s-6)) var(--gutter) max(var(--s-8), env(safe-area-inset-bottom));
   overflow: hidden;
 }
+/* The head reads at about 60% of the viewport height: the box is near full
+   height (hair to chin is 0.615 of the frame) and the chest runs behind the
+   name, type over the portrait. 50rem wide caps the box at 1,000 px tall,
+   the frames' own height (public/img/head, 741 × 1000), so it never
+   upscales on a 1x screen. */
 .hero__head-anchor {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: min(34rem, 70vw, 50svh); /* the chest clears the name below */
+  top: 50%;
+  width: min(50rem, 70vw, 78svh);
   aspect-ratio: 4 / 5;
   translate: -50% -50%;
   z-index: var(--z-content);
@@ -895,8 +932,7 @@ html.js.is-loading .loader {
 @media (min-width: 1600px) {
   .hero__head-anchor {
     left: 57%;
-    top: 44%;
-    width: min(30vw, 60svh);
+    width: min(50rem, 40vw, 78svh);
   }
   .hero__foot .lockup {
     font-size: var(--fs-lockup-tall);
@@ -934,15 +970,44 @@ html.js.is-loading .loader {
 .hero2d svg {
   overflow: visible;
 }
+/* The helmet's ghost (the 3D path draws the same in its shader): faint,
+   and only once the head is on the hold frame the helmet is fitted to. */
+.hero2d__ghost {
+  opacity: 0;
+  transition: opacity var(--d-ui-open) var(--ease-out);
+}
+.hero2d__frame.is-held .hero2d__ghost {
+  opacity: 0.08;
+}
+/* Shown only with JavaScript (the hold needs it) and until the first hold
+   (useHoldReveal sets data-seen). It sits on the chest, under the face. */
 .hero2d__hint {
   position: absolute;
-  bottom: 30%;
+  top: calc(50% + min(12rem, 39vw, 31svh) * 0.78);
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-pill);
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
   font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   visibility: hidden;
   pointer-events: none;
+}
+.hero2d__hint::before {
+  content: "";
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+html.js .hero2d__hint:not([data-seen]) {
+  visibility: visible;
 }
 html.path-3d .hero2d {
   display: none;
