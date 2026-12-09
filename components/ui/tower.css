@@ -100,4 +100,8 @@
   .tower__swatch {
     width: var(--s-8);
   }
+  /* Narrow phones: the leader's date gives way to the repository name. */
+  .tower__date {
+    display: none;
+  }
 }

@@ -81,7 +81,10 @@ export default function TimingTower({ limit = 8 }: { limit?: number }) {
               <span className="tower__gap">
                 {i === 0 ? (
                   <>
-                    Leader <time dateTime={repo.pushedAt}>{date(repo.pushedAt)}</time>
+                    Leader{" "}
+                    <time className="tower__date" dateTime={repo.pushedAt}>
+                      {date(repo.pushedAt)}
+                    </time>
                   </>
                 ) : (
                   <time dateTime={repo.pushedAt} title={date(repo.pushedAt)}>

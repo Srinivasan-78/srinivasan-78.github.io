@@ -503,7 +503,7 @@ export default function DeepDive({ domains, stats }: Props) {
     "aria-expanded": active === id,
     "aria-controls": `skill-${id}`,
     onClick: () => pin(id),
-    onFocus: (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && hiss(1, 0.012, 5000) /* tick */,
+    onFocus: () => hiss(1, 0.012, 5000) /* tick */,
     onPointerEnter: (e: React.PointerEvent) => {
       if (e.pointerType === "mouse") hiss(1, 0.012, 5000);
       if (e.pointerType !== "mouse" || live.current.pinned) return;

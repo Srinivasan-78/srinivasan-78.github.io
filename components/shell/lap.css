@@ -1,4 +1,5 @@
-/* Scroll progress as a lap of Suzuka (components/shell/LapProgress.tsx).
+/* Scroll progress as a lap of Suzuka (components/shell/LapProgress.tsx),
+   sitting in the middle of the nav bar.
    Linear because it is tied 1:1 to scroll (the §7 scrub exception). No
    red: the marker is a position indicator, not one of the §14 red marks.
    Without scroll timelines there is no lap at all (no script fallback). */
@@ -10,10 +11,14 @@
   .lap {
     --lap-ink: var(--graphite);
     --lap-disc: var(--offwhite);
+    /* In the nav bar, centred between the S78 mark and the controls: the
+       one strip of the screen that never holds page content. Above the
+       nav's backing, below the menu. */
     position: fixed;
-    right: var(--s-4);
-    bottom: var(--s-4);
-    z-index: var(--z-nav);
+    top: calc((var(--nav-h) - var(--lap-h)) / 2);
+    left: 50%;
+    z-index: calc(var(--z-nav) + 1);
+    translate: -50% 0;
     display: block;
     width: var(--lap-w);
     height: var(--lap-h);
@@ -80,7 +85,7 @@
     transition: none !important;
   }
 
-  /* Phones: the corner belongs to the content and the thumb. */
+  /* Phones: the bar is full with the mark, Resume and the menu. */
   @media (max-width: 47.99em) {
     .lap {
       display: none;
@@ -96,8 +101,8 @@
   }
 }
 
-/* The lap appears over the first few hundred px of scroll: at the very top
-   the corner belongs to the hero (Latest ship). Opacity only. */
+/* The lap appears over the first few hundred px of scroll, as the nav gets
+   its backing: the hero keeps its clean top. Opacity only. */
 @keyframes lap-in {
   to {
     opacity: 1;

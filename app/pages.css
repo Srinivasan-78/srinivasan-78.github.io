@@ -38,8 +38,9 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-/* Work / Garage: the home Split's pairing (.split__title), with THE in
-   Mona Sans and the name in Titillium 900. */
+/* Two-face titles (the home Split's pairing): a word in Mona Sans beside
+   Titillium 900. Unused by the v14 page heads (Work, Garage), kept for
+   PageHead titles that mix the faces. */
 .page-head__sans {
   font-family: var(--font-sans);
   font-weight: 600;

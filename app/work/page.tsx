@@ -55,12 +55,7 @@ export default function Work() {
   return (
     <main id="main" tabIndex={-1} className="page page--work" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title={
-            /* The home Split's pattern: THE in Mona Sans, the name in Titillium 900. */
-            <>
-              <span className="page-head__sans">The</span> <span className="page-head__display">Day job</span>
-            </>
-          } lede={tidy(HOME_COPY.bio)} art={<HelmetArt slug="self-healing-deployment" className="page-head__helmet" />}>
+        <PageHead title="Work" lede={tidy(HOME_COPY.bio)} art={<HelmetArt slug="self-healing-deployment" className="page-head__helmet" />}>
           <p className="page-head__actions">
             <Btn href={RESUME_HREF} variant="primary" download>
               Download resume

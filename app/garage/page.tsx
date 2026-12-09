@@ -33,12 +33,7 @@ export default function Garage() {
     <main id="main" tabIndex={-1} className="page page--garage" data-theme="dark">
       <section className="section" data-theme="dark">
         <PageHead
-          title={
-            /* The home Split's pattern: THE in Mona Sans, the name in Titillium 900. */
-            <>
-              <span className="page-head__sans">The</span> <span className="page-head__display">Garage</span>
-            </>
-          }
+          title="Garage"
           lede={
             <>
               Side projects, homelab, sim racing and the rest. {before}

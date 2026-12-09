@@ -3,8 +3,7 @@
 import { type CSSProperties, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Flip } from "gsap/Flip";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import type { Flip as FlipPlugin } from "gsap/Flip";
 import Icon from "@/components/primitives/Icon";
 import HelmetArt, { hasHelmetRender } from "@/components/ui/HelmetArt";
 import { hiss } from "@/lib/shell/audio";
@@ -63,6 +62,18 @@ const CELLS = { cols: 12, rows: 10 };
    reference phone profile. Touch keeps its tap-to-show behaviour. */
 const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+/* Flip (the filter) and MotionPath (the drawer flight) are only needed
+   once the wall is on screen, so they load as the grid nears the viewport
+   instead of with home's first paint (~9 KB gzip, PROMPT.md §15). */
+let wallFlip: typeof FlipPlugin | null = null;
+let wallPlugins: Promise<void> | null = null;
+const loadWallPlugins = () =>
+  (wallPlugins ??= Promise.all([import("gsap/Flip"), import("gsap/MotionPathPlugin")]).then(([f, m]) => {
+    setupGsap();
+    gsap.registerPlugin(f.Flip, m.MotionPathPlugin);
+    wallFlip = f.Flip;
+  }));
+
 /* The server's span pattern (lib/wall.ts) can end on a short row: 14 cards
    leave one 4-wide card beside an empty band. Walk the twelve-column rows
    the way auto-placement does (the featured card holds 6 columns of two
@@ -104,7 +115,7 @@ export default function LiveryWall({
 }) {
   const grid = useRef<HTMLUListElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const flip = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  const flip = useRef<ReturnType<typeof FlipPlugin.getState> | null>(null);
   const flight = useRef<DOMRect | null>(null);
   const tapped = useRef<string | null>(null);
   const [year, setYear] = useState<number | "all">("all");
@@ -126,21 +137,39 @@ export default function LiveryWall({
 
   useEffect(() => {
     setupGsap();
-    gsap.registerPlugin(Flip, MotionPathPlugin);
-    return () => forgetOverlay(OVERLAY);
+    const el = grid.current;
+    const near = el
+      ? new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            near?.disconnect();
+            void loadWallPlugins();
+          },
+          { rootMargin: "150% 0px" },
+        )
+      : null;
+    if (el) near?.observe(el);
+    return () => {
+      near?.disconnect();
+      forgetOverlay(OVERLAY);
+    };
   }, []);
 
   /* --- Filter: Flip --- */
   const pick = (next: number | "all") => {
     if (next === year) return;
-    if (grid.current && !prefersReducedMotion()) flip.current = Flip.getState(grid.current.querySelectorAll(".lcard"));
+    if (!wallFlip) {
+      void loadWallPlugins().then(() => pick(next));
+      return;
+    }
+    if (grid.current && !prefersReducedMotion()) flip.current = wallFlip.getState(grid.current.querySelectorAll(".lcard"));
     setYear(next);
   };
   useLayoutEffect(() => {
     const state = flip.current;
     flip.current = null;
-    if (!state) return;
-    Flip.from(state, {
+    if (!state || !wallFlip) return;
+    wallFlip.from(state, {
       duration: D.uiOpen,
       ease: "brand-in-out",
       absolute: true,
@@ -192,6 +221,10 @@ export default function LiveryWall({
 
   /* --- Drawer --- */
   const open = (next: string, from: HTMLElement) => {
+    if (!wallFlip) {
+      void loadWallPlugins().then(() => open(next, from));
+      return;
+    }
     /* Measured now (the flight starts from where the card is), but the
        drawer itself renders in a transition: rendering it inside the click
        held the next paint for 240–310 ms (INP budget 200). */

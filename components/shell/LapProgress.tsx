@@ -19,7 +19,7 @@ import "./lap.css";
 /* The box in CSS px: WIDTH wide, cropped to the outline (plus PAD units)
    so the circuit fills it. The marker's offset-path is in the box's own
    px, so it gets the same path moved and scaled at build time. */
-const WIDTH = 104;
+const WIDTH = 96;
 const PAD = 4;
 
 const suzuka = circuits.find((c) => c.id === "jp-1962") ?? circuits[0];
