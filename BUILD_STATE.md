@@ -1,6 +1,6 @@
 # BUILD_STATE: srinidevops.com, F1 edition
 
-The working record for the build described in `PROMPT.md` (v8). Plan, phase status, decisions, open `TODO(srini)` items and risks live here. Part A (laptop) and Part B (main machine) hand over through this file and branch `f1-redesign`.
+The working record for the build described in `PROMPT.md` (v13). Plan, phase status, decisions, open `TODO(srini)` items and risks live here. Part A (laptop) and Part B (main machine) hand over through this file and branch `f1-redesign`.
 
 ## Phase status
 
@@ -436,7 +436,7 @@ Brief: `PROMPT.md` **v13** (from the bundle; v8 was in the repo). v13 replaces t
 - Deleted: `components/gl/PlaceholderBust.tsx`, `PlaceholderHelmet.tsx`.
 
 ### Open (B1)
-- C4: hotspot positions on the real helmet, the WebGL helmet interior in the footer (the model has no interior: a closed cap at the neck), Theatre.js camera moves.
+- C4 is done on the laptop: hotspots on the real helmet (`lib/hero/hotspots.ts`), the WebGL helmet interior in the footer (`components/gl/HelmetInterior.tsx`), Theatre.js camera keyframes (`lib/hero/theatre-state.json`).
 - Chrome DevTools traces against §15 ("B1, laptop"), Checkpoint 1b, then Phase 4 minus Rive.
 - Per-project social cards (§6: each project's livery) are not rendered; `render-helmets.ts` needs a livery option.
 - `render-helmets.ts` reads Titillium Web from the `next/font` build output, so it must run after a build; vendor the font if it should run on a clean checkout.

@@ -68,8 +68,8 @@ those modules, so a fact is written once. Anything not yet known is a
 visible `TODO(srini): ...` on the page, never an invented value.
 
 **Design system.** Two typefaces (Titillium Web for display, Mona Sans for
-everything else), graphite and off-white, and one blue used only for small
-marks. Sizes, spacing, easings and durations come from the tokens at the
+everything else), graphite and off-white, and one red used only for small
+marks (`#E8112D`; `#C8102E` where it fills behind text). Sizes, spacing, easings and durations come from the tokens at the
 top of `app/globals.css`; the audit below fails the build on values outside
 them.
 
@@ -115,7 +115,7 @@ npm run pit-wall     # measures script sizes, writes out/pit-wall.json
 | `scripts/csp.mjs`, `scripts/postbuild.mjs` | Per-page Content-Security-Policy with script hashes; post-build fixes |
 | `scripts/audit-tells.ts` | Fails on fonts, sizes, spacing or easings outside the tokens, hover rules outside the hover query, emoji, em dashes, banned words, empty links, third-party requests |
 | `scripts/link-check.ts` | Every link and fragment in the build |
-| `scripts/scroll-audit.ts` | Dead scroll, text that never becomes visible, too much blue, a blank canvas |
+| `scripts/scroll-audit.ts` | Dead scroll, text that never becomes visible, too much red, a blank canvas |
 | `scripts/lighthouse.ts` | Lighthouse scores, labelled with the machine they were measured on, for the pit wall |
 | `scripts/pit-wall.ts` | Script sizes per route measured in a real browser, against the budgets |
 | `scripts/health-check.mjs` | After a deploy: every route answers, and an unknown URL gives the 404 |
