@@ -7,6 +7,7 @@ import { Flip } from "gsap/Flip";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Icon from "@/components/primitives/Icon";
 import HelmetArt, { hasHelmetRender } from "@/components/ui/HelmetArt";
+import { hiss } from "@/lib/shell/audio";
 import { D, gsap, prefersReducedMotion, setupGsap } from "@/lib/shell/gsap";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { useModal } from "@/lib/shell/useModal";
@@ -196,6 +197,7 @@ export default function LiveryWall({
        held the next paint for 240–310 ms (INP budget 200). */
     flight.current = from.querySelector(".lcard__livery")?.getBoundingClientRect() ?? null;
     openOverlay(OVERLAY, () => setShown(false));
+    hiss(3, 0.03, 3200); /* wheel gun */
     startTransition(() => {
       setDir(0);
       setSlug(next);

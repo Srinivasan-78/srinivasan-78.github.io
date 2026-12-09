@@ -3,6 +3,7 @@ import GameLibrary from "@/components/pages/GameLibrary";
 import LiveryWall from "@/components/sections/LiveryWall";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
+import TimingTower from "@/components/ui/TimingTower";
 import { BY_GENRE, FAVOURITES, GAME_COUNT, PURSUITS } from "@/lib/data/gaming";
 import { HOME_COPY } from "@/lib/data/profile";
 import { PROJECT_GROUPS, PROJECTS } from "@/lib/projects";
@@ -112,6 +113,7 @@ export default function Garage() {
         <h3 className="h-sub">Game library</h3>
         <GameLibrary genres={BY_GENRE} total={GAME_COUNT} />
       </section>
+      <TimingTower />
     </main>
   );
 }

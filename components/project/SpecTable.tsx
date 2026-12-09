@@ -33,7 +33,7 @@ export default function SpecTable({ project, folder }: { project: Project; folde
       value: project.private ? (
         "Private repository"
       ) : repoHref ? (
-        <a className="link spec-table__link" href={repoHref} target="_blank" rel="noopener noreferrer">
+        <a className="link link--inline spec-table__link" href={repoHref} target="_blank" rel="noopener noreferrer">
           {project.repo}
           {folder ? `/${folder}` : ""}
           <Icon name="arrowUpRight" size={16} />

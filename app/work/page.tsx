@@ -3,6 +3,7 @@ import Telemetry from "@/components/sections/Telemetry";
 import Btn from "@/components/ui/Btn";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
+import TimingTower from "@/components/ui/TimingTower";
 import { CERTS } from "@/lib/certs";
 import { CLEARANCE_DATA } from "@/lib/data/authorization";
 import { DEGREE, LANGUAGES, UNIVERSITY_PROJECTS } from "@/lib/data/education";
@@ -255,6 +256,7 @@ export default function Work() {
         <Telemetry weeks={GITHUB.contributions} stints={stints()} sectors={SECTORS} />
       </section>
 
+      <TimingTower />
       <PrintOpen />
       {/* Print only: where to find the rest. */}
       <footer className="print-foot">

@@ -1,0 +1,121 @@
+/* Scroll progress as a lap of Suzuka (components/shell/LapProgress.tsx).
+   Linear because it is tied 1:1 to scroll (the §7 scrub exception). No
+   red: the marker is a position indicator, not one of the §14 red marks.
+   Without scroll timelines there is no lap at all (no script fallback). */
+.lap {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .lap {
+    --lap-ink: var(--graphite);
+    --lap-disc: var(--offwhite);
+    position: fixed;
+    right: var(--s-4);
+    bottom: var(--s-4);
+    z-index: var(--z-nav);
+    display: block;
+    width: var(--lap-w);
+    height: var(--lap-h);
+    opacity: 0;
+    animation: lap-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 240px;
+    color: var(--offwhite);
+    pointer-events: none;
+  }
+  .lap[data-nav-theme="light"] {
+    --lap-ink: var(--offwhite);
+    --lap-disc: var(--graphite);
+    color: var(--graphite);
+  }
+  .lap__map {
+    display: block;
+    overflow: visible;
+  }
+  .lap__track {
+    stroke-width: 3;
+    opacity: 0.3;
+  }
+  .lap__run {
+    stroke-width: 3;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0.9;
+    animation: lap-run linear both;
+    animation-timeline: scroll(root block);
+  }
+  .lap__line {
+    stroke-width: 2;
+    opacity: 0.72;
+  }
+  /* The #78 marker: its centre rides the scaled copy of the outline. */
+  .lap__car {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--s-6);
+    height: var(--s-6);
+    border-radius: var(--r-pill);
+    background: var(--lap-disc);
+    color: var(--lap-ink);
+    box-shadow: 0 2px 6px rgb(var(--shadow) / 0.4);
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: var(--track-display);
+    font-variant-numeric: tabular-nums;
+    offset-path: var(--lap-path);
+    offset-anchor: center;
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+    animation: lap-car linear both;
+    animation-timeline: scroll(root block);
+  }
+  .lap.theme-switching,
+  .lap.theme-switching * {
+    transition: none !important;
+  }
+
+  /* Phones: the corner belongs to the content and the thumb. */
+  @media (max-width: 47.99em) {
+    .lap {
+      display: none;
+    }
+  }
+
+  /* Reduced motion: the marker stays parked on the start line; the trace
+     still fills in (a change of stroke, nothing travels). */
+  @media (prefers-reduced-motion: reduce) {
+    .lap__car {
+      animation: none;
+    }
+  }
+}
+
+/* The lap appears over the first few hundred px of scroll: at the very top
+   the corner belongs to the hero (Latest ship). Opacity only. */
+@keyframes lap-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lap-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lap-car {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media print {
+  .lap {
+    display: none !important;
+  }
+}

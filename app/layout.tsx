@@ -8,6 +8,7 @@ import "./pages.css";
 import BootScript from "@/components/BootScript";
 import Loader from "@/components/loader/Loader";
 import Footer from "@/components/shell/Footer";
+import LapProgress from "@/components/shell/LapProgress";
 import Shell from "@/components/shell/Shell";
 import { imagesFor } from "@/lib/data/images";
 import { HOME_COPY, PROFILE } from "@/lib/data/profile";
@@ -138,6 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Loader />
+        <LapProgress />
         <Shell menuImages={MENU_IMAGES}>
           {children}
           <Footer />

@@ -41,7 +41,7 @@ export default function Terminal({ entry }: { entry: ReadmeEntry }) {
       <div className="term__body">
         {entry.blocks.map((b, i) => (
           <pre key={i} className="term__block">
-            {b.heading ? <span className="term__heading"># {b.heading}</span> : null}
+            {b.heading && b.heading !== entry.blocks[i - 1]?.heading ? <span className="term__heading"># {b.heading}</span> : null}
             <code>
               {b.lines.map((line, j) => {
                 const [cmd, comment] = splitComment(line);

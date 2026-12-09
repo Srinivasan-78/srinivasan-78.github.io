@@ -45,7 +45,8 @@
   .page--project .project-head__back,
   .page--project .term__actions,
   .page--project .spec-fig__plate--narrow,
-  .page--project .spec-usage__note {
+  .page--project .spec-usage__note,
+  .page--project .spec-kicker {
     display: none !important;
   }
   .page--project .project-head {
@@ -87,6 +88,7 @@
   .page--project .project-body__overview {
     max-width: none;
     margin-bottom: 4mm;
+    font-size: 10.5pt;
   }
   /* The spec table as a results table. */
   .spec-table {

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/primitives/Icon";
 import Roll from "@/components/ui/Roll";
 import { isActiveRoute, NAV_ITEMS, SOCIALS } from "@/lib/nav";
+import { hiss } from "@/lib/shell/audio";
 import { D, gsap, prefersReducedMotion } from "@/lib/shell/gsap";
 
 /* Fullscreen menu (PROMPT.md §8). Opens in 300 ms, closes in 200 ms
@@ -37,6 +38,7 @@ export default function Menu({ open, onClose, images }: Props) {
     if (!el) return;
     const rm = prefersReducedMotion();
     if (open) {
+      hiss(1, 0.16, 1800); /* radio squelch */
       returnFocus.current = document.activeElement as HTMLElement | null;
       /* Reopened while still closing: carry on from where it is. */
       const midClose = !el.hidden && Number(gsap.getProperty(el, "opacity")) > 0;

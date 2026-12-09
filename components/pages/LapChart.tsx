@@ -130,7 +130,8 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
   return (
     <figure className="lapchart">
       <figcaption className="lapchart__title">{title}</figcaption>
-      <div className="lapchart__scroll">
+      {/* Focusable so a keyboard can scroll it on a narrow screen. */}
+      <div className="lapchart__scroll" role="region" aria-label={`${title} laps, scrollable`} tabIndex={0}>
         <svg className="lapchart__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-t ${id}-d`}>
           <title id={`${id}-t`}>{`${title}: run time per lap`}</title>
           <desc id={`${id}-d`}>{desc}</desc>

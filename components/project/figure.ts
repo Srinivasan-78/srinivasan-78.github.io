@@ -25,7 +25,7 @@ const BAND = 40;
 const CHAR_W = 7;
 
 type Step = Project["architecture"][number];
-export type Callout = { step: number; text: string };
+export type Callout = { step: number; text: string; side: "top" | "bottom" };
 
 function esc(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -79,20 +79,20 @@ export function planCallouts(project: Pick<Project, "architecture" | "stack">, c
     const top = steps.map((_, i) => i).filter((i) => Math.floor(i / cols) === 0);
     const bottom = steps.map((_, i) => i).filter((i) => Math.floor(i / cols) === rows - 1);
     const out: Callout[] = [];
-    const pick = (candidates: number[], skipStep?: number) => {
+    const pick = (candidates: number[], side: Callout["side"], skipStep?: number) => {
       for (const i of candidates) {
         if (i === skipStep) continue;
         const item = project.stack.find((s) => !used.has(s) && mentions(steps[i], s));
         if (item) {
           used.add(item);
-          out.push({ step: offset + i, text: item });
+          out.push({ step: offset + i, text: item, side });
           return i;
         }
       }
       return undefined;
     };
-    const t = pick(top);
-    pick(bottom.slice().reverse(), t);
+    const t = pick(top, "top");
+    pick(bottom.slice().reverse(), "bottom", t);
     offset += steps.length;
     return out;
   });
@@ -112,8 +112,10 @@ export function figureSvg(
   const rows = Math.ceil(steps.length / cols);
   const gridW = PAD * 2 + cols * NODE_W + (cols - 1) * GAP;
   const gridH = rows * NODE_H + (rows - 1) * GAP;
-  const band = cols === 1 ? 0 : BAND;
-  const top = band + PAD;
+  /* A band only on a side that carries a callout. */
+  const bandTop = cols > 1 && callouts.some((c) => c.side === "top") ? BAND : 0;
+  const bandBottom = cols > 1 && callouts.some((c) => c.side === "bottom") ? BAND : 0;
+  const top = bandTop + PAD;
   const id = `fig-${project.slug}-${part + 1}${idSuffix}`;
   const line = 'fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.5"';
   const leader = 'fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1"';
@@ -141,7 +143,7 @@ export function figureSvg(
       );
       continue;
     }
-    const up = Math.floor(i / cols) === 0;
+    const up = c.side === "top";
     const lx = x + NODE_W - 28;
     const edge = up ? y : y + NODE_H;
     const end = up ? edge - BAND + 10 : edge + BAND - 10;
@@ -154,7 +156,7 @@ export function figureSvg(
       `<text x="${tx}" y="${end + 4}" font-size="12" font-weight="500" fill="currentColor" fill-opacity="0.8"${right ? "" : ' text-anchor="end"'}>${esc(c.text)}</text>`,
     );
   }
-  const height = top + gridH + PAD + band;
+  const height = top + gridH + PAD + bandBottom;
 
   const body: string[] = [];
   steps.forEach((step, i) => {

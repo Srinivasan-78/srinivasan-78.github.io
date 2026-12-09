@@ -1,0 +1,28 @@
+/* Footer uptime (components/shell/Footer.tsx): two readouts in the base
+   row, label over value like a pit-board line. Static text, no motion. */
+.uptime {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin: 0;
+}
+.uptime__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.uptime dt {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.uptime dd {
+  margin: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.uptime__since {
+  color: var(--text-muted);
+}

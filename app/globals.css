@@ -235,10 +235,29 @@ sup {
   background: var(--red-fill);
   color: var(--offwhite);
 }
+/* The kerb: a dashed off-white ring over a charcoal band, so it reads as
+   kerb stripes (§14 keeps red off focus rings; off-white on graphite is
+   18:1). The band sits under the ring at the same offset; a rule that moves
+   the ring sets --kerb-o with it. */
 :focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 3px;
+  --kerb-o: 3px;
+  outline: 3px dashed var(--text);
+  outline-offset: var(--kerb-o);
   border-radius: var(--r-min);
+  box-shadow:
+    0 0 0 var(--kerb-o) var(--bg),
+    0 0 0 calc(var(--kerb-o) + 3px) var(--graphite-mid);
+}
+.drawer__bar .icon-btn:focus-visible {
+  --kerb-o: 0px;
+}
+/* Inside a parent that clips (the marquee, the carousel, the track's
+   sticky frame) the kerb is drawn inward, so no side is cut off. */
+.marquee__toggle:focus-visible,
+.carousel__track:focus-visible,
+.track__strip:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px var(--graphite-mid);
 }
 svg {
   flex-shrink: 0;
@@ -336,10 +355,25 @@ html.scroll-locked {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: scale var(--d-press) var(--ease-out);
+  transition: scale var(--d-ui) var(--ease-out);
 }
-.btn:active {
+/* Press and release: in fast (150 ms), out a touch slower (200 ms) on the
+   brand curve's long tail, so the release settles like a spring without
+   overshooting (§7 keeps one easing pair; no third curve). */
+.btn:active,
+.icon-btn:active {
   scale: 0.97;
+  transition-duration: var(--d-press);
+}
+/* The livery reveal follows a fine pointer over the head: a sight, not a hand. */
+@media (hover: hover) and (pointer: fine) {
+  html.path-3d .hero__head-anchor {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+  .hero2d__frame {
+    cursor: crosshair;
+  }
 }
 .btn--primary {
   background: var(--red-fill);
@@ -401,10 +435,7 @@ html.scroll-locked {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: scale var(--d-press) var(--ease-out);
-}
-.icon-btn:active {
-  scale: 0.97;
+  transition: scale var(--d-ui) var(--ease-out);
 }
 
 /* ---------------------------------------------------------------
@@ -701,7 +732,7 @@ html.js.is-loading .loader {
 }
 
 /* ---------------------------------------------------------------
-   7. Transition overlay (visor wipe) and scroll progress
+   7. Transition overlay (visor wipe); scroll progress is components/shell/lap.css
    --------------------------------------------------------------- */
 /* The visor: a red panel taller than the screen by its two curved edges,
    so the leading edge sweeps across as an arc, like a visor dropping. It
@@ -733,34 +764,6 @@ html.js.is-loading .loader {
   line-height: 1;
   letter-spacing: var(--track-display);
 }
-.progress {
-  position: fixed;
-  top: var(--nav-h);
-  right: var(--s-1);
-  bottom: var(--s-6);
-  z-index: var(--z-nav);
-  width: 2px;
-  border-radius: var(--r-pill);
-  background: var(--line, rgb(245 245 244 / 0.14));
-  pointer-events: none;
-}
-.progress[data-nav-theme="dark"] {
-  color: var(--offwhite);
-  --line: rgb(245 245 244 / 0.14);
-}
-.progress[data-nav-theme="light"] {
-  color: var(--graphite);
-  --line: rgb(15 15 16 / 0.14);
-}
-.progress__bar {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: currentColor;
-  transform: scaleY(0);
-  transform-origin: top;
-}
-
 /* ---------------------------------------------------------------
    8. WebGL stage (3D path only)
    --------------------------------------------------------------- */
@@ -1016,6 +1019,16 @@ html.path-3d .hero2d {
   }
   .roll__track {
     transition: none;
+  }
+  /* Press without movement: the control dims instead of shrinking. */
+  .btn:active,
+  .icon-btn:active {
+    scale: none;
+    opacity: 0.8;
+  }
+  .btn,
+  .icon-btn {
+    transition-property: opacity;
   }
 }
 

@@ -11,6 +11,7 @@ import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from 
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { getLenis } from "@/lib/shell/scroll";
 import { useHoldReveal } from "@/lib/shell/useHoldReveal";
+import { hiss } from "@/lib/shell/audio";
 import "./hud.css";
 
 /* Section 6 (§10): the helmet deep dive, the peak of the page.
@@ -502,7 +503,9 @@ export default function DeepDive({ domains, stats }: Props) {
     "aria-expanded": active === id,
     "aria-controls": `skill-${id}`,
     onClick: () => pin(id),
+    onFocus: (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && hiss(1, 0.012, 5000) /* tick */,
     onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse") hiss(1, 0.012, 5000);
       if (e.pointerType !== "mouse" || live.current.pinned) return;
       setHinted(true);
       if (live.current.active && live.current.active !== id && safe({ x: e.clientX, y: e.clientY })) return;

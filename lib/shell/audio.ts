@@ -55,6 +55,29 @@ function ready(): AudioContext | null {
   return c && c.state === "running" ? c : null;
 }
 
+/* Interface sounds, synthesised like the beeps: n pulses of band-passed
+   noise, each `len` seconds and fading out, with equal gaps. The menu's
+   radio squelch is one long pulse, the drawer's wheel gun three short ones,
+   a hotspot tick one very short one. Quiet, muted with the rest, silent
+   before the first gesture (ready()), and at most one every 100 ms. */
+let last = -1;
+export function hiss(n: number, len: number, hz: number) {
+  const c = ready();
+  if (!c || c.currentTime - last < 0.1) return;
+  last = c.currentTime;
+  const L = (c.sampleRate * len) | 0;
+  const b = c.createBuffer(1, L * n * 2, c.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (i / L) & 1 ? 0 : (Math.random() - 0.5) * 0.5 * (1 - (i % L) / L);
+  const s = c.createBufferSource();
+  const f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = hz;
+  s.buffer = b;
+  s.connect(f).connect(c.destination);
+  s.start();
+}
+
 export function beep() {
   const c = ready();
   if (!c) return;

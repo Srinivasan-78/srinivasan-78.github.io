@@ -67,10 +67,12 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
+/* Inline in its cell (no 44 px row); link--inline pads the hit area out. */
 .spec-table__link {
-  gap: var(--s-1);
-  margin-block: calc((var(--hit) - 1lh) / -2);
   overflow-wrap: anywhere;
+}
+.spec-table__link svg {
+  vertical-align: -0.125em;
 }
 .spec-table__stack {
   display: flex;

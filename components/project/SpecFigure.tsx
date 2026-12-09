@@ -11,12 +11,11 @@ export default function SpecFigure({ project }: { project: Pick<Project, "slug" 
   const parts = diagramParts(project.architecture);
   if (!project.architecture.length) return null;
   const callouts = planCallouts(project);
-  let first = 1;
+  const starts = parts.map((_, i) => 1 + parts.slice(0, i).reduce((n, p) => n + p.length, 0));
   return (
     <div className="spec-figs project-built__figs">
       {parts.map((steps, i) => {
-        const from = first;
-        first += steps.length;
+        const from = starts[i];
         return (
           <figure key={i} className="spec-fig">
             <figcaption className="spec-fig__cap">

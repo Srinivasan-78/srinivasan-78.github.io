@@ -65,6 +65,7 @@
 
 .term__log {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--s-3);
   padding: var(--s-4) var(--s-6);
@@ -72,7 +73,9 @@
   overscroll-behavior: contain;
   font-size: var(--fs-sm);
   line-height: var(--lh-body-dark);
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: table cells keep whole words, so slugs
+     wrap at their hyphens and short columns never split mid-word. */
+  overflow-wrap: break-word;
 }
 .term__entry {
   display: grid;
@@ -95,9 +98,9 @@
 }
 
 .term__table {
+  /* Shrinks to the panel: long slugs wrap inside their cell. */
+  justify-self: start;
   border-collapse: collapse;
-  width: max-content;
-  max-width: 100%;
   margin-left: var(--s-3);
 }
 .term__table th {
@@ -192,7 +195,8 @@
   .term {
     right: 0;
     bottom: 0;
-    width: 100%;
+    left: 0;
+    width: auto;
     height: min(32rem, 70svh);
     border-width: 1px 0 0;
     border-radius: var(--r-panel) var(--r-panel) 0 0;

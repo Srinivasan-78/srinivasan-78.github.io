@@ -22,6 +22,9 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # scripts/fetch-runs.ts reads this repo's workflow runs
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
@@ -44,6 +47,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Deploys as laps on /pit-wall (build-time data, falls back to the
+      # committed snapshot if the API is unavailable).
+      - run: npx tsx scripts/fetch-runs.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm run build
         env:
           NEXT_PUBLIC_BUILD_SHA: ${{ github.sha }}

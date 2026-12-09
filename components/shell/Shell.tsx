@@ -52,7 +52,6 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
   const menuOpen = useShell((s) => s.menuOpen);
   const [mounted, setMounted] = useState(false);
   const wipe = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   /* 1: a forward transition is covering; -1: a back/forward one. */
   const transition = useRef<0 | 1 | -1>(0);
   const afterMenu = useRef<string | null>(null);
@@ -60,7 +59,8 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
   const failsafe = useRef(0);
   const arrived = useRef<(() => void) | null>(null);
 
-  /* --- Scroll: Lenis on GSAP's ticker, the progress bar, the loader lock --- */
+  /* --- Scroll: Lenis on GSAP's ticker, the nav backing, the loader lock ---
+     (scroll progress is the CSS-only lap in LapProgress.tsx) */
   useEffect(() => {
     setMounted(true);
     setupGsap();
@@ -110,9 +110,6 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     let queued = false;
     const paint = () => {
       queued = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (bar.current) bar.current.style.transform = `scaleY(${p.toFixed(4)})`;
       /* Past the top of the page the nav gets its backing, so page text
          never runs through the mark and the buttons. */
       document.getElementById("nav")?.toggleAttribute("data-scrolled", window.scrollY > 8);
@@ -426,9 +423,6 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       <Nav onMenu={toggleMenu} />
       <Menu open={menuOpen} onClose={closeMenu} images={menuImages} />
       {mounted && path === "3d" ? <Stage /> : null}
-      <div className="progress" id="progress" data-nav-theme="dark" aria-hidden="true">
-        <div className="progress__bar" ref={bar} />
-      </div>
       <div className="wipe" ref={wipe} aria-hidden="true">
         <span className="wipe__mark">S78</span>
       </div>
