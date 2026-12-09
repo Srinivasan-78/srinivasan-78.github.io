@@ -57,12 +57,12 @@ export const CLEARANCE_DATA: ClearanceRegion[] = [
     title: "Global Distributed",
     flag: "🌐",
     badge: "Global Remote",
-    headline: "Multi-Region Distributed Availability",
-    statusText: "High-Bandwidth Overlap with US & APAC",
+    headline: "Remote, across time zones",
+    statusText: "Working hours overlap with the US and APAC",
     summary:
-      "Experience running 24/7 mission-critical operations across distributed cross-continental engineering teams with timezone handoffs.",
+      "Experience running round-the-clock operations with teams on several continents, handing work over across time zones.",
     deploymentRegions: ["Global Edge / AWS Multi-Region", "Azure Global WAN"],
-    engagementModels: ["Global Distributed Teams", "Async First Architecture"],
+    engagementModels: ["Distributed teams", "Async-first collaboration"],
     highlights: [
       "Daily real-time overlap with US Eastern & Pacific",
       "5 years enterprise cross-border collaboration track record",

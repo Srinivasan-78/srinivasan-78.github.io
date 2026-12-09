@@ -188,7 +188,7 @@ export const PROJECTS: Project[] = [
     highlights: [
       "Eight of the nine tools work with the network unplugged",
       "No build step, no npm install, no framework: open the file and it runs",
-      "Redaction deletes the glyphs, because a white box leaves the words copy-pasteable underneath",
+      "Edit Text deletes the old glyphs, because a white box leaves the words copy-pasteable underneath",
       "Click position is flipped and unscaled from screen pixels to PDF points",
       "The one tool that needs a server says so, rather than quietly uploading your file",
     ],
@@ -1025,7 +1025,7 @@ export const PROJECTS: Project[] = [
     tags: ["Raspberry Pi", "Bash", "Appliance Imaging"],
     stack: ["Bash", "Raspberry Pi", "Ubuntu Server", "Docker", "Matter / CHIP", "dcfldd", "PiShrink", "sysctl IPv6"],
     overview:
-      "A complete, four-stage appliance engineering suite that turns a stock Raspberry Pi running 64-bit Ubuntu into a certified, reproducible, production-ready system image. It unifies storage throughput benchmarking, an unattended multi-reboot bootstrap engine, comprehensive Matter (CHIP) Test Harness provisioning, and filesystem-level partition shrinking into a single, cohesive workflow. The pipeline runs end-to-end without manual intervention, surviving intermediate system restarts and outputting an auto-expanding, compressed .img ready for immediate mass flashing.",
+      "A complete, five-stage appliance engineering suite that turns a stock Raspberry Pi running 64-bit Ubuntu into a certified, reproducible, production-ready system image. It unifies storage throughput benchmarking, an unattended multi-reboot bootstrap engine, comprehensive Matter (CHIP) Test Harness provisioning, and filesystem-level partition shrinking into a single, cohesive workflow. The pipeline runs end-to-end without manual intervention, surviving intermediate system restarts and outputting an auto-expanding, compressed .img ready for immediate mass flashing.",
     architecture: [
       {
         label: "Stage 1: Storage throughput benchmark (bench/)",
