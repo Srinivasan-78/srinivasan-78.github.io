@@ -135,7 +135,7 @@ const svgImage = async (svg: string) => {
 async function liveryTextures(project: LiveryProject = BRAND, nudge = 0) {
   const full = helmetSvg(project, `${project.slug}-3d`, true)
     .replace(/ clip-path="url\([^)]*\)"/, "")
-    .replace(/<path d="[^"]*" fill="#07090c"\/>/, "");
+    .replace(/<path d="[^"]*" fill="#080808"\/>/, "");
   const glyph = full.match(GLYPH)?.[0] ?? "";
   const open = full.slice(0, full.indexOf(">") + 1);
   const shift = 400 - GLYPH_X[1] - GLYPH_X[0];
@@ -149,7 +149,9 @@ async function liveryTextures(project: LiveryProject = BRAND, nudge = 0) {
     const c = document.createElement("canvas");
     c.width = 1024;
     c.height = 870;
-    const ctx = c.getContext("2d");
+    /* CPU-backed: three uploads it with texImage2D, with no GPU-canvas blit
+       (Chromium logged a blit feedback-loop error on the GPU path). */
+    const ctx = c.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("helmet livery: no 2D context");
     return { c, ctx };
   };

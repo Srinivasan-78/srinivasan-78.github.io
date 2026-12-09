@@ -1,0 +1,203 @@
+{
+  "sheetsById": {
+    "deepDive": {
+      "staticOverrides": {
+        "byObject": {}
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 10,
+        "type": "PositionalSequence",
+        "tracksByObject": {
+          "camera": {
+            "trackData": {
+              "cam-yaw": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"yaw\"]",
+                "keyframes": [
+                  {
+                    "id": "yaw0",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "yaw1",
+                    "position": 4.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.75
+                  },
+                  {
+                    "id": "yaw2",
+                    "position": 5.25,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.75
+                  },
+                  {
+                    "id": "yaw3",
+                    "position": 6.4,
+                    "connectedRight": false,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  }
+                ]
+              },
+              "cam-zoom": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"zoom\"]",
+                "keyframes": [
+                  {
+                    "id": "zoom0",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1
+                  },
+                  {
+                    "id": "zoom1",
+                    "position": 5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.16,
+                      1
+                    ],
+                    "type": "bezier",
+                    "value": 1
+                  },
+                  {
+                    "id": "zoom2",
+                    "position": 5.25,
+                    "connectedRight": true,
+                    "handles": [
+                      0.3,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.97
+                  },
+                  {
+                    "id": "zoom3",
+                    "position": 6.4,
+                    "connectedRight": false,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 2.6
+                  }
+                ]
+              },
+              "cam-lift": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"lift\"]",
+                "keyframes": [
+                  {
+                    "id": "lift0",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "lift1",
+                    "position": 4.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.03
+                  },
+                  {
+                    "id": "lift2",
+                    "position": 5.25,
+                    "connectedRight": true,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.03
+                  },
+                  {
+                    "id": "lift3",
+                    "position": 6.4,
+                    "connectedRight": false,
+                    "handles": [
+                      0.58,
+                      1,
+                      0.42,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.005
+                  }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"yaw\"]": "cam-yaw",
+              "[\"zoom\"]": "cam-zoom",
+              "[\"lift\"]": "cam-lift"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": [
+    "s78-dive-1"
+  ]
+}

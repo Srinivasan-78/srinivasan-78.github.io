@@ -36,9 +36,35 @@ export function touchHeadPose() {
 /* The helmet deep dive (§10 section 6) drives the same rig: the yaw of the
    three-quarter turn, a zoom for the start of the visor dive, and whether
    the livery reveal is still on (it switches off when the dive starts).
+   `lift` moves the helmet up by that fraction of its box height, so the
+   dolly heads for the visor rather than the frame's centre.
    Written by the section's ScrollTrigger; call touchHeadPose() after. */
-export const helmetPose = { yaw: 0, zoom: 1, reveal: true };
+export const helmetPose = { yaw: 0, zoom: 1, lift: 0, reveal: true };
 
 /* Where the head or helmet is on screen this frame, in CSS px. HeadRig
    writes it; the stage's pointer hit-test reads it. */
 export const headFrame = { x: 0, y: 0, w: 0, h: 0, visible: false, mode: "head" as "head" | "helmet" };
+
+/* The seven hotspots (lib/hero/hotspots.ts) on screen, in CSS px relative
+   to headFrame's top-left, in SKILL_DOMAINS order. `facing` runs 0 → 1 as
+   the shell's normal there turns towards the camera. `visorX` is the
+   visor centre's x, on the same origin. HeadRig writes it in helmet mode
+   after it places the helmet, then calls the hotspot listeners. */
+export const hotspotScreen = {
+  points: Array.from({ length: 7 }, () => ({ x: 0, y: 0, facing: 0 })),
+  visorX: 0,
+  live: false,
+};
+
+const hotspotListeners = new Set<() => void>();
+
+export function onHotspots(l: () => void) {
+  hotspotListeners.add(l);
+  return () => {
+    hotspotListeners.delete(l);
+  };
+}
+
+export function emitHotspots() {
+  hotspotListeners.forEach((l) => l());
+}

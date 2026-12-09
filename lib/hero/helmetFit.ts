@@ -30,7 +30,10 @@ export const HELMET_FIT = {
   /** Applied to the helmet's own group, in the pivot's space. The model is
       1 unit tall with its origin at the bottom of the chin bar
       (scripts/prep-helmet.ts), so position.y is where the chin bar ends. */
-  position: [-0.01, -0.06, 0] as [number, number, number],
+  /* y -0.02: the chin bar ends at y ≈ 740 on the hold frame, clear of the
+     "S78" collar patch (its letters start at y 745); the shell still
+     covers the hair top (y 75) with room. */
+  position: [-0.01, -0.02, 0] as [number, number, number],
   rotation: [0, 0, 0] as [number, number, number],
   scale: [1.35, 1.35, 1.35] as [number, number, number],
   /** The helmet's vertical span in its own units, and the span's centre:

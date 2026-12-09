@@ -28,7 +28,7 @@
 
 /* The highlighter reveal: a solid tint bar over each line, scaling away to
    the right (Reveals.tsx). The tint is the text colour mixed into the
-   background, so it is opaque and never blue. */
+   background, so it is opaque and never red. */
 /* Opacity, not visibility: a heading that has not scrolled into view yet
    stays in the accessibility tree and in find-in-page. */
 html.js [data-rv="wait"] {
@@ -238,6 +238,26 @@ html:not(.js) .marquee:has(.marquee__toggle) {
   width: 100%;
   height: 100%;
 }
+/* The helmet render takes the screenshots' inset (the same 12 px ring of
+   plate) and fits inside it. Pinned to the frame, so the image's 680 px
+   intrinsic height can't size the frame's auto row and spill past it. */
+.tile__frame:has(> .tile__art--render) {
+  position: relative;
+}
+.tile__art--render {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: var(--s-3);
+}
+.tile__render {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .tile__img {
   display: block;
   width: 100%;
@@ -324,7 +344,15 @@ html.path-3d .swagger__slot {
   display: grid;
   gap: var(--s-6);
   justify-items: start;
-  padding-block: var(--section-y);
+  /* The swagger above already ends on --section-y: one gap, not two. */
+  padding-block: 0 var(--section-y);
+}
+/* The track's strip sits --track-band below its top (HomeMotion measures
+   it; the resting track's padding otherwise), so the statement keeps only
+   what makes the gap up to --section-y. */
+.statement:has(+ .track) {
+  --band: var(--track-band, var(--s-24));
+  padding-bottom: max(0px, var(--section-y) - var(--band));
 }
 .statement__glyph {
   width: var(--s-12);
@@ -351,6 +379,19 @@ html.path-3d .swagger__slot {
 .statement__sub strong {
   font-weight: 600;
   color: var(--text);
+}
+/* Wide screens: the line grows a step (88 px, inside the 6rem display
+   cap) and the sub widens with it, so the valley fills its width calmly
+   instead of hugging the left 45%. Still muted, still one line of weight. */
+@media (min-width: 1600px) {
+  .statement__line {
+    max-width: 18ch;
+    font-size: var(--fs-statement-wide);
+  }
+  .statement__sub {
+    max-width: 52ch;
+    font-size: var(--fs-xl);
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -414,6 +455,25 @@ html.path-3d .swagger__slot {
   overflow: visible;
   scroll-snap-type: none;
 }
+/* From tablets up the pinned strip takes most of the screen's height, so
+   the stage is the work and not a band of empty graphite above and below
+   it. Wide screenshots crop to their focal point on a portrait tablet. */
+@media (min-width: 768px) {
+  .track.is-live {
+    --tile-h: min(58svh, 40rem);
+  }
+  /* A screenshot fills its taller plate, inside the same 12 px ring the
+     helmet renders keep, instead of sitting at its intrinsic size. */
+  .track.is-live .tile__frame > picture {
+    display: block;
+    width: calc(100% - var(--s-6));
+    height: calc(100% - var(--s-6));
+  }
+}
+.track + .split {
+  --band: var(--track-band, var(--s-24));
+  padding-top: max(0px, var(--section-y) - var(--band));
+}
 
 /* ---------------------------------------------------------------
    5. On Track / Off Track
@@ -425,11 +485,18 @@ html.path-3d .swagger__slot {
   padding: var(--section-y) var(--gutter);
   overflow-x: clip;
 }
+/* The deep dive opens on its own centred stage, which already holds more
+   than --section-y of graphite above the helmet: no second gap on top. */
+.split:has(+ .dive) {
+  padding-bottom: 0;
+}
 .split__art {
   position: relative;
   width: min(22rem, 72vw);
   aspect-ratio: 741 / 1000;
   justify-self: center;
+  /* The frames end mid-chest: fade the last 12% out, never a hard cut. */
+  mask-image: linear-gradient(to bottom, #000 88%, transparent);
 }
 .split__head,
 .split__helmet {
@@ -465,24 +532,55 @@ html.path-3d .swagger__slot {
   font-size: var(--fs-lg);
   color: var(--text-muted);
 }
-@media (min-width: 1024px) {
+/* 1024 to 1279: the art sits above and the halves share the row under
+   it, so each half gets ~440 px: titles on one line, body ≥ 30ch. */
+@media (min-width: 1024px) and (max-width: 1279px) {
   .split {
-    grid-template-columns: 1fr minmax(16rem, 26rem) 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(3, auto);
+  }
+  .split__art {
+    grid-column: 1 / -1;
+  }
+  .split__half--on,
+  .split__half--off {
+    grid-row: 2 / 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-6);
+  }
+  .split__half--off {
+    justify-items: end;
+    text-align: right;
+  }
+}
+@media (min-width: 1280px) {
+  /* The halves share one subgrid of title, body and button rows, so ON
+     TRACK and OFF TRACK sit on one line whatever their body lengths; the
+     1fr rows centre the block on the art. Side by side only from 1280:
+     each half needs 23rem for OFF TRACK at 72 px on one line, and the art
+     column gives way first. */
+  .split {
+    grid-template-columns: minmax(23rem, 1fr) minmax(16rem, 26rem) minmax(23rem, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
     align-items: center;
-    min-height: 100svh;
   }
   .split__art {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / -1;
     width: 100%;
+  }
+  .split__half--on,
+  .split__half--off {
+    grid-row: 2 / 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-6);
+    align-items: start;
   }
   .split__half--on {
     grid-column: 1;
-    grid-row: 1;
   }
   .split__half--off {
     grid-column: 3;
-    grid-row: 1;
     justify-items: end;
     text-align: right;
   }
@@ -524,12 +622,6 @@ html.path-3d .swagger__slot {
 html.path-3d .dive__svg {
   visibility: hidden;
 }
-.dive__sil {
-  fill: var(--graphite-raised);
-}
-.dive__sil-visor {
-  fill: var(--graphite-deep);
-}
 .dive__hint {
   left: 50%;
   bottom: var(--s-24);
@@ -543,13 +635,53 @@ html.path-3d .dive__svg {
   list-style: none;
   pointer-events: none;
 }
+/* Once the visor dive starts the hotspots and chips fade out (DeepDive
+   sets them inert too); scrolling back brings them in again. */
+.dive.is-live .dive__spots,
+.dive.is-live .dive__chips {
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.dive[data-spots-off] .dive__spots,
+.dive[data-spots-off] .dive__chips {
+  opacity: 0;
+}
 .dive__spots li {
   position: absolute;
   left: var(--x);
   top: var(--y);
 }
-/* A 48 px hit circle around a 10 px dot, centred on the point. */
+/* Phones: the numbered dots run clockwise from the crown (helmet34.ts). */
+@media (max-width: 767.98px) {
+  .dive__spots li {
+    left: var(--xp, var(--x));
+    top: var(--yp, var(--y));
+  }
+}
+/* 3D path: HeadRig projects the points onto the real helmet and the
+   section writes a transform per frame. A hotspot facing away fades out
+   and stops taking the pointer; keyboard focus still shows it. */
+.dive__spots[data-tracked] li {
+  left: 0;
+  top: 0;
+}
+.dive__spots li[data-away] .spot {
+  pointer-events: none;
+}
+/* Focus always shows the whole hotspot, label and dot, facing or not
+   (beats the per-frame inline opacity). Tab order stays the DOM order. */
+.dive__spots li:focus-within,
+.dive__spots li:has(:focus-visible) {
+  opacity: 1 !important;
+}
+.spot[data-flip] {
+  left: auto;
+  right: -1.5rem;
+  flex-direction: row-reverse;
+}
+/* A 48 px hit circle around a 10 px dot, centred on the point. Focus
+   scrolls it clear of the viewport's edge, focus ring included. */
 .spot {
+  scroll-margin-block: var(--s-16);
   position: absolute;
   left: -1.5rem;
   top: -1.5rem;
@@ -590,7 +722,7 @@ html.path-3d .dive__svg {
 .spot__dot::after {
   width: 1.5rem;
   height: 1.5rem;
-  box-shadow: inset 0 0 0 1px rgb(242 244 247 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(245 245 244 / 0.5);
 }
 .spot[aria-expanded="true"] .spot__dot::after {
   box-shadow: inset 0 0 0 2px var(--offwhite);
@@ -612,6 +744,10 @@ html.path-3d .dive__svg {
 .spot:active .spot__dot {
   scale: 0.97;
 }
+/* Phones: each dot carries its chip's number (shown in the 767 px query). */
+.spot__num {
+  display: none;
+}
 .dive__chips {
   display: none;
   flex-wrap: wrap;
@@ -620,6 +756,41 @@ html.path-3d .dive__svg {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* A 48 px chip (§12) with its dot's number in a disc at the start, the
+   same disc as on the helmet. The disc is placed in the padding, so the
+   bold-width reserve (.tab::after) still holds. */
+.dive__chip {
+  position: relative;
+  min-height: 3rem;
+  padding: var(--s-1) var(--s-3) var(--s-1) calc(var(--s-2) + 1.375rem + var(--s-2));
+}
+.dive__chip-num,
+.spot__num {
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--offwhite);
+  color: var(--graphite);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dive__chip-num {
+  position: absolute;
+  top: 50%;
+  left: var(--s-2);
+  display: grid;
+  width: 1.375rem;
+  height: 1.375rem;
+  translate: 0 -50%;
+}
+/* The open chip, or the one under the pointer or focus, and its dot: red. */
+.dive__chip:is([data-on], [data-hot]) .dive__chip-num,
+.dive__spots li[data-hot] .spot__num,
+.spot[aria-expanded="true"] .spot__num {
+  background: var(--red);
+  color: var(--offwhite);
 }
 .dive__cards {
   display: grid;
@@ -659,20 +830,24 @@ html.path-3d .dive__svg {
 }
 .skill-card__list {
   display: grid;
-  gap: var(--s-2);
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-sm);
 }
+/* Each skill, then its proof on its own line, as a real link. */
 .skill-card__list li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-1) var(--s-3);
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
 }
 .skill-card__proof {
-  color: var(--text-muted);
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--text-muted);
 }
 .skill-card__close {
   position: absolute;
@@ -700,7 +875,7 @@ html.path-3d .dive__svg {
     scale: 0.97;
   }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .dive[data-js] .dive__cards {
     position: fixed;
     inset: auto 0 0;
@@ -715,31 +890,84 @@ html.path-3d .dive__svg {
   }
 }
 @media (max-width: 767px) {
+  /* A numbered legend in two columns: half the height of a wrapping row
+     of pills, so the helmet and all seven fit on a 640 px screen. */
   .dive__chips {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dive__chip {
+    width: 100%;
+    height: 100%;
+    align-items: flex-start;
+    text-align: start;
   }
   .spot__label {
     display: none;
   }
-}
-@media (min-width: 1024px) {
-  .dive[data-js] .dive__stage {
-    grid-template-columns: 1fr min(24rem, 32vw);
-    column-gap: var(--s-16);
+  /* The dot becomes the numbered disc; its ring grows to match. */
+  .spot__num {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: auto;
+    box-shadow: 0 0 0 2px var(--graphite);
   }
+  .spot__dot::after {
+    width: 2rem;
+    height: 2rem;
+  }
+  .dive__spots li[data-hot] .spot__dot::after {
+    box-shadow: inset 0 0 0 2px var(--offwhite);
+  }
+}
+/* 1024 px and up: the helmet is the moment. It stands centred at about
+   70% of the screen's height. From 1280 px it leaves a card's width free
+   on each side and the open card floats beside its hotspot (DeepDive
+   placeCard); below that the card is the bottom sheet. */
+@media (min-width: 1024px) {
   .dive[data-js] .dive__helmet {
-    grid-column: 1;
-    grid-row: 1;
+    width: min(82svh, 100%);
+  }
+}
+@media (min-width: 1280px) {
+  .dive[data-js] .dive__helmet {
+    width: min(82svh, 100% - 2 * (18rem + var(--s-6)));
   }
   .dive[data-js] .dive__cards {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 18rem;
+    max-width: none;
+    margin: 0;
+  }
+}
+/* 2D path: the box takes the three-quarter view's portrait shape
+   (--dive-ar, set by DeepDive), so it is narrower for the same height. */
+html:not(.path-3d) .dive__helmet {
+  aspect-ratio: var(--dive-ar, 400 / 340);
+  width: min(30rem, 66vw, 48svh);
+}
+@media (min-width: 1024px) {
+  html:not(.path-3d) .dive[data-js] .dive__helmet {
+    width: min(62svh, 100%);
+  }
+}
+@media (min-width: 1280px) {
+  html:not(.path-3d) .dive[data-js] .dive__helmet {
+    width: min(62svh, 100% - 2 * (18rem + var(--s-6)));
   }
 }
 .dive__hud {
   padding: var(--section-y) var(--gutter);
-  background: var(--graphite-raised);
+  /* No seam into the next section: the panel's foot fades into the page
+     colour. Opaque all the way, so the helmet never shows through. */
+  background: linear-gradient(var(--graphite-raised) calc(100% - var(--section-y)), var(--bg));
 }
 .hud {
   display: grid;
@@ -803,19 +1031,30 @@ html.path-3d .dive__svg {
   height: 1em;
   overflow: hidden;
 }
+/* The reel rests on its true digit in the second of two turns: the first
+   turn is a CSS copy (::before), so the HTML carries each digit once. The
+   roll starts on the same digit one turn up and runs a full turn down to
+   it, so no reel ever rests on a value it does not have (motion-craft §2). */
 .odo__reel {
   display: grid;
-  transform: translateY(calc(var(--d) * -10%));
+  transform: translateY(calc((var(--d) + 10) * -1em));
+}
+.odo__reel::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  height: 10em;
+  white-space: pre;
 }
 .odo__reel > span {
   display: block;
   height: 1em;
 }
-[data-odo="ready"] .odo__reel {
-  transform: translateY(0);
-}
 [data-odo="rolled"] .odo__reel {
-  transition: transform var(--d-cine-long) var(--ease-out) calc(var(--i) * 120ms + var(--n, 0) * 100ms);
+  animation: odo-roll var(--d-cine-long) var(--ease-out) calc(var(--i) * 120ms + var(--n, 0) * 100ms) backwards;
+}
+@keyframes odo-roll {
+  from {
+    transform: translateY(calc(var(--d) * -1em));
+  }
 }
 
 /* Season */
@@ -827,7 +1066,7 @@ html.path-3d .dive__svg {
 .season__cockpit {
   width: 100%;
   height: auto;
-  color: rgb(242 244 247 / 0.28);
+  color: rgb(245 245 244 / 0.28);
 }
 .season__title {
   font-size: var(--fs-4xl);
@@ -867,8 +1106,22 @@ html.path-3d .dive__svg {
   color: var(--text-muted);
 }
 @media (min-width: 768px) {
+  .season__track {
+    container-type: inline-size;
+  }
+  /* The stops lift so each dot sits on the drawn line: the path's troughs
+     are at y 96 of 120 (Season.tsx) above the left edge of each column, and
+     the svg is 12% of the track's width tall, so a trough is 2.4cqw above
+     its bottom; add the track gap and half the dot. Nothing of the path
+     runs below a trough, so the labels stay clear of it. */
   .season__stops {
     grid-template-columns: repeat(3, 1fr);
+    /* --trough: the path's low points sit 2.4cqw above the track's foot. */
+    --trough: 2.4cqw;
+    margin-top: calc(-1 * var(--trough) - var(--s-6) - var(--s-2) / 2);
+  }
+  .season__dot {
+    box-shadow: 0 0 0 var(--s-1) var(--bg);
   }
 }
 
@@ -879,6 +1132,16 @@ html.path-3d .dive__svg {
   display: grid;
   gap: var(--s-12);
   padding: var(--section-y) var(--gutter);
+}
+/* One --section-y between sections, not the season's and the wall's both;
+   above the pit stop, the pit's own band above its title counts towards it
+   (--pit-band, set by PitStop; the resting pit's top padding otherwise). */
+.season + .wall {
+  padding-top: 0;
+}
+.wall:has(+ .pit) {
+  --band: var(--pit-band, var(--section-y));
+  padding-bottom: max(0px, var(--section-y) - var(--band));
 }
 .wall__head {
   display: grid;
@@ -896,6 +1159,25 @@ html.path-3d .dive__svg {
   max-width: 46ch;
   font-size: var(--fs-lg);
   color: var(--text-muted);
+}
+/* The hint follows the input: hover on a fine pointer; on touch the
+   first tap shows the diagram and the second opens the drawer. */
+.wall__hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .wall__hint-hover {
+    display: none;
+  }
+  .wall__hint-touch {
+    display: inline;
+  }
+}
+/* Phones: the first six helmets, then "See the full garage". */
+@media (max-width: 600px) {
+  .lcard[data-more] {
+    display: none;
+  }
 }
 .wall__filter {
   display: flex;
@@ -936,7 +1218,9 @@ html.path-3d .dive__svg {
    helmet on a garage shelf: the dark liveries (doc2md-action,
    authormark-watch) otherwise vanish into the page. One depth cue only. */
 .lcard__inner {
+  position: relative;
   display: block;
+  container-type: inline-size;
   padding: var(--s-4);
   border-radius: var(--r-card);
   background: var(--surface);
@@ -965,26 +1249,65 @@ html.path-3d .dive__svg {
   height: 100%;
   object-fit: contain;
 }
+/* The diagram face: a graphite silhouette inside the art's mask (under the
+   pixel dissolve), and the steps over it, outside the mask, at body size
+   (14 to 16 px with the card). Off-white on graphite is 17:1; the step
+   numbers at 0.72 still clear 9:1. A narrow card keeps the first four
+   steps rather than shrink the type. */
 .lcard__diagram {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: center;
-  gap: var(--s-1);
-  padding: 16% 20% 18% 18%;
   background: var(--graphite);
-  color: var(--offwhite);
-  font-size: var(--fs-xs);
   opacity: 0;
 }
-.lcard__diagram > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.lcard__steps {
+  position: absolute;
+  inset: var(--s-4);
+  display: grid;
+  align-content: center;
+  gap: 0.4em;
+  padding: 6% 10% 10% 17%;
+  color: var(--offwhite);
+  font-size: clamp(var(--fs-sm), 5.2cqi, var(--fs-base));
+  line-height: 1.25;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-press) var(--ease-out);
 }
-.lcard__diagram b {
+.lcard__steps > span {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5em;
+  align-items: baseline;
+}
+/* A step wraps to a second line under its own text, never truncated
+   mid-word on one line; two lines is the cap. */
+.lcard__steps > span > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.lcard__steps b {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   opacity: 0.72;
+}
+.lcard[data-face="diagram"] .lcard__steps {
+  opacity: 1;
+}
+@container (max-width: 400px) {
+  .lcard__steps {
+    padding-inline: 12% 6%;
+  }
+  .lcard__steps > span:nth-child(n + 5) {
+    display: none;
+  }
+}
+@container (max-width: 260px) {
+  .lcard__steps {
+    padding-inline: 8% 2%;
+  }
 }
 .lcard[data-face="diagram"] .lcard__diagram {
   opacity: 1;
@@ -1001,11 +1324,12 @@ html.path-3d .dive__svg {
   background: var(--graphite-mid);
   opacity: 0;
 }
+/* Title, then the year on its own line, on every card: a long title no
+   longer pushes its year down while a short one keeps it inline. */
 .lcard__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-3);
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
 }
 .lcard__title {
   display: -webkit-box;
@@ -1042,6 +1366,12 @@ html.path-3d .dive__svg {
     translate: 0 var(--s-12);
   }
 }
+/* Tablet only: a lone last card is centred as a coda (LiveryWall). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lcard[data-coda] {
+    grid-column: 2 / span 4;
+  }
+}
 @media (min-width: 1024px) {
   .wall__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1049,7 +1379,7 @@ html.path-3d .dive__svg {
   .lcard,
   .lcard:nth-child(odd),
   .lcard:nth-child(even) {
-    grid-column: span var(--span);
+    grid-column: var(--start, auto) / span var(--span);
   }
   .lcard[data-featured] {
     grid-column: span 6;
@@ -1145,8 +1475,10 @@ html.path-3d .dive__svg {
 .drawer__teaser {
   font-size: var(--fs-lg);
 }
+/* About 68 characters a line: Mona's "0" (the ch unit) is wider than its
+   average letter, so 50ch sets roughly 68 characters of prose. */
 .drawer__body {
-  max-width: var(--measure);
+  max-width: 50ch;
   color: var(--text-muted);
   overflow-wrap: break-word;
 }
@@ -1248,8 +1580,12 @@ html.path-3d .dive__svg {
   font-size: var(--fs-xl);
 }
 .pit-detail__body {
-  padding-bottom: var(--s-3);
   color: var(--text-muted);
+}
+/* More room above a heading than under it (design-floor §5): 24 above,
+   the dialog's 12 px gap under. */
+.pit-detail .label {
+  margin-top: var(--s-3);
 }
 
 /* ---------------------------------------------------------------
@@ -1262,7 +1598,7 @@ html.path-3d .dive__svg {
   display: grid;
   gap: var(--s-12);
   align-content: center;
-  padding: var(--section-y) var(--gutter);
+  padding: var(--section-y) var(--gutter) 0;
 }
 .pit__title {
   font-size: var(--fs-4xl);
@@ -1313,6 +1649,7 @@ html.path-3d .dive__svg {
   font-weight: 700;
   font-size: var(--fs-xl);
   line-height: 1;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 .pit__note,
@@ -1320,20 +1657,117 @@ html.path-3d .dive__svg {
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+.pit__label,
+.pit__n {
+  transition: color var(--d-ui) var(--ease-out);
+}
+.pit__note {
+  transition:
+    opacity var(--d-ui-open) var(--ease-out),
+    translate var(--d-ui-open) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+/* The current-stage marker: one 3 px red bar on the stage's top rule.
+   PitStop sets its place (--x, --y) and its share of the rail's width
+   (--sx); it glides there on translate and scale, never on width. */
+.pit__rail {
+  position: relative;
+}
+.pit__marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  translate: var(--x, 0) var(--y, 0);
+  scale: var(--sx, 0) 1;
+  pointer-events: none;
+  transition:
+    translate var(--d-ui-open) var(--ease-out),
+    scale var(--d-ui-open) var(--ease-out),
+    opacity var(--d-ui) var(--ease-out);
+}
+.pit__marker[data-off] {
+  opacity: 0;
+}
 .pit__return {
   display: grid;
   gap: var(--s-3);
 }
-/* The road back: a bracket under the six stages, drawn right to left as
-   the last beat of the scroll (--back runs 0 to 1). */
+/* The road back: a red bracket under the stages, drawn with DrawSVG from
+   Verify (right) back to Commit (left) on its own beat (--back runs 0 to
+   1). Red is the site's focal-stroke colour; a hairline in --line was
+   lost in the contour layer behind the section. The arrow tip shows as
+   the line arrives. */
 .pit__road {
+  position: relative;
   display: block;
-  height: var(--s-6);
-  margin-inline: var(--s-2);
-  border: 1.5px solid currentColor;
-  border-top: 0;
-  border-radius: 0 0 var(--r-control) var(--r-control);
-  clip-path: inset(0 0 0 calc((1 - var(--back, 1)) * 100%));
+  height: var(--s-8);
+  margin-inline: var(--s-1);
+  color: var(--accent);
+}
+.pit__road-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pit__road-line,
+.pit__road-tip path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.pit__road-tip {
+  position: absolute;
+  top: -2px;
+  left: -6px;
+  width: 12px;
+  height: 8px;
+  overflow: visible;
+  opacity: clamp(0, (var(--back, 1) - 0.9) * 10, 1);
+}
+.pit.is-live .pit__return:not([data-lit]) .pit__road {
+  visibility: hidden;
+}
+/* Phones: the stages are a long list, so the road back runs up its left
+   edge from Verify to Commit (PitStop fits and draws it) instead of a
+   bracket under Verify two screens away from Commit. */
+.pit__lane {
+  display: none;
+}
+@media (max-width: 767px) {
+  .pit__rail {
+    padding-left: var(--s-8);
+  }
+  .pit__lane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: var(--s-6);
+    height: 100%;
+    overflow: visible;
+    color: var(--accent);
+  }
+  .pit__lane path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  /* No script: the resting 24 x 100 path is stretched to the list. */
+  html:not(.js) .pit__lane path {
+    vector-effect: non-scaling-stroke;
+  }
+  .pit__road {
+    display: none;
+  }
 }
 .pit__back {
   max-width: 75ch;
@@ -1344,25 +1778,59 @@ html.path-3d .dive__svg {
   max-width: 75ch;
 }
 @media (min-width: 768px) {
+  /* Three by two below 1024: six 28 px uppercase names don't fit one row
+     on a tablet. Read left to right, top row first: Commit to Verify. */
   .pit__stages {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--s-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-6);
   }
-  /* The stages only dim where they share one pinned screen. On a phone
-     they are a plain list, read in order. 0.7 is as far as the dim goes:
-     the stage's small grey text still clears 4.5:1 on graphite there. */
-  .pit.is-live .pit__stage:not([data-lit]),
+  /* The stages only dim where they share one pinned screen; on a phone
+     they are a plain list, read in order. Each scroll beat is an event:
+     an unlit stage’s name drops to 40% (28 px bold: large text, 3.6:1)
+     and its number to 60% (12 px, 6.6:1 on #0F0F10), each dimmed once,
+     never stacked with a stage opacity; its note waits hidden. Reaching a
+     stage lights it for good, grows its note in, and the red marker
+     travels along the stage rule to it (PitStop). */
+  .pit.is-live .pit__stage:not([data-lit]) .pit__label {
+    color: color-mix(in srgb, var(--text) 40%, transparent);
+  }
+  .pit.is-live .pit__stage:not([data-lit]) .pit__n {
+    color: color-mix(in srgb, var(--text) 60%, transparent);
+  }
+  .pit.is-live .pit__stage:not([data-lit]) .pit__note {
+    opacity: 0;
+    translate: 0 0.75em;
+  }
+  .pit.is-live .pit__stage[data-now] .pit__note {
+    color: var(--text);
+  }
   .pit.is-live .pit__return:not([data-lit]) .pit__back {
     opacity: 0.7;
   }
+  .pit.is-live .pit__marker {
+    display: block;
+  }
   .pit.is-live {
     height: 360svh;
+    /* The resume callout's top padding takes in the pinned stage's empty
+       foot (--pit-foot, measured by PitStop), so the two sit one
+       --section-y apart; the contours fade out above the overlap. */
+    --contour-foot: min(var(--pit-foot, 0px), var(--section-y));
+    margin-bottom: calc(-1 * var(--contour-foot));
   }
   .pit.is-live .pit__sticky {
     position: sticky;
     top: 0;
     min-height: 100svh;
-    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-8);
+    /* A heavier foot than head lifts the block a little above centre, and
+       keeps the band above the title inside --section-y on wide screens. */
+    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-24);
+  }
+}
+@media (min-width: 1024px) {
+  .pit__stages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-4);
   }
 }
 
@@ -1375,10 +1843,25 @@ html.path-3d .dive__svg {
   justify-items: start;
   padding-block: var(--section-y);
 }
+/* The clearest beat after the hero: the heading at display scale (the
+   page-head lockup) and one large primary. The button grows on desktop
+   only; at 390 it stays the standard 48 px pill so red stays under the
+   phone's 2.5% (desktop: ~64 x 270 px is ~1.3% of 1440 x 900). */
 .resume__title {
-  font-size: var(--fs-4xl);
-  line-height: 1.05;
+  max-width: 12ch;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
   letter-spacing: var(--track-display);
+  text-transform: uppercase;
+}
+@media (min-width: 768px) {
+  .resume .btn {
+    --btn-h: 4rem;
+    padding: 0 var(--s-8);
+    font-size: var(--fs-lg);
+  }
 }
 .partners {
   display: grid;
@@ -1423,6 +1906,66 @@ html.path-3d .dive__svg {
   display: grid;
   gap: var(--s-16);
 }
+/* The box the WebGL helmet interior's visor opening frames (HeadRig reads
+   it, lib/hero/interior.ts placeInterior): the contact content, with a
+   margin so the rim and its ink line clear the text. Same grid cell as
+   .footer__grid; no box of its own. */
+.footer__visor {
+  position: relative;
+}
+.footer__grid,
+#visor-anchor {
+  grid-row: 1;
+  grid-column: 1;
+}
+#visor-anchor {
+  margin: calc(-1 * var(--s-8)) calc(-1 * var(--s-6));
+  pointer-events: none;
+}
+/* With the WebGL interior live (HeadRig sets html.interior-live), the flat
+   frame (the chamfered clip-path and its panel) steps aside: the helmet
+   frames the footer instead. Without it (2D path, reduced motion, no
+   WebGL) the flat frame stays. */
+html.interior-live .footer,
+html.interior-live .footer__visor {
+  clip-path: none;
+  background: transparent;
+}
+/* Inside the helmet the survey-map contours would draw over the interior. */
+html.interior-live .footer.has-contours::before {
+  display: none;
+}
+/* Inner pages on the flat frame: no dark band above the panel. The visor
+   is an outline on the page's own ground, one hairline along the top edge
+   and down both 45° chamfers, drawn just inside the clip. Home keeps its
+   frame (and the WebGL interior, where it runs, replaces both). */
+/* Layout is the same with or without the interior: toggling it as the
+   footer scrolls into view must never move anything (a 0.10 layout shift
+   on /off-track/ came from this padding switching with the class). */
+main.page ~ .footer {
+  padding-top: 0;
+}
+html:not(.interior-live) main.page ~ .footer {
+  background: transparent;
+}
+html:not(.interior-live) main.page ~ .footer.has-contours::before {
+  display: none;
+}
+html:not(.interior-live) main.page ~ .footer .footer__visor {
+  background-image:
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(to bottom right, transparent 50%, var(--line) 50% calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom left, transparent 50%, var(--line) 50% calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  background-position:
+    var(--cut) 0,
+    0 0,
+    100% 0;
+  background-size:
+    calc(100% - 2 * var(--cut)) 1px,
+    var(--cut) var(--cut),
+    var(--cut) var(--cut);
+  background-repeat: no-repeat;
+}
 .footer__lead {
   display: grid;
   gap: var(--s-6);
@@ -1439,13 +1982,36 @@ html.path-3d .dive__svg {
   font-size: var(--fs-lg);
   color: var(--text-muted);
 }
+/* The address and the copy button are one unit: one line wherever the
+   column allows (the type steps down to fit), and the only break is the
+   address's own, before the "@". The nowrap on the paragraph removes the
+   break between the address and the button, so the button always follows
+   the last line of the address. */
 .footer__email {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-md);
+  max-width: 100%;
+  font-size: var(--fs-base);
   font-weight: 500;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+.footer__email a {
+  white-space: normal;
+  /* A 44 px tap target at the same visual size: padding on an inline box
+     grows its hit area without touching the line box, so the address and
+     the copy button stay one unit on one line. */
+  padding-block: var(--email-pad);
+  /* The tap target grows to 44 px without changing the line: half of
+     (hit − line height) above and below, never negative. */
+  --email-pad: max(0px, (var(--hit) - 1.2em) / 2);
+}
+.footer__email .icon-btn {
+  display: inline-flex;
+  margin-left: var(--s-1);
+  vertical-align: middle;
+}
+@media (min-width: 480px) {
+  .footer__email {
+    font-size: var(--fs-md);
+  }
 }
 .regions {
   display: grid;
@@ -1473,7 +2039,7 @@ html.path-3d .dive__svg {
 .footer__socials {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s-6);
+  gap: var(--s-2) var(--s-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1484,6 +2050,8 @@ html.path-3d .dive__svg {
 .footer__links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--hit);
   min-height: var(--hit);
   color: var(--text);
   text-decoration: none;
@@ -1500,6 +2068,13 @@ html.path-3d .dive__svg {
   }
   .footer__copy {
     margin-left: auto;
+  }
+}
+/* 1024 to 1279: the lead column is too narrow for the large size on one
+   line, so the address steps back down. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .footer__email {
+    font-size: var(--fs-md);
   }
 }
 
@@ -1536,7 +2111,8 @@ html.path-3d .dive__svg {
   padding: var(--s-3) var(--s-4);
   border: 0;
   border-radius: var(--r-control);
-  background: var(--bg);
+  /* The lightest fill on the form: one step above the card (--surface). */
+  background: color-mix(in oklab, var(--surface), var(--text) 6%);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--line);
   caret-color: var(--text);

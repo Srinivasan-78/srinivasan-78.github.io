@@ -17,8 +17,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "browser",
     // Graphite: matches theme-color in the layout and --graphite.
-    background_color: "#0e1116",
-    theme_color: "#0e1116",
+    background_color: "#0f0f10",
+    theme_color: "#0f0f10",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

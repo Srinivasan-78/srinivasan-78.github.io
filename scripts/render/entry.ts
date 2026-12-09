@@ -85,7 +85,7 @@ window.renderHelmet = async (shot) => {
   scene.add(new AmbientLight(0xffffff, 0.55));
   const key = new DirectionalLight(0xffffff, 2.4);
   key.position.set(2.5, 3, 5);
-  const rim = new DirectionalLight("#c9d6f2", 1.6);
+  const rim = new DirectionalLight("#e6e2de", 1.6);
   rim.position.set(-3.5, 2, -4);
   scene.add(key, rim);
 

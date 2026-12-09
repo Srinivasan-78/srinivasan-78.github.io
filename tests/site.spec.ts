@@ -153,3 +153,27 @@ test("only the five storage keys are ever written", async ({ page }) => {
   for (const key of keys) expect(key).toMatch(/^s78-(mute|best|lite|visit|hint)$/);
   expect(await page.evaluate(() => document.cookie)).toBe("");
 });
+
+/* Regression: the stage remounts when the perf tier changes, and the rig
+   used to lose its head frames and helmet on remount (the AssetManager
+   ignores a task id it has seen), so the head vanished after the first
+   page. Software WebGL here drops the tier within seconds, which is what
+   makes this test meaningful. */
+test("the head is still drawn in section 2 after the stage can remount", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "the 3D path on desktop");
+  await ready(page, "/");
+  test.skip((await page.locator(".stage canvas").count()) === 0, "no WebGL: the 2D path draws the head");
+  await page.waitForTimeout(3000);
+  const slot = page.locator("#head-slot");
+  await slot.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const box = await slot.boundingBox();
+  expect(box).not.toBeNull();
+  const png = await page.screenshot({ clip: box! });
+  const { default: sharp } = await import("sharp");
+  const { channels } = await sharp(png).stats();
+  /* Flat graphite with film grain has a deviation of a few units; the
+     drawn head (hair, skin, the suit's patches) is far above that. */
+  const spread = Math.max(...channels.slice(0, 3).map((c) => c.stdev));
+  expect(spread).toBeGreaterThan(20);
+});

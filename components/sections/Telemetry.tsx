@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* Telemetry (§11): two charts styled like a timing screen, not a dashboard.
 
-   1. Speed trace: weekly public GitHub contributions since 2021 as one blue
+   1. Speed trace: weekly public GitHub contributions since 2021 as one red
       line, with the career eras shaded as sectors.
    2. Stint chart: one bar per year, split by language like tyre stints.
 
@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
    stays, with a line saying so and a Retry button. Each chart has ECharts'
    aria description and a visually hidden data table.
 
-   Colour: the line is the one blue mark. The stints are tints of the text
+   Colour: the line is the one red mark. The stints are tints of the text
    colour, told apart by their labels (never by colour alone), with a 2 px
    gap in the surface colour between them. Colour follows the language, not
    its rank in a given year. */
@@ -64,7 +64,7 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
       const line = token("--line");
       const surface = token("--surface");
       const bg = token("--bg");
-      const blue = token("--blue");
+      const red = token("--red");
       const font = css.fontFamily;
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const tooltip = {
@@ -103,8 +103,8 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
               name: "Public contributions per week",
               data: weeks.map((w) => [w.week, w.count]),
               showSymbol: false,
-              lineStyle: { width: 2, color: blue },
-              itemStyle: { color: blue },
+              lineStyle: { width: 2, color: red },
+              itemStyle: { color: red },
               emphasis: { disabled: true },
               markArea: {
                 silent: true,
@@ -215,27 +215,29 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
             <div className="chart__frame chart__frame--trace">
               <svg className="chart__outline" viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" aria-hidden="true">
                 <path d="M0 239.5h1000" stroke="currentColor" opacity="0.14" vectorEffect="non-scaling-stroke" />
-                <polyline points={points} stroke="var(--blue)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                <polyline points={points} stroke="var(--red)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>
               <div className="chart__plot" ref={trace} />
             </div>
-            <table className="chart__table">
-              <caption>Public GitHub contributions per week</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Week starting</th>
-                  <th scope="col">Contributions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weeks.map((w) => (
-                  <tr key={w.week}>
-                    <th scope="row">{w.week}</th>
-                    <td>{w.count}</td>
+            <div className="sr-only">
+              <table>
+                <caption>Public GitHub contributions per week</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Week starting</th>
+                    <th scope="col">Contributions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {weeks.map((w) => (
+                    <tr key={w.week}>
+                      <th scope="row">{w.week}</th>
+                      <td>{w.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : (
           <p className="chart__todo">
@@ -262,27 +264,29 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
               </ul>
               <div className="chart__plot" ref={stint} />
             </div>
-            <table className="chart__table">
-              <caption>Share of public code by language, per year</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">Language</th>
-                  <th scope="col">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stints.flatMap((s) =>
-                  s.parts.map((p) => (
-                    <tr key={`${s.year}-${p.name}`}>
-                      <th scope="row">{s.year}</th>
-                      <td>{p.name}</td>
-                      <td>{pct(p.share)}</td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
+            <div className="sr-only">
+              <table>
+                <caption>Share of public code by language, per year</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Year</th>
+                    <th scope="col">Language</th>
+                    <th scope="col">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stints.flatMap((s) =>
+                    s.parts.map((p) => (
+                      <tr key={`${s.year}-${p.name}`}>
+                        <th scope="row">{s.year}</th>
+                        <td>{p.name}</td>
+                        <td>{pct(p.share)}</td>
+                      </tr>
+                    )),
+                  )}
+                </tbody>
+              </table>
+            </div>
           </>
         ) : (
           <p className="chart__todo">TODO(srini): no language data in the GitHub snapshot yet.</p>

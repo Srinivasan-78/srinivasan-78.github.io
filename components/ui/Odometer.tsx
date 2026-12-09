@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 /* A number that rolls into place like an odometer (§7). The true value is
    in the HTML: the reels rest on the right digits by CSS alone, and a
    visually hidden copy carries the number for screen readers and crawlers.
-   A parent with data-odo="ready" parks every reel on 0; switching it to
-   "rolled" lets each digit roll to its value, right to left. Tabular
+   A parent switched to data-odo="rolled" rolls each digit in to its
+   value, right to left. Tabular
    numerals keep the width still. */
 export default function Odometer({ value }: { value: number }) {
   const digits = String(value).split("");

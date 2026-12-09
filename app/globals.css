@@ -10,21 +10,21 @@
    --------------------------------------------------------------- */
 :root {
   /* Colour: the 60-30-10 split. Graphite / off-white sections, tints, and
-     electric blue as the only saturated colour (≤ 2% of any viewport).
+     red as the only saturated colour (≤ 2% of any viewport).
      Greys are the text colour at reduced opacity, so they stay on the
-     same cool hue. No pure black anywhere. */
-  --graphite: #0e1116;
-  --graphite-raised: #171b22; /* oklch(0.215 0.012 256): raised surfaces in dark sections */
-  --graphite-mid: #2a3039; /* oklch(0.3 0.016 256): the placeholder bust on the 2D path */
-  --graphite-pod: #12151b; /* the light-pod housing, one step above the beam */
-  --graphite-deep: #07090c; /* near-black: the gantry beam */
-  --offwhite: #f2f4f7;
-  --offwhite-raised: #fbfcfd; /* oklch(0.99 0.003 256) */
-  --blue: #1f6fff; /* marks only: dots, stripes, the telemetry line, focal strokes */
-  --blue-fill: #1365f4; /* fills that carry a label (4.54:1 with off-white); Checkpoint 0 Q2 */
+     same neutral charcoal. No pure black anywhere. */
+  --graphite: #0f0f10;
+  --graphite-raised: #1a1a1c; /* oklch(0.215 0 0): raised surfaces in dark sections */
+  --graphite-mid: #2d2d30; /* oklch(0.3 0 0): the placeholder bust on the 2D path */
+  --graphite-pod: #141415; /* the light-pod housing, one step above the beam */
+  --graphite-deep: #080808; /* near-black: the gantry beam */
+  --offwhite: #f5f5f4;
+  --offwhite-raised: #fcfcfc; /* oklch(0.99 0 0) */
+  --red: #e8112d; /* marks only: dots, stripes, the telemetry line, focal strokes */
+  --red-fill: #c8102e; /* fills that carry a label (5.4:1 with off-white) */
   --led-red: #ff2a1f; /* the start lights; a physical light source */
   --led-red-dim: #3a0b0a;
-  --shadow: 7 9 12; /* rgb triplet of --graphite-deep, for rgb(var(--shadow) / a) */
+  --shadow: 8 8 8; /* rgb triplet of --graphite-deep, for rgb(var(--shadow) / a) */
 
   /* Type: two families. Titillium Web 700/900 for display lockups only;
      Mona Sans for everything else (and every number: Titillium has no
@@ -42,7 +42,13 @@
   --fs-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); /* 28 → 36 */
   --fs-3xl: clamp(2rem, 1rem + 4vw, 3rem); /* 32 → 48 */
   --fs-4xl: clamp(2.5rem, 1rem + 6vw, 4.5rem); /* 40 → 72 */
+  --fs-statement-wide: 5.5rem; /* the statement on screens ≥ 1600 px: 88 px, under the 6rem display cap */
   --fs-display: clamp(3.25rem, 0.5rem + 13.2vw, 13rem); /* fit-to-width lockup, 100 px+ on desktop */
+  /* The hero name beside the Latest ship card (≥ 1024 px): the display size,
+     or smaller if needed to fit the space left of the card's 20rem column. */
+  --fs-lockup-fit: min(var(--fs-display), calc((100cqi - 20rem - var(--s-6)) / 5.6));
+  /* The same fit on screens of 1600 px and up, capped by the viewport height so the name and the portrait share the first screen. */
+  --fs-lockup-tall: min(calc((100cqi - 20rem - var(--s-6)) / 5.6), 24svh);
 
   --lh-display: 0.92;
   --lh-title: 1.15;
@@ -105,9 +111,9 @@
   --bg: var(--graphite);
   --surface: var(--graphite-raised);
   --text: var(--offwhite);
-  --text-muted: rgb(242 244 247 / 0.72);
-  --line: rgb(242 244 247 / 0.14);
-  --accent: var(--blue);
+  --text-muted: rgb(245 245 244 / 0.72);
+  --line: rgb(245 245 244 / 0.14);
+  --accent: var(--red);
   --body-weight: 380;
   --body-lh: var(--lh-body-dark);
   color-scheme: dark;
@@ -116,9 +122,9 @@
   --bg: var(--offwhite);
   --surface: var(--offwhite-raised);
   --text: var(--graphite);
-  --text-muted: rgb(14 17 22 / 0.72);
-  --line: rgb(14 17 22 / 0.14);
-  --accent: var(--blue);
+  --text-muted: rgb(15 15 16 / 0.72);
+  --line: rgb(15 15 16 / 0.14);
+  --accent: var(--red);
   --body-weight: 400;
   --body-lh: var(--lh-body);
   color-scheme: light;
@@ -129,7 +135,7 @@
   --font-sans: var(--font-sans);
   --color-graphite: var(--graphite);
   --color-offwhite: var(--offwhite);
-  --color-blue: var(--blue);
+  --color-red: var(--red);
 }
 
 /* ---------------------------------------------------------------
@@ -206,7 +212,7 @@ sup {
   top: -0.5em;
 }
 ::selection {
-  background: var(--blue-fill);
+  background: var(--red-fill);
   color: var(--offwhite);
 }
 :focus-visible {
@@ -316,7 +322,7 @@ html.scroll-locked {
   scale: 0.97;
 }
 .btn--primary {
-  background: var(--blue-fill);
+  background: var(--red-fill);
   color: var(--offwhite);
 }
 .btn--secondary {
@@ -364,6 +370,8 @@ html.scroll-locked {
   place-items: center;
   width: var(--hit);
   height: var(--hit);
+  /* Never squeezed by the nav row: at 320 px the flex row shrank these to 39 px. */
+  flex-shrink: 0;
   padding: 0;
   border: 0;
   border-radius: var(--r-pill);
@@ -409,7 +417,7 @@ html.js.is-loading .loader {
   fill: var(--led-red-dim);
 }
 .gantry__glass {
-  fill: rgb(242 244 247 / 0.08);
+  fill: rgb(245 245 244 / 0.08);
 }
 .gantry__pod-group.is-on .gantry__led {
   fill: var(--led-red);
@@ -439,7 +447,7 @@ html.js.is-loading .loader {
   pointer-events: none;
 }
 .speedlines line {
-  stroke: rgb(242 244 247 / 0.5);
+  stroke: rgb(245 245 244 / 0.5);
   stroke-width: 1.5;
 }
 .loader__detail {
@@ -447,7 +455,7 @@ html.js.is-loading .loader {
   font-size: var(--fs-xs);
   letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: rgb(242 244 247 / 0.72);
+  color: rgb(245 245 244 / 0.72);
 }
 .redflag {
   display: grid;
@@ -505,13 +513,13 @@ html.js.is-loading .loader {
   inset: 0;
   z-index: -1;
   background: var(--graphite);
-  box-shadow: inset 0 -1px rgb(242 244 247 / 0.14);
+  box-shadow: inset 0 -1px rgb(245 245 244 / 0.14);
   opacity: 0;
   transition: opacity var(--d-ui) var(--ease-out);
 }
 .nav[data-nav-theme="light"]::before {
   background: var(--offwhite);
-  box-shadow: inset 0 -1px rgb(14 17 22 / 0.14);
+  box-shadow: inset 0 -1px rgb(15 15 16 / 0.14);
 }
 .nav[data-scrolled]::before {
   opacity: 1;
@@ -519,7 +527,7 @@ html.js.is-loading .loader {
 .nav[data-nav-theme="light"] {
   --nav-fg: var(--graphite);
 }
-/* On a phone the full-size Resume pill alone would be over the 2% blue
+/* On a phone the full-size Resume pill alone would be over the 2% red
    allowance (§7), so it steps down to the compact size. The target stays
    44 px tall. */
 @media (max-width: 767px) {
@@ -622,6 +630,7 @@ html.js.is-loading .loader {
     height: 70dvh;
   }
   .menu__column {
+    position: relative;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -633,17 +642,31 @@ html.js.is-loading .loader {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Desktop screenshots in a tall column: keep the page's title edge
+       (the apps sit in a centred column), not a slice from mid-form. */
+    object-position: 16% 0;
   }
+  /* A livery fills its column like the screenshots do: a close crop on
+     the shell around the number, not a small helmet on an empty card. */
   .menu__img--contain {
-    height: auto;
-    padding: var(--s-4);
-    object-fit: contain;
+    object-position: 34% 50%;
   }
   .menu__todo {
     padding: var(--s-4);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
+    font-size: var(--fs-md);
+    line-height: var(--lh-body-dark);
+    color: var(--offwhite);
     text-align: center;
+  }
+  .menu__cap {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: var(--s-8) var(--s-4) var(--s-4);
+    background: linear-gradient(to top, var(--graphite) 30%, transparent);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--offwhite);
   }
 }
 
@@ -667,16 +690,16 @@ html.js.is-loading .loader {
   z-index: var(--z-nav);
   width: 2px;
   border-radius: var(--r-pill);
-  background: var(--line, rgb(242 244 247 / 0.14));
+  background: var(--line, rgb(245 245 244 / 0.14));
   pointer-events: none;
 }
 .progress[data-nav-theme="dark"] {
   color: var(--offwhite);
-  --line: rgb(242 244 247 / 0.14);
+  --line: rgb(245 245 244 / 0.14);
 }
 .progress[data-nav-theme="light"] {
   color: var(--graphite);
-  --line: rgb(14 17 22 / 0.14);
+  --line: rgb(15 15 16 / 0.14);
 }
 .progress__bar {
   width: 100%;
@@ -702,7 +725,9 @@ html.js.is-loading .loader {
    --------------------------------------------------------------- */
 .hero {
   position: relative;
-  height: 200svh;
+  /* One screen: the look-up plays in place and the head's travel into
+     section 2 starts as soon as the page scrolls. No held stretch. */
+  height: 100svh;
 }
 .hero__sticky {
   position: sticky;
@@ -717,7 +742,7 @@ html.js.is-loading .loader {
   position: absolute;
   left: 50%;
   top: 46%;
-  width: min(34rem, 70vw);
+  width: min(34rem, 70vw, 50svh); /* the chest clears the name below */
   aspect-ratio: 4 / 5;
   translate: -50% -50%;
   z-index: var(--z-content);
@@ -773,7 +798,7 @@ html.js.is-loading .loader {
   width: 8px;
   height: 8px;
   border-radius: var(--r-pill);
-  background: var(--blue);
+  background: var(--red);
 }
 .hero__foot {
   position: relative;
@@ -823,9 +848,32 @@ html.js.is-loading .loader {
   opacity: 1;
   scale: 0.97;
 }
-@media (min-width: 768px) {
+.ship__date {
+  white-space: nowrap; /* "7 Dec 2026" never breaks */
+}
+/* Name and card side by side only where both fit: the card takes a fixed
+   column and the name is sized to the rest (SRINIVASAN sets at ~5.4em). */
+@media (min-width: 1024px) {
   .hero__foot {
-    grid-template-columns: 1fr auto;
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+  .hero__foot .lockup {
+    font-size: var(--fs-lockup-fit);
+  }
+}
+/* 1600 px and up: no dead band on the right. The name drops the display
+   cap and runs to the card's column (held under a quarter of the height so
+   it never climbs into the head), and the head grows with the viewport and
+   stands right of centre, over the name's right half. */
+@media (min-width: 1600px) {
+  .hero__head-anchor {
+    left: 57%;
+    top: 44%;
+    width: min(30vw, 60svh);
+  }
+  .hero__foot .lockup {
+    font-size: var(--fs-lockup-tall);
   }
 }
 
@@ -959,6 +1007,15 @@ html.path-3d .hero2d {
   background: url("/img/contours.svg") center / cover no-repeat;
   opacity: 0.06;
   pointer-events: none;
+  /* The lines fade in and out with the section, never a hard horizontal cut.
+     --contour-foot: the height of the section's foot something else overlaps. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--s-32),
+    #000 calc(100% - var(--s-32) - var(--contour-foot, 0px)),
+    transparent calc(100% - var(--contour-foot, 0px))
+  );
 }
 body::after {
   content: "";

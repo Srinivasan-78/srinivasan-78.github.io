@@ -14,7 +14,6 @@ import Btn from "@/components/ui/Btn";
 import { CERTS } from "@/lib/certs";
 import { SKILL_DOMAINS } from "@/lib/data/skills";
 import { GITHUB } from "@/lib/github";
-import { HELMET_SHELL, HELMET_VIEW, HELMET_VISOR, helmetSvg } from "@/lib/livery";
 import { CONTRIBUTIONS } from "@/lib/projects";
 import { tidy } from "@/lib/text";
 import { featuredProjects, wallProjects } from "@/lib/wall";
@@ -71,7 +70,6 @@ function hudStats() {
   ];
 }
 
-const BRAND = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand", palette: 0 } };
 
 export default function Home() {
   const domains = SKILL_DOMAINS.map((d) => ({
@@ -90,7 +88,6 @@ export default function Home() {
       <DeepDive
         domains={domains}
         stats={hudStats()}
-        helmet={{ svg: helmetSvg(BRAND, "dive", true), shell: HELMET_SHELL, visor: HELMET_VISOR, view: { w: HELMET_VIEW.w, h: HELMET_VIEW.h } }}
       />
       <Season />
       <section className="wall section" data-theme="dark" aria-labelledby="wall-title">
@@ -98,9 +95,12 @@ export default function Home() {
           <h2 className="wall__title" id="wall-title" data-reveal>
             Livery wall
           </h2>
-          <p className="wall__sub">Every project gets its own helmet. Hover to see how it’s built.</p>
+          <p className="wall__sub">
+            Every project gets its own helmet. <span className="wall__hint-hover">Hover to see how it’s built.</span>
+            <span className="wall__hint-touch">Tap a helmet to see how it’s built. Tap again to open it.</span>
+          </p>
         </header>
-        <LiveryWall projects={wallProjects(featuredProjects())} />
+        <LiveryWall projects={wallProjects(featuredProjects())} phoneLimit={6} />
         <div className="wall__cta">
           <Btn href="/off-track/">See the full garage</Btn>
         </div>

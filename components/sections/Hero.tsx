@@ -118,12 +118,16 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
         <button
           type="button"
           className="helmet-toggle"
-          aria-pressed={helmet}
+          /* The label says what activating it does ("Show helmet" / "Hide
+             helmet"), so no aria-pressed: a changing label plus a pressed
+             state reads as "Hide helmet, pressed" (ARIA APG). */
           onFocus={() => showHelmet(true)}
           onBlur={() => showHelmet(false)}
           onClick={() => showHelmet(!helmet)}
         >
-          Show helmet
+          {/* Says what activating it will do: focus already shows the
+              helmet, so the first press hides it. */}
+          {helmet ? "Hide helmet" : "Show helmet"}
         </button>
         <div className="hero__foot">
           <p className="lockup" aria-hidden="true">

@@ -137,7 +137,7 @@ async function main() {
       paths.push(`<path d="${d}" stroke-width="${width}"/>`);
     }
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#F2F4F7" stroke-linecap="round" stroke-linejoin="round">${paths.join("")}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#F5F5F4" stroke-linecap="round" stroke-linejoin="round">${paths.join("")}</g></svg>`;
   writeFileSync("public/img/contours.svg", svg);
 
   const rand = rng(7878);

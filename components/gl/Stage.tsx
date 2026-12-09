@@ -74,7 +74,7 @@ export default function Stage() {
               <ContextGuard />
               <ambientLight intensity={0.55} />
               <directionalLight position={[2.5, 3, 5]} intensity={2.4} />
-              <directionalLight position={[-3.5, 2, -4]} intensity={1.6} color="#c9d6f2" />
+              <directionalLight position={[-3.5, 2, -4]} intensity={1.6} color="#e6e2de" />
               <HeadRig />
             </>,
           );

@@ -1,6 +1,6 @@
 /* Deterministic helmet liveries (PROMPT.md §13). One SVG per project, drawn
    in code from the project's seed: a base tone and pattern from a curated
-   palette, "78" on the side, and the electric-blue brand stripe every
+   palette, "78" on the side, and the red brand stripe every
    helmet shares. A new project gets a livery automatically.
 
    The same function feeds scripts/assets.ts (files in public/img/helmets/)
@@ -10,17 +10,17 @@
 
 import { LIVERY_PALETTE_COUNT, type Project } from "./projects";
 
-/* Every tone sits on the site's cool grey hue; blue stays the only
+/* Every tone is a neutral charcoal or white; red stays the only
    saturated colour. base / pattern / ink ("78" and outlines). */
 const PALETTES: readonly [string, string, string][] = [
-  ["#f2f4f7", "#c9cfd9", "#0e1116"],
-  ["#0e1116", "#2a3039", "#f2f4f7"],
-  ["#d5dae3", "#f2f4f7", "#0e1116"],
-  ["#2a3039", "#444c59", "#f2f4f7"],
-  ["#aab2c0", "#d5dae3", "#0e1116"],
-  ["#171b22", "#3a424e", "#f2f4f7"],
-  ["#e4e8ee", "#aab2c0", "#171b22"],
-  ["#5b6472", "#2a3039", "#f2f4f7"],
+  ["#f5f5f4", "#cfcfcf", "#0f0f10"],
+  ["#0f0f10", "#2d2d30", "#f5f5f4"],
+  ["#dadada", "#f5f5f4", "#0f0f10"],
+  ["#2d2d30", "#48484c", "#f5f5f4"],
+  ["#b0b0b2", "#dadada", "#0f0f10"],
+  ["#1a1a1c", "#3e3e42", "#f5f5f4"],
+  ["#e8e8e8", "#b0b0b2", "#1a1a1c"],
+  ["#626266", "#2d2d30", "#f5f5f4"],
 ];
 if (PALETTES.length !== LIVERY_PALETTE_COUNT) throw new Error("livery palettes out of step with LIVERY_PALETTE_COUNT");
 
@@ -30,7 +30,7 @@ export function liveryColours(project: Pick<Project, "livery">) {
   return { base, tone, ink };
 }
 
-const BLUE = "#1f6fff";
+const RED = "#e8112d";
 export const HELMET_VIEW = { w: 400, h: 340 } as const;
 /* Side view, facing right. */
 export const HELMET_SHELL =
@@ -100,11 +100,11 @@ export function helmetSvg(
     `<rect width="${HELMET_VIEW.w}" height="${HELMET_VIEW.h}" fill="${base}"/>`,
     pattern(kind, tone, rand),
     /* The brand stripe, over the crown. */
-    `<path d="M150 20C230 20 300 70 320 140" fill="none" stroke="${BLUE}" stroke-width="14"/>`,
+    `<path d="M150 20C230 20 300 70 320 140" fill="none" stroke="${RED}" stroke-width="14"/>`,
     /* "78", drawn as strokes so no font is needed. */
     `<g fill="none" stroke="${ink}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><path d="M84 214h44l-28 68"/><path d="M168 248c-16 0-22-8-22-17s8-17 22-17 22 8 22 17-6 17-22 17Zm0 0c-18 0-26 8-26 18s10 18 26 18 26-8 26-18-8-18-26-18Z"/></g>`,
     `</g>`,
-    `<path d="${HELMET_VISOR}" fill="#07090c"/>`,
+    `<path d="${HELMET_VISOR}" fill="#080808"/>`,
     `</svg>`,
   ].join("");
 }

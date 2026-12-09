@@ -1,7 +1,7 @@
 import Btn from "@/components/ui/Btn";
 import Marquee from "@/components/ui/Marquee";
 import { ROLE_HISTORY } from "@/lib/data/experience";
-import { CONTRIBUTIONS } from "@/lib/projects";
+import { CONTRIBUTIONS, changeRef } from "@/lib/projects";
 
 /* Section 9 (§10): two type-only marquees running in opposite directions,
    employers and upstream contributions. No logos (§2).
@@ -11,7 +11,7 @@ import { CONTRIBUTIONS } from "@/lib/projects";
    data/github.json reports these as not merged, so it says "contributed". */
 export default function Partners() {
   const employers = [...ROLE_HISTORY].reverse().map((e) => e.company);
-  const upstream = CONTRIBUTIONS.map((c) => `${c.project} ${c.host === "gitlab" ? "MR" : "PR"} #${c.pr.number}`);
+  const upstream = CONTRIBUTIONS.map((c) => `${c.project} ${changeRef(c)}`);
   return (
     <section className="partners section has-contours" data-theme="dark" aria-labelledby="partners-title">
       <div className="partners__head band">

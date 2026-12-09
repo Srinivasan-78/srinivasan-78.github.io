@@ -2,7 +2,7 @@ import Link from "next/link";
 import PageHead from "@/components/ui/PageHead";
 import { ROLE_HISTORY, tenureLabel, type ExperienceCompany } from "@/lib/data/experience";
 import { upstreamChange } from "@/lib/github";
-import { CONTRIBUTIONS } from "@/lib/projects";
+import { CONTRIBUTIONS, changeRef } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
 import { dateLabel, rangeLabel, tidy } from "@/lib/text";
 
@@ -72,13 +72,13 @@ export default function Partners() {
         <ul className="plist">
           {CONTRIBUTIONS.map((c) => {
             const change = upstreamChange(c.host, c.repo, c.pr.number);
-            const kind = c.host === "gitlab" ? "MR" : "PR";
+            const ref = changeRef(c);
             return (
               <li key={`${c.repo}-${c.pr.number}`} className="pitem">
                 <h3 className="pitem__name">
                   {c.project}{" "}
                   <span className="meta">
-                    {kind} #{c.pr.number}
+                    {ref}
                   </span>
                 </h3>
                 <div className="pitem__body">
@@ -96,7 +96,7 @@ export default function Partners() {
                   {c.url ? (
                     <p>
                       <a className="link" href={c.url} target="_blank" rel="noopener noreferrer">
-                        Open {kind} #{c.pr.number}
+                        Open {ref}
                         <span className="sr-only"> in {c.project} (opens in a new tab)</span>
                       </a>
                     </p>

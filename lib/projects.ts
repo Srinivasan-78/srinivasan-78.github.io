@@ -137,8 +137,8 @@ export const PROJECTS: Project[] = [
     ],
     demo: "https://srinidevops.com/devshed/self-healing-deployment/dashboard/",
     links: [
-      { url: "https://srinidevops.com/devshed/self-healing-deployment/dashboard/", label: "Open demo ↗" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/self-healing-deployment", label: "Source ↗" },
+      { url: "https://srinidevops.com/devshed/self-healing-deployment/dashboard/", label: "Open demo" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/self-healing-deployment", label: "Source" },
     ],
   },
   {
@@ -194,8 +194,8 @@ export const PROJECTS: Project[] = [
     ],
     demo: "https://srinidevops.com/devshed/browser-pdf-tools/",
     links: [
-      { url: "https://srinidevops.com/devshed/browser-pdf-tools/", label: "Open tool ↗" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/browser-pdf-tools", label: "Source ↗" },
+      { url: "https://srinidevops.com/devshed/browser-pdf-tools/", label: "Open tool" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/browser-pdf-tools", label: "Source" },
     ],
   },
   {
@@ -251,8 +251,8 @@ export const PROJECTS: Project[] = [
     ],
     demo: "https://vfactorsolutions.com/",
     links: [
-      { url: "https://vfactorsolutions.com/", label: "Visit site ↗" },
-      { url: "https://github.com/Srinivasan-78/vfactor-solutions-site", label: "Source ↗" },
+      { url: "https://vfactorsolutions.com/", label: "Visit site" },
+      { url: "https://github.com/Srinivasan-78/vfactor-solutions-site", label: "Source" },
     ],
   },
   {
@@ -308,8 +308,8 @@ export const PROJECTS: Project[] = [
       "Honest about its edges: Azure and Oracle modules are stubs, and state locking is local",
     ],
     links: [
-      { url: "https://srinidevops.com/devshed/panels/multicloud.html", label: "Open panel ↗" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/multicloud-free-tier", label: "View repo ↗" },
+      { url: "https://srinidevops.com/devshed/panels/multicloud.html", label: "Open panel" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/multicloud-free-tier", label: "View repo" },
     ],
   },
   {
@@ -455,10 +455,10 @@ export const PROJECTS: Project[] = [
       "It indexes itself: a workflow rebuilds the graph on every push to main and publishes it to a branch",
     ],
     links: [
-      { url: "https://pypi.org/project/repo2graph/", label: "Install from PyPI \u2197" },
-      { url: "https://github.com/Srinivasan-78/repo2graph/blob/main/docs/mcp.md", label: "MCP setup \u2197" },
-      { url: "https://github.com/marketplace/actions/repo2graph", label: "GitHub Marketplace \u2197" },
-      { url: "https://github.com/Srinivasan-78/repo2graph", label: "View repo \u2197" },
+      { url: "https://pypi.org/project/repo2graph/", label: "Install from PyPI" },
+      { url: "https://github.com/Srinivasan-78/repo2graph/blob/main/docs/mcp.md", label: "MCP setup" },
+      { url: "https://github.com/marketplace/actions/repo2graph", label: "GitHub Marketplace" },
+      { url: "https://github.com/Srinivasan-78/repo2graph", label: "View repo" },
     ],
   },
   {
@@ -516,8 +516,8 @@ export const PROJECTS: Project[] = [
       "Fourteen of the fifteen skills are now vendored into Pennywright, where a router decides which one fires",
     ],
     links: [
-      { url: "https://github.com/Srinivasan-78/pennywright/tree/main/tokenmiser", label: "View vendored source \u2197" },
-      { url: "https://github.com/Srinivasan-78/pennywright", label: "Pennywright \u2197" },
+      { url: "https://github.com/Srinivasan-78/pennywright/tree/main/tokenmiser", label: "View vendored source" },
+      { url: "https://github.com/Srinivasan-78/pennywright", label: "Pennywright" },
     ],
   },
   {
@@ -602,7 +602,7 @@ export const PROJECTS: Project[] = [
       "A maintainer audit script checks tier agreement, agent bounds, Codex pin pairing and dangling reference paths before a commit",
     ],
     links: [
-      { url: "https://github.com/Srinivasan-78/pennywright", label: "View repo \u2197" },
+      { url: "https://github.com/Srinivasan-78/pennywright", label: "View repo" },
     ],
   },
   {
@@ -658,7 +658,7 @@ export const PROJECTS: Project[] = [
       "Includes CI-gated Dependabot auto-merge, optional Gemini insights, and an HMAC-SHA256 webhook listener",
     ],
     links: [
-      { url: "https://github.com/Srinivasan-78/authormark-watch", label: "View repo ↗" },
+      { url: "https://github.com/Srinivasan-78/authormark-watch", label: "View repo" },
     ],
   },
   {
@@ -713,7 +713,7 @@ export const PROJECTS: Project[] = [
       "Honest about scope: no auth by design, and not intended to be exposed to the internet",
       "Derivative of Project NOMAD (Apache-2.0), with upstream names, domains and services removed per §6",
     ],
-    links: [{ url: "https://github.com/Srinivasan-78/cairn", label: "View repo ↗" }],
+    links: [{ url: "https://github.com/Srinivasan-78/cairn", label: "View repo" }],
   },
   {
     slug: "zim-assistant",
@@ -854,8 +854,8 @@ export const PROJECTS: Project[] = [
     ],
     demo: "https://srinidevops.com/devshed/doc2md-action/site/",
     links: [
-      { url: "https://srinidevops.com/devshed/doc2md-action/site/", label: "Convert a file \u2197" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/doc2md-action", label: "View repo \u2197" },
+      { url: "https://srinidevops.com/devshed/doc2md-action/site/", label: "Convert a file" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/doc2md-action", label: "View repo" },
     ],
   },
   {
@@ -946,8 +946,8 @@ export const PROJECTS: Project[] = [
       "Typed workflow input never reaches the shell: passed as an environment variable and pattern-checked",
     ],
     links: [
-      { url: "https://srinidevops.com/devshed/panels/brainrot.html", label: "Open panel ↗" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/study-brainrot-generator", label: "View repo ↗" },
+      { url: "https://srinidevops.com/devshed/panels/brainrot.html", label: "Open panel" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/study-brainrot-generator", label: "View repo" },
     ],
   },
   {
@@ -1006,8 +1006,8 @@ export const PROJECTS: Project[] = [
       "Honest about the trade: port 22 must stay open to the internet because runners have no fixed IPs, and push access to main is effectively root",
     ],
     links: [
-      { url: "https://srinidevops.com/devshed/panels/minecraft.html", label: "Open panel ↗" },
-      { url: "https://github.com/Srinivasan-78/devshed/tree/main/minecraft-server-gitops", label: "View repo ↗" },
+      { url: "https://srinidevops.com/devshed/panels/minecraft.html", label: "Open panel" },
+      { url: "https://github.com/Srinivasan-78/devshed/tree/main/minecraft-server-gitops", label: "View repo" },
     ],
   },
   {
@@ -1356,6 +1356,16 @@ export type Contribution = {
   };
   url?: string;
 };
+
+/* The change's reference in its host's own notation: GitLab numbers merge
+   requests "!11008", GitHub numbers pull requests "#3145". Every surface
+   uses this so the two never drift apart. */
+export function changeKind(c: Contribution): "MR" | "PR" {
+  return c.host === "gitlab" ? "MR" : "PR";
+}
+export function changeRef(c: Contribution): string {
+  return `${changeKind(c)} ${c.host === "gitlab" ? "!" : "#"}${c.pr.number}`;
+}
 
 export const CONTRIBUTIONS: Contribution[] = [
   {

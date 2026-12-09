@@ -5,7 +5,8 @@
    No photographs. Screenshots come from scripts/shoot-tools.ts; generated
    entries are drawn in code (lib/livery.ts, lib/diagram.ts) and rendered
    inline, so their text is real markup. Order matters: no two entries of
-   the same kind sit next to each other.
+   the same kind sit next to each other, and two tiles of one project sit at
+   least four apart, so a screen of the carousel never shows a caption twice.
 
    alt, focal and captions are drafts for Srinivasan to check at
    Checkpoint 2. */
@@ -28,11 +29,11 @@ export const IMAGE_SET: ImageSource[] = [
   { id: "self-healing-dashboard", slug: "self-healing-deployment", kind: "screenshot", source: "desktop", alt: "The Self-Healing Deployment dashboard, showing a release moving through its health gates.", focal: [0.5, 0.35], use: ["track", "carousel", "menu"] },
   { id: "repo2graph-livery", slug: "repo2graph", kind: "generated", source: "livery", alt: "The repo2graph helmet livery, side view, with 78 on the side and the blue brand stripe over the crown.", focal: [0.5, 0.5], use: ["track", "carousel", "menu", "socials"] },
   { id: "pdf-tools-app", slug: "pdf-tools", kind: "screenshot", source: "desktop", alt: "PDF Tools running in the browser, with its list of PDF operations.", focal: [0.5, 0.3], use: ["track", "carousel", "menu"] },
-  { id: "self-healing-diagram", slug: "self-healing-deployment", kind: "generated", source: "diagram", alt: "Diagram of the Self-Healing Deployment pipeline as numbered steps.", focal: [0.5, 0.5], use: ["track", "carousel"] },
-  { id: "doc2md-site", slug: "doc2md-action", kind: "screenshot", source: "desktop", alt: "The doc2md-action site, showing a document converted to Markdown.", focal: [0.5, 0.3], use: ["track", "carousel", "menu"] },
   { id: "cairn-livery", slug: "cairn", kind: "generated", source: "livery", alt: "The Cairn helmet livery, side view.", focal: [0.5, 0.5], use: ["track", "carousel", "menu"] },
+  { id: "doc2md-site", slug: "doc2md-action", kind: "screenshot", source: "desktop", alt: "The doc2md-action site, showing a document converted to Markdown.", focal: [0.5, 0.3], use: ["track", "carousel", "menu"] },
+  { id: "self-healing-diagram", slug: "self-healing-deployment", kind: "generated", source: "diagram", alt: "Diagram of the Self-Healing Deployment pipeline as numbered steps.", focal: [0.5, 0.5], use: ["track", "carousel"] },
   { id: "vfactor-site", slug: "vfactor-solutions", kind: "screenshot", source: "desktop", alt: "The vFactor Solutions client site home page.", focal: [0.5, 0.3], use: ["track", "carousel"] },
-  { id: "cairn-diagram", slug: "cairn", kind: "generated", source: "diagram", alt: "Diagram of how Cairn is built, as numbered steps.", focal: [0.5, 0.5], use: ["carousel"] },
-  { id: "pdf-tools-phone", slug: "pdf-tools", kind: "screenshot", source: "phone", alt: "PDF Tools on a phone screen.", focal: [0.5, 0.3], use: ["carousel"] },
   { id: "tokenmiser-livery", slug: "tokenmiser", kind: "generated", source: "livery", alt: "The tokenmiser helmet livery, side view.", focal: [0.5, 0.5], use: ["carousel", "socials"] },
+  { id: "pdf-tools-phone", slug: "pdf-tools", kind: "screenshot", source: "phone", alt: "PDF Tools on a phone screen.", focal: [0.5, 0.3], use: ["carousel"] },
+  { id: "cairn-diagram", slug: "cairn", kind: "generated", source: "diagram", alt: "Diagram of how Cairn is built, as numbered steps.", focal: [0.5, 0.5], use: ["carousel"] },
 ];

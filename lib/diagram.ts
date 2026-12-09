@@ -4,7 +4,7 @@
 
    Layout: a left-to-right flow of numbered nodes on a 4 px grid, 1.5 px
    strokes in the text colour at 60%, orthogonal connectors, labels in Mona
-   Sans at 12 px, 8 px corners, no shadows, blue on the first and last node
+   Sans at 12 px, 8 px corners, no shadows, red on the first and last node
    only (the two focal nodes). Budget: 9 nodes. A project over the budget is
    split into parts shown one after the other; the type never shrinks.
 
@@ -98,7 +98,7 @@ export function diagramSvg(
         `<path d="M${tx - 4} ${y - 10}l4 4 4-4" ${line}/>`,
       );
     }
-    body.push(`<rect x="${x}" y="${y}" width="${NODE_W}" height="${NODE_H}" rx="8" fill="none" stroke="${focal ? "#1f6fff" : "currentColor"}" stroke-opacity="${focal ? 1 : 0.6}" stroke-width="1.5"/>`);
+    body.push(`<rect x="${x}" y="${y}" width="${NODE_W}" height="${NODE_H}" rx="8" fill="none" stroke="${focal ? "#e8112d" : "currentColor"}" stroke-opacity="${focal ? 1 : 0.6}" stroke-width="1.5"/>`);
     body.push(`<text x="${x + 12}" y="${y + 20}" font-size="12" font-weight="600" fill="currentColor" fill-opacity="0.72">${String(n).padStart(2, "0")}</text>`);
     wrap(step.label, 22, 2).forEach((text, j) => {
       body.push(`<text x="${x + 12}" y="${y + 40 + j * 16}" font-size="12" font-weight="500" fill="currentColor">${esc(text)}</text>`);

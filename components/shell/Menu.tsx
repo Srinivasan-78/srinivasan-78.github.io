@@ -39,7 +39,11 @@ export default function Menu({ open, onClose, images }: Props) {
       const links = el.querySelectorAll(".menu__item");
       const cols = el.querySelectorAll(".menu__column");
       gsap.killTweensOf([el, links, cols]);
-      gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: D.uiOpen, ease: "brand-out" });
+      /* Fade opacity only: visibility goes straight to visible, so the
+         first link can take focus now (an autoAlpha fromTo would hold the
+         dialog at visibility: hidden, where focus() does nothing). */
+      gsap.set(el, { visibility: "visible" });
+      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: D.uiOpen, ease: "brand-out" });
       if (!rm) {
         gsap.fromTo(
           links,
@@ -54,7 +58,7 @@ export default function Menu({ open, onClose, images }: Props) {
       } else {
         gsap.set(cols, { clipPath: "none" });
       }
-      el.querySelector<HTMLElement>("a")?.focus();
+      el.querySelector<HTMLElement>(".menu__link")?.focus();
     } else if (!el.hidden) {
       gsap.killTweensOf([el]);
       gsap.to(el, {
@@ -141,6 +145,9 @@ export default function Menu({ open, onClose, images }: Props) {
             ) : (
               <p className="menu__todo">TODO(srini): {image.caption} screenshot</p>
             )}
+            {/* The caption names the tile, so a crop of a screenshot (or a
+                tile whose image is still loading) never reads as broken. */}
+            {image.src ? <p className="menu__cap">{image.caption}</p> : null}
           </div>
         ))}
       </div>

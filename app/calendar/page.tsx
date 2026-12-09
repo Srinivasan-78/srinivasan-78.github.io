@@ -7,8 +7,8 @@ import { isTodo } from "@/lib/todo";
 
 /* /calendar: the career as a race calendar (PROMPT.md §11). Every round is
    a dated fact from lib/data/timeline.ts (a draft until Srinivasan approves
-   it at Checkpoint 2). The current round is the latest one that has
-   started, and is the only blue on the page.
+   it at Checkpoint 2). The current round is the role still running (its
+   end is "present"), and is the only red on the page.
 
    The track outlines are placeholder drawings, not real circuits; Part B
    swaps them for tracks.riv. */
@@ -21,7 +21,12 @@ export const metadata = pageMetadata({
 export default function Calendar() {
   const today = new Date().toISOString().slice(0, 10);
   const started = TIMELINE.filter((r) => !isTodo(r.start) && r.start <= today);
-  const current = started[started.length - 1]?.round;
+  /* The current round is the one still running: a role with no end date
+     ("present"), latest start first. Single-date rounds (a release, a
+     contribution) also have no end but are over the day they happen, so
+     they only take the badge if no role is running. */
+  const ongoing = started.filter((r) => r.kind === "role" && r.end === null);
+  const current = (ongoing[ongoing.length - 1] ?? started[started.length - 1])?.round;
   return (
     <main id="main" tabIndex={-1} className="page page--calendar" data-theme="dark">
       <section className="section" data-theme="dark">

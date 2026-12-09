@@ -1,12 +1,15 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/primitives/Icon";
 import Odometer from "@/components/ui/Odometer";
 import { gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
-import { helmetPose, touchHeadPose } from "@/lib/shell/head";
+import { HELMET_34 } from "@/lib/hero/helmet34";
+import { DIVE_LENGTH, diveCameraAt, onDiveCameraEdit } from "@/lib/hero/theatre";
+import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from "@/lib/shell/head";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
+import { getLenis } from "@/lib/shell/scroll";
 import { useHoldReveal } from "@/lib/shell/useHoldReveal";
 
 /* Section 6 (§10): the helmet deep dive, the peak of the page.
@@ -19,10 +22,11 @@ import { useHoldReveal } from "@/lib/shell/useHoldReveal";
       stats roll into place.
 
    3D path: the canvas helmet follows #helmet-anchor (HeadRig, helmet
-   mode); this component drives helmetPose. 2D path: the SVG helmet below,
-   with press-and-hold. Both paths use the 2D visor zoom for now (a visor
-   shape scaling up over 900 ms); the Theatre camera dolly through the real
-   visor mesh needs the fitted helmet and is a Part B task.
+   mode); this component drives helmetPose. 2D path: the cel three-quarter
+   view from scripts/helmet-svg.ts (a dark silhouette, the livery inside
+   the press-and-hold circle). The 3D path's camera moves come from the
+   Theatre keyframes (lib/hero/theatre.ts); the 2D path zooms the visor
+   shape over 900 ms.
 
    Without JavaScript the hotspot cards are native <details>, the HUD is a
    plain block under the helmet, and nothing is sticky. */
@@ -37,24 +41,16 @@ export type DiveDomain = {
 type Props = {
   domains: DiveDomain[];
   stats: { label: string; value: number }[];
-  /** The brand livery, drawn in code (lib/livery.ts), for the 2D helmet. */
-  helmet: { svg: string; shell: string; visor: string; view: { w: number; h: number } };
 };
 
-/* Where each hotspot sits on the helmet, in % of its box, in SKILL_DOMAINS
-   order. PLACEHOLDER positions for the placeholder helmet; Part B places
-   them on the fitted model. */
-const SPOTS: [number, number][] = [
-  [50, 9],
-  [21, 30],
-  [79, 27],
-  [15, 60],
-  [60, 49],
-  [85, 62],
-  [46, 89],
-];
+/* 2D path: where each hotspot sits on the three-quarter view
+   (public/img/helmets/s78-34*.svg), in % of its box, in SKILL_DOMAINS
+   order; the places the 3D view shows them at rest, generated with the
+   view by scripts/helmet-svg.ts. The 3D path projects its anchors
+   (lib/hero/hotspots.ts) instead. */
+const SPOTS = HELMET_34.spots;
+const SPOTS_PHONE = HELMET_34.spotsPhone;
 const OVERLAY = "hotspot";
-const YAW = 0.62; // the three-quarter turn, radians
 
 type Pt = { x: number; y: number };
 function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt) {
@@ -65,7 +61,7 @@ function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt) {
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
-export default function DeepDive({ domains, stats, helmet }: Props) {
+export default function DeepDive({ domains, stats }: Props) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -75,9 +71,11 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
   const [hinted, setHinted] = useState(false);
+  /* The chip under the pointer or keyboard focus (phones): its numbered dot lights up. */
+  const [hot, setHot] = useState<string | null>(null);
   const live = useRef({ active: null as string | null, pinned: false, leave: null as Pt | null, timer: 0 });
 
-  useHoldReveal(stage, svg, circle, hint, helmet.view);
+  useHoldReveal(stage, svg, circle, hint, HELMET_34);
 
   useEffect(() => {
     live.current.active = active;
@@ -93,25 +91,50 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       el.classList.add("is-live");
-      el.dataset.odo = "ready";
       let dived = false;
+      /* The hotspots belong to the resting helmet: once the dive starts
+         (the pull-back before the dolly) they fade out, leave the tab
+         order and close any open card; scrolling back brings them back. */
+      let spotsOff = false;
+      const toggleSpots = (next: boolean) => {
+        if (next === spotsOff) return;
+        spotsOff = next;
+        el.toggleAttribute("data-spots-off", next);
+        el.querySelectorAll<HTMLElement>(".dive__spots, .dive__chips").forEach((list) => {
+          list.inert = next;
+        });
+        if (!next) return;
+        /* Close a hover card; a pinned one closes through its history entry.
+           Going back restores the scroll position the card was opened at,
+           which would pull the page up out of the dive: put it back where
+           it was when the entry popped. */
+        if (live.current.pinned) {
+          const keep = () => {
+            const y = window.scrollY;
+            requestAnimationFrame(() => {
+              if (Math.abs(window.scrollY - y) < 2) return;
+              const lenis = getLenis();
+              if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+              else window.scrollTo(0, y);
+            });
+          };
+          window.addEventListener("popstate", keep, { once: true });
+          dismissOverlay(OVERLAY);
+          /* If no history entry popped, the listener must not catch a later Back. */
+          window.setTimeout(() => window.removeEventListener("popstate", keep), 1000);
+        } else {
+          setActive(null);
+        }
+      };
       const dive = (next: boolean) => {
         if (next === dived) return;
         dived = next;
         helmetPose.reveal = !next;
         el.toggleAttribute("data-dived", next);
+        /* Any open card was closed by toggleSpots, which always runs first:
+           closing it here too would step history back twice. */
+        gsap.killTweensOf(el);
         if (next) {
-          /* Close a hover card; a pinned one closes through its history entry. */
-          if (live.current.pinned) dismissOverlay(OVERLAY);
-          else setActive(null);
-        }
-        gsap.killTweensOf([el, helmetPose]);
-        if (next) {
-          gsap
-            .timeline({ onUpdate: touchHeadPose })
-            /* Anticipation: a small pull back before the move in (§7). */
-            .to(helmetPose, { zoom: 0.97, duration: 0.12, ease: "brand-out" })
-            .to(helmetPose, { zoom: 2.6, duration: 0.9, ease: "brand-in-out" });
           gsap.to(el, {
             "--dive": 1,
             duration: 0.9,
@@ -122,7 +145,6 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
             },
           });
         } else {
-          gsap.to(helmetPose, { zoom: 1, duration: 0.6, ease: "brand-out", onUpdate: touchHeadPose });
           gsap.to(el, { "--dive": 0, duration: 0.6, ease: "brand-out" });
         }
       };
@@ -132,19 +154,33 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
         end: "bottom bottom",
         scrub: true,
         onUpdate: (self) => {
-          /* First half: the turn. Then the dive, with a little hysteresis. */
-          helmetPose.yaw = gsap.utils.clamp(0, 1, self.progress / 0.45) * YAW;
+          /* The camera: scroll → sequence position, linear; the turn, the
+             3% pull-back and the dolly are Theatre keyframes. Then the 2D
+             dive, with a little hysteresis. */
+          Object.assign(helmetPose, diveCameraAt(self.progress * DIVE_LENGTH));
           touchHeadPose();
+          if (self.progress > 0.505) toggleSpots(true);
+          else if (self.progress < 0.49) toggleSpots(false);
           if (self.progress > 0.52) dive(true);
           else if (self.progress < 0.46) dive(false);
         },
       });
+      /* Development: live edits from the Theatre studio. */
+      onDiveCameraEdit((v) => {
+        Object.assign(helmetPose, v);
+        touchHeadPose();
+      });
       return () => {
+        onDiveCameraEdit(null);
         st.kill();
-        gsap.killTweensOf([el, helmetPose]);
-        Object.assign(helmetPose, { yaw: 0, zoom: 1, reveal: true });
+        gsap.killTweensOf(el);
+        Object.assign(helmetPose, { yaw: 0, zoom: 1, lift: 0, reveal: true });
         el.classList.remove("is-live");
         el.removeAttribute("data-dived");
+        el.removeAttribute("data-spots-off");
+        el.querySelectorAll<HTMLElement>(".dive__spots, .dive__chips").forEach((list) => {
+          list.inert = false;
+        });
         delete el.dataset.odo;
         el.style.removeProperty("--dive");
       };
@@ -152,6 +188,238 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
     return () => {
       mm.revert();
       forgetOverlay(OVERLAY);
+    };
+  }, []);
+
+  /* --- The open card, beside its hotspot (1280 px and up) ---
+     The card sits outside the helmet's box on the hotspot's side, its
+     middle level with the hotspot, clamped inside the stage, and never over
+     another hotspot's label: it moves past the labels on that side, then
+     tries the other side, then slides up or down; failing all that, it
+     takes the place that covers the least, and the hotspot tracker turns
+     any label it still covers to the other side of its dot. The card is
+     placed against the labels' natural sides, not the turned ones, so the
+     two never chase each other. Positions are in the stage's
+     space: the helmet's offset there plus the hotspot's point in the helmet
+     box (projected from 3D, or the SPOTS % on the 2D path), and the label
+     boxes come from the widths and sides the hotspot tracker caches, so
+     nothing is read from layout while the helmet turns. */
+  const cards = useRef<HTMLDivElement>(null);
+  const layout = useRef({ wide: false, hl: 0, ht: 0, hw: 0, hh: 0, sw: 0, sh: 0, cw: 0, ch: 0, top: 0, gl: 16, gr: 16 });
+  type Box = { l: number; r: number; t: number; b: number };
+  const labels = useRef({ widths: [] as number[], natural: [] as boolean[], card: null as Box | null });
+  const domainIds = useRef(domains.map((d) => d.id));
+  const placeCard = useCallback((id: string | null = live.current.active) => {
+    const el = cards.current;
+    const L = layout.current;
+    const i = domainIds.current.indexOf(id ?? "");
+    if (!el || !L.wide || i < 0) {
+      labels.current.card = null;
+      return;
+    }
+    const at = (k: number) =>
+      hotspotScreen.live ? hotspotScreen.points[k] : { x: (SPOTS[k][0] / 100) * L.hw, y: (SPOTS[k][1] / 100) * L.hh, facing: 1 };
+    /* Every shown hotspot's box (dot and label), stage space, padded. */
+    const pad = 16;
+    const boxes: { l: number; r: number; t: number; b: number }[] = [];
+    domainIds.current.forEach((_, k) => {
+      const p = at(k);
+      if (p.facing < 0.5) return;
+      const w = labels.current.widths[k] ?? 0;
+      const x = L.hl + p.x;
+      const y = L.ht + p.y;
+      const flip = labels.current.natural[k] ?? false;
+      boxes.push({ l: (flip ? x - 24 - w : x - 24) - pad, r: (flip ? x + 24 : x + 24 + w) + pad, t: y - 24 - pad, b: y + 24 + pad });
+    });
+    const overlap = (x: number, y: number) =>
+      boxes.reduce((sum, bx) => {
+        const w = Math.min(x + L.cw, bx.r) - Math.max(x, bx.l);
+        const h = Math.min(y + L.ch, bx.b) - Math.max(y, bx.t);
+        return w > 0 && h > 0 ? sum + w * h : sum;
+      }, 0);
+    /* Inside the page gutters, so the card never passes the content edge. */
+    const clampX = (x: number) => Math.min(Math.max(x, L.gl), L.sw - L.cw - L.gr);
+    const clampY = (y: number) => Math.min(Math.max(y, L.top), L.sh - L.ch - 16);
+    const pt = at(i);
+    const gap = 24;
+    const y0 = clampY(L.ht + pt.y - L.ch / 2);
+    const rows = (y: number) => boxes.filter((bx) => bx.b > y && bx.t < y + L.ch);
+    /* A side: just past the helmet, and past any label reaching out that way. */
+    const sideX = (right: boolean, y: number) => {
+      const near = rows(y);
+      return right
+        ? Math.max(L.hl + L.hw + gap, ...near.map((bx) => bx.r))
+        : Math.min(L.hl - gap - L.cw, ...near.map((bx) => bx.l - L.cw));
+    };
+    const first = pt.x >= L.hw / 2;
+    const tries: [number, number][] = [];
+    for (const right of [first, !first]) {
+      tries.push([sideX(right, y0), y0]);
+      for (const bx of boxes) {
+        for (const y of [clampY(bx.b), clampY(bx.t - L.ch)]) tries.push([sideX(right, y), y]);
+      }
+    }
+    let best: [number, number] = [clampX(tries[0][0]), y0];
+    let bestCost = Infinity;
+    for (const [tx, ty] of tries) {
+      const x = clampX(tx);
+      /* Labels weigh most, then the helmet itself, then distance moved. */
+      const onHelmet = Math.max(0, Math.min(x + L.cw, L.hl + L.hw) - Math.max(x, L.hl)) * L.ch;
+      const cost = overlap(x, ty) * 4 + onHelmet + Math.abs(x - tx) + Math.abs(ty - y0) * 0.5;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = [x, ty];
+      }
+    }
+    el.style.translate = `${best[0].toFixed(1)}px ${best[1].toFixed(1)}px`;
+    labels.current.card = { l: best[0], r: best[0] + L.cw, t: best[1], b: best[1] + L.ch };
+  }, []);
+  const measureCard = useCallback(() => {
+    const el = cards.current;
+    const helm = el?.parentElement?.querySelector<HTMLElement>(".dive__helmet");
+    const stageEl = stage.current;
+    if (!el || !helm || !stageEl) return;
+    const L = layout.current;
+    L.wide = window.matchMedia("(min-width: 1280px)").matches && el.dataset.float !== undefined;
+    const pad = getComputedStyle(stageEl);
+    Object.assign(L, {
+      hl: helm.offsetLeft,
+      ht: helm.offsetTop,
+      hw: helm.offsetWidth,
+      hh: helm.offsetHeight,
+      sw: stageEl.clientWidth,
+      sh: stageEl.clientHeight,
+      cw: el.offsetWidth,
+      ch: el.offsetHeight,
+      top: parseFloat(pad.paddingTop) || 0,
+      gl: parseFloat(pad.paddingLeft) || 16,
+      gr: parseFloat(pad.paddingRight) || 16,
+    });
+    if (!L.wide) el.style.removeProperty("translate");
+  }, []);
+  useLayoutEffect(() => {
+    if (!js) return;
+    measureCard();
+    placeCard(active);
+  }, [js, active, measureCard, placeCard]);
+  useEffect(() => {
+    const onResize = () => {
+      measureCard();
+      placeCard();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    const off = onHotspots(() => {
+      if (live.current.active) placeCard();
+    });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      off();
+    };
+  }, [measureCard, placeCard]);
+
+  /* --- Hotspots on the 3D helmet ---
+     HeadRig projects the seven points each frame (lib/hero/hotspots.ts);
+     here they become transforms. Label widths are measured on mount and
+     resize only, never in the loop. A label sits on the side away from the
+     visor's centre line, and flips when it would leave the viewport. */
+  const spots = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = spots.current;
+    if (!list) return;
+    const items = Array.from(list.children) as HTMLLIElement[];
+    const buttons = items.map((li) => li.querySelector<HTMLElement>(".spot"));
+    const widths = items.map(() => 0);
+    let viewW = window.innerWidth;
+    const flips = items.map(() => false);
+    const natural = items.map(() => false);
+    labels.current = { widths, natural, card: null };
+    const measure = () => {
+      viewW = window.innerWidth;
+      items.forEach((li, i) => {
+        widths[i] = li.querySelector<HTMLElement>(".spot__label")?.offsetWidth ?? 0;
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    const off = onHotspots(() => {
+      if (!hotspotScreen.live) {
+        if (list.dataset.tracked === undefined) return;
+        delete list.dataset.tracked;
+        items.forEach((li) => {
+          li.style.transform = "";
+          li.style.opacity = "";
+          delete li.dataset.away;
+        });
+        buttons.forEach((b, i) => {
+          b?.removeAttribute("data-flip");
+          flips[i] = false;
+        });
+        return;
+      }
+      list.dataset.tracked = "";
+      const { points, visorX } = hotspotScreen;
+      const originX = headFrame.x;
+      const sides = points.map((pt, i) => {
+        let left = pt.x < visorX - 1;
+        const reach = 24 + widths[i];
+        if (!left && originX + pt.x + reach > viewW - 8) left = true;
+        else if (left && originX + pt.x - reach < 8) left = false;
+        return left;
+      });
+      /* Two labels on the same side and the same line: the lower one goes
+         to the other side if that is free. */
+      points.forEach((a, i) => {
+        points.forEach((b, j) => {
+          if (j <= i || sides[i] !== sides[j] || a.facing < 0.5 || b.facing < 0.5) return;
+          if (Math.abs(a.y - b.y) > 34) return;
+          const [ax, bx] = [a.x, b.x];
+          const apart = sides[i] ? Math.max(ax, bx) - widths[ax > bx ? j : i] - 24 > Math.min(ax, bx) : Math.min(ax, bx) + widths[ax < bx ? i : j] + 24 < Math.max(ax, bx);
+          if (!apart) {
+            const k = a.y > b.y ? i : j;
+            sides[k] = !sides[k];
+          }
+        });
+      });
+      /* An open card that could not avoid a label: that label turns to the
+         other side of its dot if that side is clear of the card. */
+      sides.forEach((side, i) => (natural[i] = side));
+      const card = labels.current.card;
+      if (card) {
+        const L = layout.current;
+        const hits = (pt: { x: number; y: number }, w: number, left: boolean) => {
+          const x = L.hl + pt.x;
+          const y = L.ht + pt.y;
+          const l = left ? x - 24 - w : x - 24;
+          const r = left ? x + 24 : x + 24 + w;
+          return r > card.l && l < card.r && y + 24 > card.t && y - 24 < card.b;
+        };
+        points.forEach((pt, i) => {
+          if (pt.facing >= 0.5 && hits(pt, widths[i], sides[i]) && !hits(pt, widths[i], !sides[i])) sides[i] = !sides[i];
+        });
+      }
+      items.forEach((li, i) => {
+        const pt = points[i];
+        if (!pt) return;
+        li.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
+        li.style.opacity = pt.facing.toFixed(2);
+        const hidden = pt.facing < 0.5;
+        if (hidden) li.dataset.away = "";
+        else delete li.dataset.away;
+        if (flips[i] !== sides[i]) {
+          flips[i] = sides[i];
+          buttons[i]?.toggleAttribute("data-flip", sides[i]);
+        }
+      });
+    });
+    return () => {
+      off();
+      window.removeEventListener("resize", measure);
+      delete list.dataset.tracked;
+      items.forEach((li) => {
+        li.style.removeProperty("transform");
+        li.style.removeProperty("opacity");
+        delete li.dataset.away;
+      });
     };
   }, []);
 
@@ -239,6 +507,23 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
       if (e.pointerType === "mouse") live.current.leave = { x: e.clientX, y: e.clientY };
     },
   });
+  const chipProps = (id: string) => {
+    const base = spotProps(id);
+    const cool = () => setHot((h) => (h === id ? null : h));
+    return {
+      ...base,
+      onFocus: () => setHot(id),
+      onBlur: cool,
+      onPointerEnter: (e: React.PointerEvent) => {
+        if (e.pointerType === "mouse") setHot(id);
+        base.onPointerEnter(e);
+      },
+      onPointerLeave: (e: React.PointerEvent) => {
+        cool();
+        base.onPointerLeave(e);
+      },
+    };
+  };
 
   return (
     <section className="dive" data-theme="dark" ref={root} data-js={js || undefined} aria-labelledby="dive-title">
@@ -247,34 +532,31 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
           <h2 className="sr-only" id="dive-title">
             Skills, by area
           </h2>
-          <div className="dive__helmet">
+          <div className="dive__helmet" style={{ "--dive-ar": `${HELMET_34.w} / ${HELMET_34.h}` } as CSSProperties}>
             <div className="dive__anchor" id="helmet-anchor" aria-hidden="true" />
-            <svg
-              className="dive__svg"
-              ref={svg}
-              viewBox={`0 0 ${helmet.view.w} ${helmet.view.h}`}
-              role="img"
-              aria-label="The #78 helmet"
-              data-placeholder="helmet-svg"
-            >
+            <svg className="dive__svg" ref={svg} viewBox={`0 0 ${HELMET_34.w} ${HELMET_34.h}`} role="img" aria-label="The #78 helmet">
               <defs>
                 <radialGradient id="dive-soft">
                   <stop offset="0.8" stopColor="#fff" />
                   <stop offset="1" stopColor="#fff" stopOpacity="0" />
                 </radialGradient>
-                <mask id="dive-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={helmet.view.w} height={helmet.view.h}>
-                  <circle ref={circle} cx={helmet.view.w / 2} cy={helmet.view.h / 2} r="0" fill="url(#dive-soft)" />
+                <mask id="dive-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={HELMET_34.w} height={HELMET_34.h}>
+                  <circle ref={circle} cx={HELMET_34.w / 2} cy={HELMET_34.h / 2} r="0" fill="url(#dive-soft)" />
                 </mask>
               </defs>
-              <path className="dive__sil" d={helmet.shell} />
-              <path className="dive__sil-visor" d={helmet.visor} />
-              <g mask="url(#dive-mask)" dangerouslySetInnerHTML={{ __html: helmet.svg }} />
+              {/* The cel three-quarter view (scripts/helmet-svg.ts): a dark
+                  silhouette, and the livery inside the reveal circle. */}
+              <image href={HELMET_34.dark} width={HELMET_34.w} height={HELMET_34.h} />
+              <image href={HELMET_34.livery} width={HELMET_34.w} height={HELMET_34.h} mask="url(#dive-mask)" />
             </svg>
-            <ul className="dive__spots" data-hinted={hinted || undefined}>
+            <ul className="dive__spots" ref={spots} data-hinted={hinted || undefined}>
               {domains.map((domain, i) => (
-                <li key={domain.id} style={{ "--x": `${SPOTS[i][0]}%`, "--y": `${SPOTS[i][1]}%` } as CSSProperties}>
+                <li key={domain.id} data-hot={hot === domain.id || undefined} style={{ "--x": `${SPOTS[i][0]}%`, "--y": `${SPOTS[i][1]}%`, "--xp": `${SPOTS_PHONE[i][0]}%`, "--yp": `${SPOTS_PHONE[i][1]}%` } as CSSProperties}>
                   <button className="spot" aria-label={domain.label} {...spotProps(domain.id)}>
-                    <span className="spot__dot" aria-hidden="true" />
+                    {/* Phones: the dot carries the number of its chip below. */}
+                    <span className="spot__dot" aria-hidden="true">
+                      <span className="spot__num">{i + 1}</span>
+                    </span>
                     <span className="spot__label">{domain.label}</span>
                   </button>
                 </li>
@@ -285,17 +567,22 @@ export default function DeepDive({ domains, stats, helmet }: Props) {
             Hold to see the helmet.
           </p>
           {/* Below 768 px the same seven also sit here as chips, so 48 px
-              targets never overlap on a small helmet (§12). */}
+              targets never overlap on a small helmet (§12). Each chip carries
+              its dot's number (decorative: the name stays the domain), and
+              hovering or focusing one lights its dot. */}
           <ul className="dive__chips">
-            {domains.map((domain) => (
+            {domains.map((domain, i) => (
               <li key={domain.id}>
-                <button className="tab" {...spotProps(domain.id)} data-text={domain.label} data-on={active === domain.id || undefined}>
+                <button className="tab dive__chip" {...chipProps(domain.id)} data-text={domain.label} data-on={active === domain.id || undefined} data-hot={hot === domain.id || undefined}>
+                  <span className="dive__chip-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
                   {domain.label}
                 </button>
               </li>
             ))}
           </ul>
-          <div className="dive__cards">
+          <div className="dive__cards" ref={cards} data-float={js || undefined}>
             {domains.map((domain) => (
               <details key={domain.id} className="skill-card" id={`skill-${domain.id}`} open={js ? active === domain.id : undefined}>
                 <summary className="skill-card__summary">{domain.label}</summary>

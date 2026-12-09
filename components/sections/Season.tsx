@@ -3,7 +3,9 @@ import { ROLE_HISTORY } from "@/lib/data/experience";
 /* The end of section 6 (§10): out of the visor into the onboard view, then
    the season so far as one drawn line with three stops (uniform
    connectedness, §14). HomeMotion draws the line with scroll; without it
-   the line is simply there.
+   the line is simply there. The path bottoms out (y 96 of 120) at the left
+   edge of each third, and from 768 px the stop dots lift onto it
+   (app/home.css .season__dot).
 
    The cockpit is a static SVG frame on both paths for now. On the 3D path
    the brief wants a Theatre camera move through an onboard scene; that
@@ -30,7 +32,7 @@ export default function Season() {
       </h2>
       <div className="season__track">
         <svg className="season__line" viewBox="0 0 1000 120" fill="none" aria-hidden="true" data-draw="">
-          <path d="M8 96C120 96 150 28 280 28s150 68 250 68 130-72 240-72 120 40 222 40" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M4 96C88 96 102 24 172 24S256 96 340 96 424 32 508 32 592 96 676 96 860 40 996 40" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
         <ol className="season__stops">
           {STOPS.map((stop) => (

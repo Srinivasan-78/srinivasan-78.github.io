@@ -7,8 +7,10 @@ import { useCallback, useEffect, useState } from "react";
    nothing here is estimated or filled in.
 
    States are the true ones (§7): reading, no file ("No telemetry for this
-   build"), a failed read with Retry, or the monitors. Status is a label
-   and a tint, with the one blue accent for "within budget". There are no
+   build"), a failed read with Retry, or the monitors. Each root carries
+   data-state ("loading" | "empty" | "ready"): the wall holds its height
+   only while loading (app/pages.css .pitwall-wrap). Status is a label
+   and a tint, with the one red accent for "within budget". There are no
    red, amber or green lights. */
 
 type Route = { route: string; gzipBytes: number; budgetBytes: number; measure: string };
@@ -86,21 +88,21 @@ export default function PitWall() {
 
   if (state.status === "reading") {
     return (
-      <p className="lede" role="status">
+      <p className="lede" role="status" data-state="loading">
         Reading this build’s telemetry.
       </p>
     );
   }
   if (state.status === "missing") {
     return (
-      <p className="lede" role="status">
+      <p className="lede" role="status" data-state="empty">
         No telemetry for this build.
       </p>
     );
   }
   if (state.status === "failed") {
     return (
-      <div role="alert" className="pitwall__failed">
+      <div role="alert" className="pitwall__failed" data-state="empty">
         <p className="lede">The telemetry file did not load.</p>
         <button
           type="button"
@@ -118,7 +120,7 @@ export default function PitWall() {
 
   const { report } = state;
   return (
-    <div className="pitwall">
+    <div className="pitwall" data-state="ready">
       <dl className="pitwall__build">
         <div>
           <dt className="label">Commit</dt>

@@ -22,6 +22,10 @@ import { warmImages } from "@/lib/shell/warm";
    order these triggers are created in never matters. */
 
 const TRACK_SPEED = 1.6;
+/* The tile height TRACK_SPEED was tuned at (24rem). Taller tiles on larger
+   screens travel proportionally faster, so the pinned scroll stays the
+   same number of tiles long. */
+const TRACK_TILE = 384;
 const VISOR_SLIT = "polygon(6% 47%, 94% 47%, 98% 53%, 2% 53%)";
 const VISOR_OPEN = "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
 
@@ -90,10 +94,19 @@ export default function HomeMotion() {
       if (track && strip) {
         track.classList.add("is-live");
         const travel = () => Math.max(0, strip.offsetWidth - window.innerWidth);
+        const band = track.parentElement;
         /* The strip moves TRACK_SPEED px sideways per px scrolled. At 1:1 this
            one section took about 6,300 px of the page; the reference pace for
-           a photo strip is closer to half that. */
-        const size = () => track.style.setProperty("--travel", `${Math.round(travel() / TRACK_SPEED)}px`);
+           a photo strip is closer to half that.
+           --track-band is the graphite above the centred strip (the sticky
+           stage is its offset parent); the statement above and the split
+           below trim their padding by it (app/home.css). */
+        const size = () => {
+          const tile = strip.querySelector<HTMLElement>(".tile__frame")?.offsetHeight ?? TRACK_TILE;
+          const speed = TRACK_SPEED * Math.max(1, tile / TRACK_TILE);
+          track.style.setProperty("--travel", `${Math.round(travel() / speed)}px`);
+          band?.style.setProperty("--track-band", `${Math.max(0, strip.offsetTop)}px`);
+        };
         size();
         ScrollTrigger.addEventListener("refreshInit", size);
         gsap.to(strip, {
@@ -111,6 +124,7 @@ export default function HomeMotion() {
           ScrollTrigger.removeEventListener("refreshInit", size);
           track.classList.remove("is-live");
           track.style.removeProperty("--travel");
+          band?.style.removeProperty("--track-band");
         });
       }
 
@@ -119,13 +133,17 @@ export default function HomeMotion() {
         const enter = { opacity: 0, duration: D.cine, ease: "brand-out", scrollTrigger: { trigger: split, start: "top 65%", once: true } };
         gsap.from(split.querySelector(".split__half--on .split__title"), { xPercent: -30, ...enter });
         gsap.from(split.querySelector(".split__half--off .split__title"), { xPercent: 30, ...enter });
+        /* Head → helmet: one timed crossfade, played when the art reaches
+           the middle of the screen and reversed on the way back up, so no
+           half-faded double exposure ever rests on screen. */
+        const art = split.querySelector(".split__art");
         gsap
-          .timeline({ scrollTrigger: { trigger: split, start: "top 45%", end: "bottom 70%", scrub: true } })
+          .timeline({ scrollTrigger: { trigger: art, start: "center 55%", toggleActions: "play none none reverse" } })
           /* The helmet render includes the suit, so only it fades: the head
              stays at full opacity underneath and nothing dips mid-fade. */
-          .fromTo(split.querySelector(".split__helmet"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 1 }, 0)
+          .fromTo(split.querySelector(".split__helmet"), { opacity: 0 }, { opacity: 1, ease: "brand-in-out", duration: D.cine }, 0)
           /* A brief blur at the midpoint, so it reads as one change and not a double exposure. */
-          .fromTo(split.querySelector(".split__art"), { filter: "blur(0px)" }, { filter: "blur(2px)", ease: "none", duration: 0.5, yoyo: true, repeat: 1 }, 0);
+          .fromTo(art, { filter: "blur(0px)" }, { filter: "blur(2px)", ease: "brand-in-out", duration: D.cine / 2, yoyo: true, repeat: 1 }, 0);
       }
 
       gsap.utils.toArray<HTMLElement>("[data-visor-open]").forEach((el) => {

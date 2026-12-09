@@ -22,7 +22,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const FIELDS: { id: Field; label: string; missing: string; invalid: string }[] = [
-  { id: "name", label: "Name", missing: "Add your name.", invalid: "Add your name." },
+  { id: "name", label: "Name", missing: "Add your name.", invalid: "Add your full name: 2 characters or more." },
   { id: "email", label: "Email", missing: "Add your email so I can reply.", invalid: "That email looks incomplete. Check the part after the @." },
   { id: "message", label: "Message", missing: "Write a short message.", invalid: "Add a little more detail: 10 characters or more." },
 ];
@@ -31,6 +31,7 @@ function check(id: Field, raw: string): string | null {
   const field = FIELDS.find((f) => f.id === id)!;
   const value = raw.trim();
   if (!value) return field.missing;
+  if (id === "name" && value.length < 2) return field.invalid;
   if (id === "email" && !EMAIL.test(value)) return field.invalid;
   if (id === "message" && value.length < 10) return field.invalid;
   return null;

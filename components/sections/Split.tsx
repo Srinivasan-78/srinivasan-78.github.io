@@ -3,7 +3,8 @@ import { HEAD_FRAMES } from "@/lib/hero/headFrames";
 
 /* Section 5 (§10): the choice. ON TRACK and OFF TRACK slide in from
    opposite sides (HomeMotion); behind them the hold frame of his head
-   crossfades to the cel-shaded #78 helmet fitted over it, as you scroll.
+   crossfades to the cel-shaded #78 helmet fitted over it once the art
+   reaches the middle of the screen (a timed crossfade, HomeMotion).
    The helmet image is pre-rendered by scripts/render-helmets.ts over the
    same hold frame, so this works identically on both paths. */
 

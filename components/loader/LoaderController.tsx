@@ -118,7 +118,7 @@ export default function LoaderController() {
         .to(gantry, { scale: 6, yPercent: -120, filter: "blur(14px)", duration: D.cine, ease: "power2.in" }, "rush")
         .to(lines, { opacity: 1, scale: 1.6, duration: D.cine * 0.7, ease: "power2.in" }, "rush")
         .to(lines, { opacity: 0, duration: D.cine * 0.3, ease: "none" }, `rush+=${D.cine * 0.7}`)
-        .to(root, { backgroundColor: "rgba(14,17,22,0)", duration: D.cine * 0.5, ease: "power2.in" }, `rush+=${D.cine * 0.5}`)
+        .to(root, { backgroundColor: "rgba(15,15,16,0)", duration: D.cine * 0.5, ease: "power2.in" }, `rush+=${D.cine * 0.5}`)
         .set(root, { autoAlpha: 0 });
       if (main) tl.fromTo(main, { scale: 1.08 }, { scale: 1, duration: D.cine, ease: "brand-out", clearProps: "scale" }, "rush");
     };

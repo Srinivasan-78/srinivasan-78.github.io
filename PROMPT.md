@@ -119,7 +119,7 @@ Rebuild **srinidevops.com** as an F1-themed personal portfolio for **Srinivasan 
 ## 3. Facts (source of truth for copy)
 - **Name and number:** Srinivasan Vijayaraghavan. Hero name: **SRINIVASAN**. Driver number: **78** (from the handle Srinivasan-78).
 - **Hero eyebrow:** "SRE & AI Engineer · on track since 2021"
-- **Availability chip:** "Open to SRE & AI roles". It's a small, non-clickable status chip beside the hero eyebrow, repeated in the footer. It uses a tint with a small blue dot and doesn't count against the hero's button/link budget.
+- **Availability chip:** "Open to SRE & AI roles". It's a small, non-clickable status chip beside the hero eyebrow, repeated in the footer. It uses a tint with a small red dot and doesn't count against the hero's button/link budget.
 - **Location:** shown publicly as **"India"** only, never a city. JSON-LD uses `addressCountry: "IN"` with no locality.
 - **Work rights:** US and India, shown as the "Deployment regions" health check.
 - **Links:**
@@ -249,7 +249,7 @@ The zip puts 38 skills in `.claude/skills/`. `.claude/skills/VENDORED.md` lists 
   - **`scroll-craft`:** use its process, design floor, refuse list and verification ideas, never its `scrollcraft.js` engine or workspace scripts. This site has exactly one scroll system: GSAP ScrollTrigger + Lenis driving R3F/Theatre.
   - **`impeccable`:** don't use its `animate` command (Emil's skills and `motion-craft` own motion). When `init` or `document` ask for product and design context, answer from §3 and §7, never invent. Leave its detector hook off unless Srinivasan turns it on.
   - **`ui-ux-pro-max`:** its style, palette and font search results never override §7; use its UX guidelines and checklist.
-  - **`diagram-design`:** onboard it to this site's tokens (Mona Sans, graphite/off-white, the blue accent on ≤ 2 elements) before the first diagram. Never use its default fonts or palette.
+  - **`diagram-design`:** onboard it to this site's tokens (Mona Sans, graphite/off-white, the red accent on ≤ 2 elements) before the first diagram. Never use its default fonts or palette.
   - **`landing-page-design`:** no gradient hero text, and ignore its one-offer page structure.
   - **`charles-unreasonable-craft`:** its "load `interface-craft` first" step can't be done (that skill isn't included); skip it.
   - **Eyebrows:** only three are allowed: the hero eyebrow, the "Latest ship" label and the track captions. No other section gets one.
@@ -267,7 +267,7 @@ The zip puts 38 skills in `.claude/skills/`. `.claude/skills/VENDORED.md` lists 
 - **Asset tooling:** `@gltf-transform/cli`, `gltfjsx`, `sharp`.
 - **Charts:** Apache ECharts, used **only** for the /on-track Telemetry section (§11).
   - Tree-shaken imports only: `echarts/core` + `LineChart`, `BarChart`, `GridComponent`, `TooltipComponent`, `MarkAreaComponent`, `AriaComponent`, `SVGRenderer`. Never `import * as echarts from 'echarts'`.
-  - Lazy-load it when the section nears the viewport. Theme it from the design tokens (fonts, graphite/off-white, blue accent, brand easing).
+  - Lazy-load it when the section nears the viewport. Theme it from the design tokens (fonts, graphite/off-white, red accent, brand easing).
 - **React Bits** (reactbits.dev): copy components into `components/fx/` via its shadcn/jsrepo CLI as source, never as a runtime package. Check each component's licence header when copying. Allowed components only:
   - `Noise`: the §7 film grain.
   - `TiltedCard`: helmet cards; ≤ 6° tilt, fine pointer only. Restructure it so the pointer listener sits on a static outer wrapper and only an inner child tilts. Tilting the hovered element itself makes hover flicker at the edges.
@@ -501,16 +501,16 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 
 ## 7. Design system
 - **Colour:**
-  - Graphite `#0E1116` and off-white `#F2F4F7` sections; electric blue `#1F6FFF` is the only saturated colour.
-  - Use the 60-30-10 split: graphite / off-white / tints. Blue is a sliver on top, at most 2% of any viewport (the audit's accent counter), so it always pops. Check AA contrast.
+  - Graphite `#0F0F10` and off-white `#F5F5F4` sections; red `#E8112D` is the only saturated colour.
+  - Use the 60-30-10 split: graphite / off-white / tints. Red is a sliver on top, at most 2% of any viewport (the audit's accent counter), so it always pops. Check AA contrast.
 - **Type:**
   - **Titillium Web** for display: self-hosted via `next/font`, 700/900, uppercase, tight tracking, for impact words such as SRINIVASAN and ON / TRACK.
   - **Mona Sans** (variable woff2, self-hosted via `next/font/local`) for body and UI.
   - Mix the faces inside headlines ("ON" in Titillium 900, "TRACK" in Mona Sans).
   - Check that no descenders get clipped by masks or line-height.
-- **Highlighter reveal:** every eyebrow and heading line enters with a solid **tint** bar (off-white at low opacity on dark sections, graphite at low opacity on light ones; never blue) that scales away right-to-left (`transform-origin: right`), staggered per line. SplitText handles the lines and keeps the real text for screen readers.
+- **Highlighter reveal:** every eyebrow and heading line enters with a solid **tint** bar (off-white at low opacity on dark sections, graphite at low opacity on light ones; never red) that scales away right-to-left (`transform-origin: right`), staggered per line. SplitText handles the lines and keeps the real text for screen readers.
 - **Buttons:**
-  - **Primary:** pill, blue fill. The label's characters roll vertically on hover, with a Rive arrow. **At most one primary (blue) button is visible in any viewport.**
+  - **Primary:** pill, red fill. The label's characters roll vertically on hover, with a Rive arrow. **At most one primary (red) button is visible in any viewport.**
   - **Secondary:** pill outline in the text colour.
   - **Links:** text style only.
 - **Spacing and radii:** 4 px base grid (tokens in §7 tell 5). Radii tokens: `--r-control` 8 px, `--r-card` 16 px, `--r-panel` 24 px, `--r-pill` 999 px. Sections are separated by 192–256 px on desktop and 96–128 px on phones. No stock photography.
@@ -546,7 +546,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 - **Design floor** (also in `.claude/skills/design-floor`):
   - **Text:** body line length 45–75 characters. Tracking tightens as size grows. Light-on-dark text gets a touch more line height (+0.05) and a slightly lighter weight than the same style on light backgrounds: Mona Sans body is 400 on light and 380 on dark, using the variable axis.
   - **Spacing:** more space above a heading than below it. Section padding is fluid (`clamp()`), so phones don't get desktop spacing.
-  - **Colour roles:** six named roles (background, surface, text, text-muted, line, accent) plus blue as the only accent. Muted text is tinted, not grey. No pure black (`#000`) anywhere, including the gantry, which uses near-black. Document the dark ↔ light section switching as the one colour exception.
+  - **Colour roles:** six named roles (background, surface, text, text-muted, line, accent) plus red as the only accent. Muted text is tinted, not grey. No pure black (`#000`) anywhere, including the gantry, which uses near-black. Document the dark ↔ light section switching as the one colour exception.
   - **Depth:** five tools only: offset shadows (always with a soft blur, never a zero-blur block shadow), edge light (rim highlight), scale + blur for distance, overlap, and film grain at ≤ 4% alpha. Never glow blobs.
     - The grain is the React Bits `Noise` component at ≤ 4% alpha, static under reduced motion and off in lite mode.
     - Edge light is `GlareHover`, used only on the visor.
@@ -566,13 +566,13 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - **Scale:** this is a showcase site, so go big. Desktop display type of 100 px+ and 192–256 px between major sections; scale both down fluidly on phones.
 - **Colour rules** (Dan Liu):
   - **Build every tint in OKLCH**, so brightness is perceptually even. Each colour family keeps one hue: all blues share a hue, and so do all greys.
-  - **Greys are blue-shifted, never neutral.** Graphite `#0E1116` and off-white `#F2F4F7` already follow this; keep every in-between grey on the same cool hue.
+  - **Greys are neutral charcoal (owner decision, 2026-12-09: red, black, white and charcoal).** Graphite `#0F0F10` and off-white `#F5F5F4` already follow this; keep every in-between grey neutral.
   - **Text on light sections** is a dark tint of the section's own hue, never pure black. **Text on dark sections** is the off-white.
   - **Raised surfaces are lighter than what's below them** in dark sections (drawer, cards, HUD panels).
   - **Shadows stay dark everywhere:** a near-black shadow colour at low opacity, never a light or coloured shadow. The only glows are light sources, tinted to match their source (red LEDs glow red).
-  - **Use opacity for hierarchy:** secondary text is the primary text colour at reduced opacity, and borders are the text colour at low opacity. Blue stays reserved for the §14 uses. Every composited result still passes AA (checked by the scroll audit).
+  - **Use opacity for hierarchy:** secondary text is the primary text colour at reduced opacity, and borders are the text colour at low opacity. Red stays reserved for the §14 uses. Every composited result still passes AA (checked by the scroll audit).
   - **One semantic exception:** form validation errors use a single muted error red (AA on both section colours), always paired with an icon and text, never colour alone. Nothing else may use it.
-  - **No plain two-colour linear-gradient backgrounds. Blue never fills more than 2% of a viewport and is never used for body text:** accents only.
+  - **No plain two-colour linear-gradient backgrounds. Red never fills more than 2% of a viewport and is never used for body text:** accents only.
 - **Motion rules** (also in `.claude/skills/motion-craft`):
   - **Every animation needs a reason:** spatial continuity, state change, feedback, or delight on a rare first-time moment. If unsure, delete it.
   - **Frequency sets the motion:** keyboard-triggered actions (Esc, Tab, shortcuts) and anything repeated constantly get no animation.
@@ -735,7 +735,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
    - A giant SRINIVASAN marquee (CSS animation, paused offscreen). It moves for more than 5 s alongside other content, so it pauses on hover and keyboard focus, is stopped under reduced motion, and has a 44 px pause/play button (WCAG 2.2.2). The same applies to the two Partners marquees.
    - The signature is drawn by **GSAP DrawSVG** as you scroll, using the generated single-stroke `signature.svg` (§13).
    - A carousel of the §13 image set (tool screenshots, liveries, diagrams) that bends with scroll velocity on the 3D path (WebGL). On the 2D path it's a native swipe row with scroll-snap (§12) and doesn't bend.
-3. **Statement:** "This site works like a vending machine." with 2–3 keywords emphasised by weight and full-opacity text against muted surrounding text (not blue), and an animated Rive helmet icon.
+3. **Statement:** "This site works like a vending machine." with 2–3 keywords emphasised by weight and full-opacity text against muted surrounding text (not red), and an animated Rive helmet icon.
 4. **Horizontal track:** a pinned strip mixing screenshots of his live tools with generated liveries and diagrams (§13), each with a caption eyebrow such as "Self-healing deployment, 2025", with pull quotes and the signature interleaved. Pull quotes come only from the recommendation excerpt (§3) and lines already in `HOME_COPY`; no new quotes are written. If fewer than 2 qualify, the track runs without them. The background lerps graphite → off-white as you scroll (WebGL on the 3D path, a CSS custom property on the 2D path).
 5. **On Track / Off Track:** split headings slide in from opposite sides. "ON TRACK: work & experience" links to /on-track; "OFF TRACK: side projects & homelab" links to /off-track. Behind them, the hold frame of his head crossfades to the cel-shaded #78 helmet fitted over it at the same angle. The helmet image is pre-rendered by `render-helmets.ts`, so this works identically on both paths.
 6. **Helmet deep dive (Theatre sequence, scroll-driven):**
@@ -783,7 +783,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 10. **Footer:**
     - Contact form → Formspree: name, email and message, the `_gotcha` honeypot field, and success/error states. It works **without JavaScript**: a plain `<form action="https://formspree.io/f/xrpzzlaz" method="POST">`. With JS, it's enhanced to `fetch` with `Accept: application/json` and in-place states.
       - **Redirect after a no-JS submit (decided: free plan):** Formspree's free plan can't redirect to the site's own page, so no-JS visitors land on Formspree's thank-you page. That's accepted. With JS (almost everyone), the success state shows in place. Keep `/thank-you/` restyled and `noindex` for old links. The free plan caps submissions at 50 a month; if Formspree rejects one for quota, the error state shows the email fallback.
-    - "Deployment regions": status pills for US and India with an 8 px **blue** "operational" dot. No green; blue is the only saturated colour.
+    - "Deployment regions": status pills for US and India with an 8 px **red** "operational" dot. No green; red is the only saturated colour.
     - Sign-off line, the availability chip, socials, page links (including Pit Wall), privacy note ("No analytics. No cookies. No trackers.").
     - **The scroll ends inside his helmet.** The footer is clipped by the visor-aperture shape, and the WebGL helmet interior (padding and visor edge, rendered with a 6 px depth-of-field blur at 60% opacity) frames it. The last frame is the contact form seen through the visor, like a HUD. The 2D path uses a flat SVG visor frame.
 
@@ -794,7 +794,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - **Work authorization block** (rendered from `CLEARANCE_DATA`, with the rule 12 edits): the three regions (United States: US Citizen; India: OCI cardholder; Global remote), each with its badge, headline, status line and engagement models exactly as in the data (US: Full-Time W-2, C2C / 1099 Contractor, Direct Hire; India: Direct Full-Time, Independent Consultant, Retainer). No flag emojis, no city and no live clocks.
   - Elsewhere on the site, work authorization is only the two footer pills.
   - **Telemetry section** (ECharts, SVG renderer), styled like F1 telemetry rather than a dashboard:
-    1. **Speed trace:** weekly **public** GitHub contributions since 2021 (no private-repo counts, even if GitHub exposes them) as a single blue line on graphite, with the career eras shaded as "sectors" (`markArea`: MIT, Granite River Labs, Thomson Reuters).
+    1. **Speed trace:** weekly **public** GitHub contributions since 2021 (no private-repo counts, even if GitHub exposes them) as a single red line on graphite, with the career eras shaded as "sectors" (`markArea`: MIT, Granite River Labs, Thomson Reuters).
     2. **Stint chart:** horizontal bars per year showing his main languages, like tyre stints.
   - **Data:** fetched at build time by `scripts/fetch-github.ts` (GraphQL `contributionsCollection` + repo languages) into `data/github.json`. The API returns at most one year per query, so it loops year by year from 2021, and it ignores `restrictedContributionsCount` (private work). No runtime API calls.
   - **Rules:** no legends where direct labels work, no gridline clutter, no pie or radar charts. Each chart has ECharts `aria` enabled plus a visually hidden data table.
@@ -815,7 +815,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
     - Lighthouse scores per page (desktop and mobile)
     - the AI-tell audit result, scroll-audit result and link-check result
     - loader payload size
-  - **Style:** like an F1 pit wall (a row of monitors), built with plain SVG/CSS (no ECharts). Status is shown with tints, labels and the one blue accent for "within budget". No red/amber/green traffic lights.
+  - **Style:** like an F1 pit wall (a row of monitors), built with plain SVG/CSS (no ECharts). Status is shown with tints, labels and the one red accent for "within budget". No red/amber/green traffic lights.
   - **Text block:** health checks run after every deploy, and any failure rolls back automatically.
   - **Linked only from the footer**, not the main menu.
 - **404 (`404.html`): "Track limits exceeded."**
@@ -870,7 +870,7 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
 ## 13. Asset pipeline
 - **Head (decided: a frame sequence from his clip, no 3D head, no scan):**
   - **Source:** `assets-src/head/lookup.mp4`, supplied by Srinivasan (in the bundle zip). An AI-stylised cartoon of him on a flat chroma-green background: 720×1280, 24 fps, 240 frames, 10 s. He starts looking down, looks up into the lens between about frame 6 and frame 55, then holds with a slow drift of a few pixels.
-  - **Sponsors (decided):** the overalls already carry invented patches for his own projects: "S78" on the collar and chest, repo2graph, tokenmiser, Cairn (collar), doc2md and Pi Image Tools, with an electric-blue chest stripe. Keep them as they are.
+  - **Sponsors (decided):** the overalls already carry invented patches for his own projects: "S78" on the collar and chest, repo2graph, tokenmiser, Cairn (collar), doc2md and Pi Image Tools, with an electric-red chest stripe. Keep them as they are.
   - **Shoulder stars (decided):** keep the white star marks on both shoulders as they are.
   - **Watermark:** the generator's sparkle at the lower right of the chest (about x 600, y 1160 in the source) must not ship: crop above it (step 3), never paint it out.
   - **`scripts/head-frames.ts`** (ffmpeg + `sharp`, runs locally; the outputs are committed, the source is not):
@@ -896,12 +896,12 @@ Track progress in `BUILD_STATE.md` (plan, phase status, decisions, open `TODO(sr
   - Optimise to ≤ 2 MB.
   - If no suitable CC0/CC-BY model exists, ask before generating one any other way.
 - **Liveries (code-generated SVG, deterministic):**
-  - `scripts/liveries.ts` builds one SVG per project from a template: base colour from a curated palette, a pattern (stripes, chevrons, blobs, grid, circuit traces), "78" on both sides, a project glyph on top, and a common electric-blue brand stripe.
+  - `scripts/liveries.ts` builds one SVG per project from a template: base colour from a curated palette, a pattern (stripes, chevrons, blobs, grid, circuit traces), "78" on both sides, a project glyph on top, and a common electric-red brand stripe.
   - Seed it by repo name, so a new project gets a livery automatically.
   - SVG → PNG → KTX2 texture via `sharp` + `gltf-transform`. KTX2 needs the KTX-Software CLI (`toktx` or `ktx`, whichever the installed gltf-transform version calls) locally and in CI; if it's unavailable, fall back to WebP textures and note it.
 - **Thumbnails:** `scripts/render-helmets.ts` loads each livery on the helmet in a headless three.js page (Playwright) and saves two angles per project as WebP. Runs locally and in CI; CI uses headless Chromium with SwiftShader for WebGL.
 - **Diagrams:** `scripts/diagrams.ts` generates one SVG per project from its existing `architecture: {label, body}[]` steps in `lib/projects.ts`. No inventing from READMEs.
-  - **Layout:** a left-to-right flow of numbered nodes, 1.5 px strokes in the text colour at 60% opacity, labels in Mona Sans `--fs-xs`, following `diagram-craft` (orthogonal connectors, label patches, 4 px grid, no shadows, `--r-control` corners, blue on at most the 1–2 focal nodes).
+  - **Layout:** a left-to-right flow of numbered nodes, 1.5 px strokes in the text colour at 60% opacity, labels in Mona Sans `--fs-xs`, following `diagram-craft` (orthogonal connectors, label patches, 4 px grid, no shadows, `--r-control` corners, red on at most the 1–2 focal nodes).
   - **Budget:** 9 nodes per diagram. The two projects over it are split into part 1 and part 2, shown one after the other: repo2graph (11 steps → 6 + 5) and pennywright (12 → 6 + 6). Never shrink the type to fit.
   - **Resting frame:** in the drawer and on `/projects/<slug>/`, every step's label and body are visible text. The Livery Wall hover preview (`PixelTransition`) may show labels only, because the full facts are one click away.
   - **Accessible SVG:** `role="img"`, a `<title>` and `<desc>` with slug-prefixed IDs, real `<text>`. On phones each diagram sits in its own `overflow-x: auto` wrapper, or switches to a top-to-bottom layout below 768 px.
@@ -932,7 +932,7 @@ Each law below is tied to a specific decision on this site. Check each one at th
 
 **Attention and memory**
 - **Visual hierarchy:** Srinivasan and his name are always the largest elements; numbers are secondary.
-- **Von Restorff:** blue appears only on the helmet livery's brand stripe, the one primary button in view, the single telemetry line on /on-track, the availability chip's dot, the two Deployment-region dots and the Pit Wall's "within budget" marks. Nothing else is blue: not headings, highlighter bars, links or icons.
+- **Von Restorff:** red appears only on the helmet livery's brand stripe, the one primary button in view, the single telemetry line on /on-track, the availability chip's dot, the two Deployment-region dots and the Pit Wall's "within budget" marks. Nothing else is red: not headings, highlighter bars, links or icons.
 - **Serial position:** the strongest items go first *and* last in every list. Examples: Hall of Fame opens with repo2graph and closes with the second-strongest project; race reports start with the current role; the hotspots run AI → … → Security (the `SKILL_DOMAINS` order); every page ends with contact.
 - **Peak-end:** the visor dive is the peak, and the scroll ends back inside the helmet, with contact seen through the visor. The page closes on the same image as its best moment.
 - **Zeigarnik:** partial reveals (cursor mask, hover → diagram, cropped frames).
@@ -1046,7 +1046,7 @@ Each law below is tied to a specific decision on this site. Check each one at th
   - **AI-tell audit:** `scripts/audit-tells.ts` reads the built output in `out/` and fails the PR on any §7 tell: unique font sizes or spacing values outside the tokens, easings outside the whitelist, emoji code points, fonts other than the two families, radial-gradient + blur glows outside the allowed sources, `href="#"` or empty links, and any banned dependency in `package.json` (`animejs`, `motion`, `framer-motion`, or the full `echarts` entry import).
     - **Text checks read the rendered `<body>` only.** Strip `<script>` contents (including the RSC flight payload `self.__next_f.push(...)`) and `<head>` before matching, or every page fails on serialised data (lesson from `docs/redesign-todo.md`).
     - **Duplicate detector:** fails if any sentence of 8+ words, or any stat label + value pair, appears more than once on the same page.
-    - **Accent counter:** from the scroll-audit screenshots, counts pixels within ΔE 10 of `#1F6FFF` per viewport and fails above 2%.
+    - **Accent counter:** from the scroll-audit screenshots, counts pixels within ΔE 10 of `#E8112D` per viewport and fails above 2%.
     - It also checks the motion and text rules: built-in CSS easings (`ease`, `ease-in-out`, `linear` outside scroll-linked motion), `will-change` left set in static CSS, hover transforms applied to the element that owns the hover listener, straight quotes in rendered copy, any element or section over the §7 effect budget, UI transitions over 300 ms, `ease-in` outside the exception list, animated layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`) outside the whitelisted disclosures, `scale(0)` starts, hover animations outside the `(hover: hover) and (pointer: fine)` query, centred paragraphs over 3 lines, and body text heavier than 400 (380 on dark sections is expected).
   - **Link check:** every internal route and external URL in the build (e.g. lychee).
   - **Scroll audit:** `scripts/scroll-audit.ts` (Playwright, desktop 1440×900 and mobile 390×844) walks every page in steps of 25% of the viewport height, waiting for animations to settle at each step. It fails on:

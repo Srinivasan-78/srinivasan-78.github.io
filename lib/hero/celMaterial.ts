@@ -23,7 +23,7 @@ import {
     on the 1,000 px desktop hold frame, measured by scripts/helmet-svg.ts
     (2.6 px in the 900 px phone frame). Tied to the head's size, so the
     helmet's line matches the drawing's at every viewport. */
-export const INK = { colour: "#0E1116", ofFrameHeight: 2.78 / 1000 } as const;
+export const INK = { colour: "#0F0F10", ofFrameHeight: 2.78 / 1000 } as const;
 
 let ramp: DataTexture | null = null;
 /** Shadow, mid, highlight: three hard bands. */
@@ -42,8 +42,47 @@ export function celShell(colour: string, map?: Texture | null) {
 }
 
 /** The visor: flat and dark; the toon ramp gives its single hard highlight. */
-export function celVisor(colour = "#0E1116") {
+export function celVisor(colour = "#0F0F10") {
   return new MeshToonMaterial({ color: new Color(colour), gradientMap: toonRamp() });
+}
+
+/** A dark toon body with a cel rim light: one stepped fresnel band in a
+    lighter graphite along the silhouette edge, so a near-black shape on a
+    near-black page still reads (the deep dive's silhouette helmet).
+    The scan mesh's normals are noisy, and a fresnel on them breaks the band
+    into brush strokes. So the rim uses a smoothed normal: the mesh normal
+    blended with the normal of an ellipsoid fitted to the shell (helmet
+    space: 1 unit tall, origin at the chin, the GLB's positions are in those
+    units), and the step is a short smoothstep, never narrower than a pixel
+    (fwidth), so its edge is clean at every size. */
+export function celRim(colour: string, rim = "#3e3e42", width = 0.66) {
+  const m = new MeshToonMaterial({ color: new Color(colour), gradientMap: toonRamp() });
+  m.customProgramCacheKey = () => `s78-rim2-${rim}-${width}`;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uRim = { value: new Color(rim) };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vRimN;")
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        {
+          vec3 s78e = (position - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3);
+          vRimN = normalize(normalMatrix * normalize(mix(normalize(objectNormal), normalize(s78e), 0.6)));
+        }`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uRim;\nvarying vec3 vRimN;")
+      .replace(
+        "#include <opaque_fragment>",
+        `{
+          float s78f = 1.0 - abs(dot(normalize(vRimN), normalize(vViewPosition)));
+          float s78a = max(fwidth(s78f), 0.03);
+          outgoingLight = mix(outgoingLight, uRim, smoothstep(${width.toFixed(3)} - s78a, ${width.toFixed(3)} + s78a, s78f));
+        }
+        #include <opaque_fragment>`,
+      );
+  };
+  return m;
 }
 
 /** One uniform for every outline material: the line width in view units.
@@ -94,10 +133,10 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uLiveryR = { value: livery.right };
     shader.uniforms.uLiveryL = { value: livery.left };
-    shader.uniforms.uBase = { value: new Color("#f2f4f7") };
-    shader.uniforms.uBlue = { value: new Color("#1f6fff") };
-    shader.uniforms.uVisor = { value: new Color("#07090c") };
-    shader.uniforms.uGlint = { value: new Color("#f2f4f7") };
+    shader.uniforms.uBase = { value: new Color("#f5f5f4") };
+    shader.uniforms.uRed = { value: new Color("#e8112d") };
+    shader.uniforms.uVisor = { value: new Color("#080808") };
+    shader.uniforms.uGlint = { value: new Color("#f5f5f4") };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;\nvarying vec3 vHelmN;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHelm = position;\nvHelmN = normal;");
@@ -110,7 +149,7 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
         uniform sampler2D uLiveryR;
         uniform sampler2D uLiveryL;
         uniform vec3 uBase;
-        uniform vec3 uBlue;
+        uniform vec3 uRed;
         uniform vec3 uVisor;
         uniform vec3 uGlint;`,
       )
@@ -123,12 +162,17 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
           float sy = ${f(P.svg.y[1])} - vHelm.y * ${f(P.svg.y[1] - P.svg.y[0])};
           vec2 uv = vec2(sx / ${f(P.svg.w)}, 1.0 - sy / ${f(P.svg.h)});
           vec3 liv = vHelm.x >= 0.0 ? texture2D(uLiveryR, vec2(1.0 - uv.x, uv.y)).rgb : texture2D(uLiveryL, uv).rgb;
-          float side = smoothstep(0.55, 0.8, abs(n.x));
+          /* The side weight uses a smoothed normal (the mesh normal blended
+             with the shell's ellipsoid, as celRim does): on the scan's noisy
+             normals the grid broke into torn patches and flecks where the
+             surface turns to face front. */
+          vec3 s78e = (vHelm - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3);
+          float side = smoothstep(0.55, 0.8, abs(normalize(mix(n, normalize(s78e), 0.75)).x));
           vec3 col = mix(uBase, liv, side);
           float aa = fwidth(vHelm.x) * 1.5;
           float stripe = 1.0 - smoothstep(${f(P.stripe.halfWidth)} - aa, ${f(P.stripe.halfWidth)} + aa, abs(vHelm.x));
           stripe *= smoothstep(0.55, 0.6, vHelm.y) * step(n.y, 0.999) * (1.0 - side);
-          col = mix(col, uBlue, stripe);
+          col = mix(col, uRed, stripe);
           vec2 d = abs(vec2((vHelm.x - ${f(P.visor.x)}) / ${f(P.visor.rx)}, (vHelm.y - ${f(P.visor.y)}) / ${f(P.visor.ry)}));
           float r = pow(pow(d.x, ${f(P.visor.power)}) + pow(d.y, ${f(P.visor.power)}), ${f(1 / P.visor.power)});
           float ra = fwidth(r) * 1.5;

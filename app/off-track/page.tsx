@@ -31,7 +31,12 @@ export default function OffTrack() {
     <main id="main" tabIndex={-1} className="page page--off-track" data-theme="dark">
       <section className="section" data-theme="dark">
         <PageHead
-          title="Off Track"
+          title={
+            /* The home Split's pattern: the first word in Titillium 900, TRACK in Mona Sans. */
+            <>
+              <span className="page-head__display">Off</span> <span className="page-head__sans">Track</span>
+            </>
+          }
           lede={
             <>
               Side projects, homelab, sim racing and the rest. {before}

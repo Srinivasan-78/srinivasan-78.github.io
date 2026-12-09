@@ -15,9 +15,9 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
-const GRAPHITE = "#0e1116";
-const OFFWHITE = "#f2f4f7";
-const BLUE = "#1f6fff";
+const GRAPHITE = "#0f0f10";
+const OFFWHITE = "#f5f5f4";
+const RED = "#e8112d";
 const CHUNKS = join("out", "_next", "static", "chunks");
 
 function fontFaces() {
@@ -48,7 +48,7 @@ const icon = (
 html,body{margin:0;width:${size}px;height:${size}px;background:${GRAPHITE}}
 body{display:grid;place-content:center;justify-items:center;gap:${size * 0.05}px}
 b{font:900 ${size * 0.4}px/0.8 "Titillium Web";letter-spacing:-0.02em;color:${OFFWHITE}}
-i{width:${size * 0.58}px;height:${Math.max(2, size * 0.06)}px;background:${BLUE}}
+i{width:${size * 0.58}px;height:${Math.max(2, size * 0.06)}px;background:${RED}}
 </style><b>S78</b><i></i>`;
 
 const card = `<!doctype html><meta charset="utf-8"><style>${fontFaces()}
@@ -56,8 +56,8 @@ html,body{margin:0;width:1200px;height:630px;background:${GRAPHITE};color:${OFFW
 body{box-sizing:border-box;display:grid;grid-template-rows:auto 1fr auto;padding:64px 72px}
 .mark{font:900 40px/1 "Titillium Web";letter-spacing:-0.02em}
 h1{align-self:end;margin:0;font:900 116px/0.88 "Titillium Web";letter-spacing:-0.02em;text-transform:uppercase}
-p{display:flex;align-items:center;gap:20px;margin:28px 0 0;font:500 34px/1.2 mona;color:#aab1bd}
-p::before{content:"";width:72px;height:8px;background:${BLUE}}
+p{display:flex;align-items:center;gap:20px;margin:28px 0 0;font:500 34px/1.2 mona;color:#b0b0b2}
+p::before{content:"";width:72px;height:8px;background:${RED}}
 </style><div class="mark">S78</div><h1>Srinivasan<br>Vijayaraghavan</h1><p>Site Reliability &amp; AI Engineer</p>`;
 
 /* An .ico that carries PNGs, which every current browser reads. */

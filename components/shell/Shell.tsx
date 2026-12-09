@@ -70,10 +70,36 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       setLenis(lenis);
     }
 
-    const onRevealed = () => unlockScroll("loader");
+    /* A #fragment set aside by BootScript: go there once the page behind
+       the lights is laid out (lights out), then hand the position to
+       Lenis when the page is revealed, so its state agrees. */
+    const w = window as Window & { __s78hash?: string };
+    const pendingHash = w.__s78hash;
+    const toHash = (syncLenis: boolean) => {
+      if (!pendingHash) return;
+      const el = document.getElementById(decodeURIComponent(pendingHash.slice(1)));
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - navHeight();
+      window.scrollTo(0, top);
+      if (syncLenis) getLenis()?.scrollTo(top, { immediate: true, force: true });
+    };
+    /* The address gets its fragment back at once (replaceState never
+       scrolls); only the scroll waits for lights out. */
+    if (pendingHash)
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + pendingHash);
+    const onLightsOut = () => toHash(false);
+    const onRevealed = () => {
+      unlockScroll("loader");
+      toHash(true);
+      w.__s78hash = undefined;
+    };
     if (getShell().loader !== "done") {
       lockScroll("loader");
+      window.addEventListener("s78:lightsout", onLightsOut, { once: true });
       window.addEventListener("s78:revealed", onRevealed, { once: true });
+    } else if (pendingHash) {
+      toHash(true);
+      w.__s78hash = undefined;
     }
 
     let queued = false;
@@ -102,6 +128,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     );
 
     return () => {
+      window.removeEventListener("s78:lightsout", onLightsOut);
       window.removeEventListener("s78:revealed", onRevealed);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -254,15 +281,24 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
       router.prefetch(url.pathname);
     };
 
-    const onPop = () => {
+    /* Capture phase, so this runs before the App Router's own popstate
+       listener. Popping the menu's or an overlay's entry returns to the
+       same URL and route tree, so the router's restore (a full re-render
+       of the route, which made closing the menu with Escape present its
+       next frame ~400 ms late) is skipped. */
+    const onPop = (e: PopStateEvent) => {
       if (getShell().menuOpen) {
+        e.stopImmediatePropagation();
         setShell({ menuOpen: false });
         const href = afterMenu.current;
         afterMenu.current = null;
         if (href) go(href);
         return;
       }
-      if (popOverlay()) return;
+      if (popOverlay()) {
+        e.stopImmediatePropagation();
+        return;
+      }
       /* Back or forward to another page: the visor is already down when
          the page swaps, and lifts the other way. */
       const el = wipe.current;
@@ -276,11 +312,11 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
 
     document.addEventListener("click", onClick, true);
     document.addEventListener("pointerover", onOver, { passive: true });
-    window.addEventListener("popstate", onPop);
+    window.addEventListener("popstate", onPop, { capture: true });
     return () => {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("pointerover", onOver);
-      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("popstate", onPop, { capture: true });
     };
   }, [go, router, uncover]);
 

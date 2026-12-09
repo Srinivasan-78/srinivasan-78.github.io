@@ -91,7 +91,7 @@ export const AUTHORIZATION_COPY = {
   eyebrow: "Work Authorization & Global Mobility",
   heading: "Authorized to work in the US and India.",
   body: "Immediate hire eligibility across two primary tech hubs with zero employer visa sponsorship overhead.",
-  cta: "Discuss a Role →",
+  cta: "Discuss a Role",
   clocksLabel: "Live Operations Clocks:",
   /* Shown with no time yet resolved, before the first client tick. */
   clockPlaceholder: "--:--",

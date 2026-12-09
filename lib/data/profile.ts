@@ -72,8 +72,8 @@ export const FOOTER_LINKS: FooterLink[] = [
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
-  { href: PROFILE.linkedin.url, label: "LinkedIn ↗", external: true },
-  { href: PROFILE.github.url, label: "GitHub ↗", external: true },
+  { href: PROFILE.linkedin.url, label: "LinkedIn", external: true },
+  { href: PROFILE.github.url, label: "GitHub", external: true },
 ];
 
 export const FOOTER_COPY = {
@@ -216,7 +216,7 @@ export const PROJECTS_COPY = {
 
   footerNote: `Built with care by ${PROFILE.name}.`,
   footerExplorePrefix: "Explore all repositories on",
-  footerExploreLink: "GitHub ↗",
+  footerExploreLink: "GitHub",
 } as const;
 
 /** Copy for a single project's dossier page. */
@@ -236,7 +236,7 @@ export const PROJECT_DETAIL_COPY = {
   stackHeading: "Technologies Used",
   noLinksCta: "Ask me about this project",
   noLinksNote: "Internal enterprise or private repository",
-  demoActionLabel: "Open live build ↗",
+  demoActionLabel: "Open live build",
   prevLabel: "Previous Build",
   nextLabel: "Next Build",
   directoryLabel: "Directory",
@@ -267,7 +267,7 @@ export const CERTIFICATIONS_COPY = {
   showingPrefix: "Showing",
   showingSuffix: "verified credentials",
   verifiedIdLabel: "Verified ID",
-  verifyCta: "Verify ↗",
+  verifyCta: "Verify",
   showMoreNoun: "credentials",
   emptyHeadingPrefix: "No certifications found matching",
   emptyBody: "Try searching for “Azure”, “Ansible”, “Chef”, or “Puppet”.",
@@ -318,7 +318,7 @@ export const CONTACT_METHODS: ContactMethod[] = [
     label: "LinkedIn",
     value: PROFILE.linkedin.handle,
     href: PROFILE.linkedin.url,
-    action: "Connect ↗",
+    action: "Connect",
     icon: "linkedin",
     external: true,
   },
@@ -327,7 +327,7 @@ export const CONTACT_METHODS: ContactMethod[] = [
     label: "GitHub",
     value: PROFILE.github.handle,
     href: PROFILE.github.url,
-    action: "Source ↗",
+    action: "Source",
     icon: "github",
     external: true,
   },
@@ -336,7 +336,7 @@ export const CONTACT_METHODS: ContactMethod[] = [
     label: "Website",
     value: PROFILE.website.host,
     href: PROFILE.website.url,
-    action: "Home ↗",
+    action: "Home",
     icon: "globe",
   },
   {
@@ -556,7 +556,7 @@ export const PRIVACY_COPY = {
       heading: "The contact form",
       paragraphs: [
         "The contact form is handled by Formspree, a third-party form service. Nothing is sent while you type. Only when you press Send do the three fields (your name, email address and message) go to Formspree, which forwards them to my email inbox and keeps a copy in its own dashboard.",
-        "Formspree’s own privacy policy is at formspree.io/legal/privacy-policy ↗. If you would rather not use a third-party form at all, email me directly instead.",
+        "Formspree’s own privacy policy is at formspree.io/legal/privacy-policy. If you would rather not use a third-party form at all, email me directly instead.",
       ],
       bullets: [
         { label: "What I do with it:", text: "read it and reply. That is the only purpose." },
@@ -571,7 +571,7 @@ export const PRIVACY_COPY = {
       ],
       links: [
         {
-          label: "formspree.io/legal/privacy-policy ↗",
+          label: "formspree.io/legal/privacy-policy",
           href: "https://formspree.io/legal/privacy-policy",
           external: true,
         },
@@ -580,11 +580,11 @@ export const PRIVACY_COPY = {
     {
       heading: "Hosting and server logs",
       paragraphs: [
-        "The site is hosted on GitHub Pages. Like any web host, GitHub receives the requests your browser makes and may log IP addresses for security and abuse prevention. I have no access to those logs. See GitHub’s privacy statement ↗.",
+        "The site is hosted on GitHub Pages. Like any web host, GitHub receives the requests your browser makes and may log IP addresses for security and abuse prevention. I have no access to those logs. See GitHub’s privacy statement.",
       ],
       links: [
         {
-          label: "GitHub’s privacy statement ↗",
+          label: "GitHub’s privacy statement",
           href: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
           external: true,
         },
@@ -604,7 +604,7 @@ export const PRIVACY_COPY = {
       links: [{ label: PROFILE.email, href: `mailto:${PROFILE.email}` }],
     },
   ] as LegalSection[],
-  crossLink: { label: "Read Terms of Use →", href: "/terms" },
+  crossLink: { label: "Read Terms of Use", href: "/terms" },
 } as const;
 
 export const TERMS_COPY = {
@@ -666,5 +666,5 @@ export const TERMS_COPY = {
       ],
     },
   ] as LegalSection[],
-  crossLink: { label: "Read Privacy Policy →", href: "/privacy" },
+  crossLink: { label: "Read Privacy Policy", href: "/privacy" },
 } as const;

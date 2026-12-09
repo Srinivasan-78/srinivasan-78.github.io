@@ -20,7 +20,8 @@
       same outline); and the project's social card,
       public/img/og/projects/<slug>.png, titled with the project's title.
 
-   `--projects` renders item 3 only; `--only=a,b` limits it to those slugs.
+   `--projects` renders item 3 only; `--only=a,b` limits it to those slugs;
+   `--over` renders item 1 only.
 
    How: scripts/render/entry.ts imports three and lib/hero (the same
    material, model, livery and fit as the site) and is bundled with esbuild
@@ -58,12 +59,13 @@ const MANIFEST = join(ROOT, "lib", "data", "helmetRenders.ts");
 const LIVERY = { width: 800, height: 680, yaw: 1.4, nudge: 24 } as const;
 
 const ONLY_PROJECTS = process.argv.includes("--projects");
+const ONLY_OVER = process.argv.includes("--over");
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length).split(",");
 
 /** Main routes with their own card; home is public/og.png. */
 const ROUTES = ["on-track", "off-track", "calendar", "partners", "pit-wall"] as const;
 
-const C = { graphite: "#0e1116", offwhite: "#f2f4f7", muted: "rgb(242 244 247 / 0.72)", blue: "#1f6fff" };
+const C = { graphite: "#0f0f10", offwhite: "#f5f5f4", muted: "rgb(245 245 244 / 0.72)", red: "#e8112d" };
 
 /* ---------------------------------------------------------------- bundle */
 
@@ -199,7 +201,7 @@ body{position:relative;box-sizing:border-box;padding:64px 72px}
 .text{position:absolute;left:72px;bottom:64px;width:480px}
 h1{margin:0;font:900 120px/0.9 "Titillium Web";letter-spacing:-0.02em;text-transform:uppercase;overflow-wrap:normal}
 .by{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center;margin-top:32px}
-.by::before{content:"";grid-row:1;width:40px;height:4px;background:${C.blue}}
+.by::before{content:"";grid-row:1;width:40px;height:4px;background:${C.red}}
 .name{grid-row:1;margin:0;font:600 30px/1.2 mona;color:${C.offwhite}}
 .role{grid-column:2;margin:6px 0 0;font:500 26px/1.2 mona;color:${C.muted}}
 </style>
@@ -328,11 +330,9 @@ async function main() {
     await render.waitForFunction(() => document.documentElement.dataset.ready === "1").catch(() => {
       throw new Error(`render-helmets: harness did not start\n${errors.join("\n")}`);
     });
-    if (!ONLY_PROJECTS) {
-      await helmetOver(render);
-      await cards(browser, render);
-    }
-    await liveries(browser, render);
+    if (!ONLY_PROJECTS) await helmetOver(render);
+    if (!ONLY_PROJECTS && !ONLY_OVER) await cards(browser, render);
+    if (!ONLY_OVER) await liveries(browser, render);
     if (errors.length) console.warn(`render-helmets: page reported\n${errors.join("\n")}`);
   } finally {
     await browser.close();
@@ -340,8 +340,9 @@ async function main() {
   }
   const size = (f: string) => `${(statSync(f).size / 1024).toFixed(1)} KB`;
   const out = [
-    ...(ONLY_PROJECTS ? [] : [`${OVER}.avif`, `${OVER}.webp`, join(PUBLIC, "og.png"), ...ROUTES.map((r) => join(OG_DIR, `${r}.png`))]),
-    ...projectList().flatMap((p) => [
+    ...(ONLY_PROJECTS ? [] : [`${OVER}.avif`, `${OVER}.webp`]),
+    ...(ONLY_PROJECTS || ONLY_OVER ? [] : [join(PUBLIC, "og.png"), ...ROUTES.map((r) => join(OG_DIR, `${r}.png`))]),
+    ...(ONLY_OVER ? [] : projectList()).flatMap((p) => [
       join(LIVERY_DIR, `${p.slug}.avif`),
       join(LIVERY_DIR, `${p.slug}.webp`),
       join(OG_PROJECTS, `${p.slug}.png`),

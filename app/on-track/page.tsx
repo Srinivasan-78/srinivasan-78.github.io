@@ -53,7 +53,12 @@ export default function OnTrack() {
   return (
     <main id="main" tabIndex={-1} className="page page--on-track" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="On Track" lede={tidy(HOME_COPY.bio)}>
+        <PageHead title={
+            /* The home Split's pattern: the first word in Titillium 900, TRACK in Mona Sans. */
+            <>
+              <span className="page-head__display">On</span> <span className="page-head__sans">Track</span>
+            </>
+          } lede={tidy(HOME_COPY.bio)}>
           <p className="page-head__actions">
             <Btn href={RESUME_HREF} variant="primary" download>
               Download resume

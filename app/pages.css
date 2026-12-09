@@ -29,6 +29,12 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
+/* On Track / Off Track: the home Split's pairing (.split__title), with the
+   first word in Titillium 900 and TRACK in Mona Sans. */
+.page-head__sans {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
 .page-head__lede {
   max-width: 60ch;
   font-size: var(--fs-lg);
@@ -275,6 +281,8 @@
 .cert__verify {
   grid-column: 2;
   grid-row: 1 / span 2;
+  min-width: var(--hit);
+  justify-content: center;
 }
 @media (min-width: 768px) {
   .certs__year {
@@ -409,16 +417,9 @@
   border-radius: var(--r-min);
   background: var(--text);
 }
-/* The data tables are for screen readers; the outline and the chart carry
-   the same data for everyone else. */
-.chart__table {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+/* The data tables are for screen readers (each sits in an .sr-only div,
+   since a table ignores width: 1px); the outline and the chart carry the
+   same data for everyone else. */
 .chart__todo {
   max-width: 52ch;
   padding: var(--s-6);
@@ -662,31 +663,104 @@
   padding: 0;
   list-style: none;
 }
+.project-head__links .link {
+  gap: var(--s-1);
+}
 .project-head__helmet {
   width: min(24rem, 80%);
   height: auto;
   aspect-ratio: 400 / 340;
   justify-self: center;
 }
+/* HelmetArt's <picture> is display: contents, so its <source> would take
+   the grid's second column and push the helmet under the text. */
+.project-head__grid source {
+  display: none;
+}
 @media (min-width: 1024px) {
   .project-head__grid {
     grid-template-columns: 7fr 5fr;
   }
 }
+/* Prose on project pages sets about 68 characters a line (50ch: Mona's
+   "0" is wider than its average letter). Every block starts on the
+   heading's edge: no list indents. */
 .project-body__overview {
-  max-width: var(--measure);
+  max-width: 50ch;
   font-size: var(--fs-md);
 }
 .page .project-body + .project-body {
   padding-top: 0;
 }
+.project-built {
+  display: grid;
+  gap: var(--s-8);
+  align-items: start;
+}
+.project-built__figs {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.project-built__steps {
+  max-width: 50ch;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.project-built__steps li {
+  counter-increment: step;
+}
+.project-built__steps strong::before {
+  content: counter(step, decimal-leading-zero);
+  margin-right: var(--s-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
 .notes {
   display: grid;
-  gap: var(--s-4);
-  max-width: var(--measure);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s-6) var(--s-12);
   margin: 0;
-  padding-left: 1.25em;
+  padding: 0;
+  list-style: none;
   color: var(--text-muted);
+}
+.notes li {
+  max-width: 50ch;
+  padding-top: var(--s-4);
+  box-shadow: inset 0 1px var(--line);
+}
+/* Wide: two columns. The reading column on the left, and on the right the
+   things that sit beside it: the stack beside the overview, the diagram
+   (held in view while the steps scroll) beside the steps. */
+@media (min-width: 1280px) {
+  .page .section.band.project-overview {
+    grid-template-columns: minmax(0, 50ch) minmax(0, 1fr);
+    column-gap: var(--s-16);
+  }
+  .project-overview > h2 {
+    grid-column: 1 / -1;
+  }
+  .project-overview__stack {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .project-built {
+    grid-template-columns: minmax(0, 50ch) minmax(0, 1fr);
+    column-gap: var(--s-12);
+  }
+  .project-built__steps {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .project-built__figs {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-6));
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 .page .project-nav {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -827,11 +901,21 @@
   display: grid;
   gap: var(--s-6);
 }
-/* The monitors arrive after a fetch and are several screens tall. Holding
-   a screen's height while they load keeps the footer below the fold, so it
-   never jumps up and back down (CLS). */
-.pitwall-wrap {
-  min-height: 100svh;
+/* The monitors arrive after a fetch and are several screens tall. While
+   the file is being read the wall shows one dark monitor that holds the
+   space, so the footer stays below the fold and never jumps up and back
+   down (CLS); the monitors replace it. With no telemetry, or a failed
+   read, there is nothing to hold space for: the message stands alone. */
+.pitwall-wrap:has(> [data-state="loading"])::before {
+  content: "";
+  order: 1;
+  min-height: max(18rem, 100svh - 32rem);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pitwall-wrap > .pitwall__note {
+  order: 2;
 }
 .pitwall__build {
   display: flex;
@@ -886,7 +970,7 @@
   fill: var(--text);
 }
 .monitor[data-within] .monitor__fill {
-  fill: var(--blue);
+  fill: var(--red);
 }
 .monitor__status {
   font-size: var(--fs-xs);
@@ -901,7 +985,7 @@
   box-shadow: inset 0 0 0 1.5px var(--text-muted);
 }
 .monitor[data-within] .monitor__dot {
-  background: var(--blue);
+  background: var(--red);
   box-shadow: none;
 }
 .pitwall__scroll {

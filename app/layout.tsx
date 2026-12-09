@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   /* Graphite, the ground of the loader and the hero. Pinch-zoom is never
      blocked: no maximum-scale, no user-scalable. `cover` lets the safe-area
      insets apply under the notch and the home indicator. */
-  themeColor: "#0e1116",
+  themeColor: "#0f0f10",
   viewportFit: "cover",
 };
 
@@ -114,6 +114,8 @@ const jsonLd = {
    data stays out of the client bundle. A screenshot that has not been
    captured yet is a labelled placeholder column. */
 const MENU_IMAGES = imagesFor("menu")
+  /* Three real screenshots, so the column reads as one set. */
+  .filter((image) => image.kind === "screenshot" && !image.pending)
   .slice(0, 3)
   .map((image) => ({
     id: image.id,

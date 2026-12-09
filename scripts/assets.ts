@@ -34,7 +34,7 @@ for (const project of PROJECTS) {
   parts.forEach((_, i) => {
     const name = parts.length > 1 ? `${project.slug}-${i + 1}` : project.slug;
     /* As a standalone file there is no page colour to inherit. */
-    write(`public/img/diagrams/${name}.svg`, diagramSvg(project, i).replace("<svg ", '<svg color="#0e1116" '));
+    write(`public/img/diagrams/${name}.svg`, diagramSvg(project, i).replace("<svg ", '<svg color="#0f0f10" '));
   });
 }
 
@@ -48,7 +48,7 @@ for (const [key, text] of Object.entries(SIGNATURE_VARIANTS)) {
   const { d } = signaturePath(text);
   write(
     `public/img/signature-${key}.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" fill="none" role="img" aria-label="Signature placeholder: ${text}"><path d="${d}" stroke="#0e1116" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" fill="none" role="img" aria-label="Signature placeholder: ${text}"><path d="${d}" stroke="#0f0f10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   );
 }
 

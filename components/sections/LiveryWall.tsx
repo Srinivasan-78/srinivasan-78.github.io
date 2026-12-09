@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Flip } from "gsap/Flip";
@@ -20,7 +20,11 @@ import { useModal } from "@/lib/shell/useModal";
    - Select: a drawer (a bottom sheet on phones) with the explanation,
      stack, stats, links and the full diagram. It owns one history entry.
    - The helmet flies from the card to the drawer header on an arc.
-   - Year filter: GSAP Flip glides what stays and fades what leaves.
+   - Year filter: GSAP Flip glides what stays and fades what leaves. It
+     shows only when the projects span two or more real years (a
+     TODO(srini) placeholder year doesn't count): one year is a dead control.
+   - phoneLimit: on a phone (≤ 600 px) only the first n cards show; the
+     page's "See the full garage" link follows. Wider screens show all.
 
    Also used on /off-track with every project, grouped. */
 
@@ -47,7 +51,45 @@ export type WallProject = {
 const OVERLAY = "drawer";
 const CELLS = { cols: 12, rows: 10 };
 
-export default function LiveryWall({ projects, filter = true }: { projects: WallProject[]; filter?: boolean }) {
+/* The server's span pattern (lib/wall.ts) can end on a short row: 14 cards
+   leave one 4-wide card beside an empty band. Walk the twelve-column rows
+   the way auto-placement does (the featured card holds 6 columns of two
+   rows) and close the last one: a lone card joins the row above and the
+   row splits evenly; two or more cards widen to fill it. If no even split
+   exists, the lone card is centred. Runs on the visible cards, so the year
+   filter closes its rows too. */
+function closeRows(list: WallProject[]): Map<string, { span: number; start?: number }> {
+  const out = new Map(list.map((p) => [p.slug, { span: p.featured ? 6 : p.span } as { span: number; start?: number }]));
+  const rows: WallProject[][] = [];
+  const used: number[] = [];
+  let r = 0;
+  for (const p of list) {
+    const span = out.get(p.slug)!.span;
+    while ((used[r] ?? 0) + span > 12) r++;
+    (rows[r] ??= []).push(p);
+    used[r] = (used[r] ?? 0) + span;
+    if (p.featured) used[r + 1] = (used[r + 1] ?? 0) + span;
+  }
+  const last = rows.length - 1;
+  const tail = rows[last] ?? [];
+  if (!tail.length || used[last] >= 12 || tail.some((p) => p.featured) || used[last] !== tail.reduce((s, p) => s + out.get(p.slug)!.span, 0)) return out;
+  const above = rows[last - 1] ?? [];
+  const even = (cards: WallProject[]) => cards.forEach((p) => (out.get(p.slug)!.span = 12 / cards.length));
+  if (tail.length > 1 && 12 % tail.length === 0) even(tail);
+  else if (tail.length === 1 && above.length && !above.some((p) => p.featured) && 12 % (above.length + 1) === 0) even([...above, ...tail]);
+  else if (tail.length === 1) out.get(tail[0].slug)!.start = (12 - used[last]) / 2 + 1;
+  return out;
+}
+
+export default function LiveryWall({
+  projects,
+  filter = true,
+  phoneLimit,
+}: {
+  projects: WallProject[];
+  filter?: boolean;
+  phoneLimit?: number;
+}) {
   const grid = useRef<HTMLUListElement>(null);
   const panel = useRef<HTMLElement>(null);
   const flip = useRef<ReturnType<typeof Flip.getState> | null>(null);
@@ -60,6 +102,13 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
 
   const years = [...new Set(projects.flatMap((p) => (typeof p.year === "number" ? [p.year] : [])))].sort((a, b) => b - a);
   const visible = projects.filter((p) => year === "all" || p.year === year);
+  const layout = closeRows(visible);
+  /* Tablet (768–1023 px) is a 6-column grid: a featured card takes a row,
+     the others pair up. If the run of cards after the last featured one is
+     odd, the last card would sit alone beside an empty half row: it becomes
+     a centred coda instead. */
+  const lastFeatured = visible.map((p) => Boolean(p.featured)).lastIndexOf(true);
+  const tabletCoda = (visible.length - 1 - lastFeatured) % 2 === 1 ? visible[visible.length - 1]?.slug : undefined;
   const index = visible.findIndex((p) => p.slug === slug);
   const project = index >= 0 ? visible[index] : null;
 
@@ -129,11 +178,16 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
 
   /* --- Drawer --- */
   const open = (next: string, from: HTMLElement) => {
+    /* Measured now (the flight starts from where the card is), but the
+       drawer itself renders in a transition: rendering it inside the click
+       held the next paint for 240–310 ms (INP budget 200). */
     flight.current = from.querySelector(".lcard__livery")?.getBoundingClientRect() ?? null;
-    setDir(0);
-    setSlug(next);
-    setShown(true);
     openOverlay(OVERLAY, () => setShown(false));
+    startTransition(() => {
+      setDir(0);
+      setSlug(next);
+      setShown(true);
+    });
   };
   const close = useCallback(() => dismissOverlay(OVERLAY), []);
   const step = (delta: 1 | -1) => {
@@ -237,7 +291,7 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
 
   return (
     <>
-      {filter && years.length ? (
+      {filter && years.length >= 2 ? (
         <div className="wall__filter" role="group" aria-label="Filter projects by year">
           {(["all", ...years] as const).map((y) => (
             <button key={y} type="button" className="tab" data-text={y === "all" ? "All" : y} data-on={year === y || undefined} aria-pressed={year === y} onClick={() => pick(y)}>
@@ -264,8 +318,10 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
             data-flip-id={p.slug}
             data-featured={p.featured || undefined}
             data-offset={p.offset || undefined}
+            data-more={(phoneLimit !== undefined && visible.indexOf(p) >= phoneLimit) || undefined}
+            data-coda={p.slug === tabletCoda || undefined}
             data-face="livery"
-            style={{ "--span": p.span, display: year === "all" || p.year === year ? undefined : "none" } as CSSProperties}
+            style={{ "--span": layout.get(p.slug)?.span ?? p.span, "--start": layout.get(p.slug)?.start, display: year === "all" || p.year === year ? undefined : "none" } as CSSProperties}
           >
             <button
               type="button"
@@ -294,14 +350,18 @@ export default function LiveryWall({ projects, filter = true }: { projects: Wall
                 <span className={hasHelmetRender(p.slug) ? "lcard__art lcard__art--render" : "lcard__art"}>
                   {/* The first row loads at once; the title is the card's text. */}
                   <HelmetArt slug={p.slug} className="lcard__livery" lazy={i >= 2} />
-                  <span className="lcard__diagram" aria-hidden="true">
-                    {p.steps.slice(0, 6).map((s, i) => (
-                      <span key={s.label}>
-                        <b>{String(i + 1).padStart(2, "0")}</b> {s.label}
-                      </span>
-                    ))}
-                  </span>
+                  <span className="lcard__diagram" aria-hidden="true" />
                   <span className="lcard__pixels" aria-hidden="true" />
+                </span>
+                {/* The steps sit over the art, not inside its mask, so the
+                    helmet's curve never cuts a line of text. */}
+                <span className="lcard__steps" aria-hidden="true">
+                  {p.steps.slice(0, 6).map((s, i) => (
+                    <span key={s.label}>
+                      <b>{String(i + 1).padStart(2, "0")}</b>
+                      <span>{s.label}</span>
+                    </span>
+                  ))}
                 </span>
               </span>
               <span className="lcard__meta">

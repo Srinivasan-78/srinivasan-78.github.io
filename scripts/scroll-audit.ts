@@ -10,11 +10,11 @@
      stages (hero, track, helmet dive, pit stop), which hold on purpose
    - text that never reaches full opacity while it is on screen
    - a blank WebGL canvas at the top of the home page (3D path)
-   - blue (within ΔE 10 of #1F6FFF) over 2% of a desktop viewport (§7), or
+   - red (within ΔE 10 of #E8112D) over 2% of a desktop viewport (§7), or
      over 2.5% of a phone viewport. The phone figure is a deviation from
      the brief, recorded in BUILD_STATE.md: at 390×844 one primary button
      with a three-word label ("Rejoin the track") is already 2.2% on its
-     own, and it is the only blue on screen.
+     own, and it is the only red on screen.
    - a centred paragraph over three lines (§7)
    - sideways scroll, and any page error
 
@@ -57,17 +57,17 @@ function lab(r: number, g: number, b: number): [number, number, number] {
   const z = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883);
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
-const BLUE = lab(0x1f, 0x6f, 0xff);
+const RED = lab(0xe8, 0x11, 0x2d);
 
 async function measure(png: Buffer) {
   const { data, info } = await sharp(png).resize({ width: 180 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  let blue = 0;
+  let red = 0;
   for (let i = 0; i < data.length; i += 3) {
     const [l, a, b] = lab(data[i], data[i + 1], data[i + 2]);
-    if (Math.hypot(l - BLUE[0], a - BLUE[1], b - BLUE[2]) <= 10) blue++;
+    if (Math.hypot(l - RED[0], a - RED[1], b - RED[2]) <= 10) red++;
   }
   const small = await sharp(png).resize({ width: 96 }).greyscale().raw().toBuffer();
-  return { accent: blue / (info.width * info.height), small };
+  return { accent: red / (info.width * info.height), small };
 }
 
 /** The share of pixels that differ between two downscaled frames. */
@@ -135,7 +135,7 @@ async function walk(browser: Browser, base: string, path: string, form: (typeof 
     const png = await page.screenshot({ type: "png" });
     const { accent, small } = await measure(png);
     maxAccent = Math.max(maxAccent, accent);
-    if (accent > form.accentMax) failures.push(`blue covers ${(accent * 100).toFixed(1)}% of the viewport at ${y}px`);
+    if (accent > form.accentMax) failures.push(`red covers ${(accent * 100).toFixed(1)}% of the viewport at ${y}px`);
     if (y === 0 && path === "/" && !form.mobile && meta.canvas) {
       const { stdev } = (await sharp(png).extract({ left: 360, top: 100, width: 720, height: 500 }).greyscale().stats()).channels[0];
       if (stdev < 4) failures.push("the WebGL canvas is blank at the top of the page");
@@ -182,13 +182,13 @@ async function main() {
       walks++;
       steps += result.steps;
       failed += result.failures.length;
-      console.log(`${result.failures.length ? "FAIL" : "ok  "} ${form.name.padEnd(7)} ${path.padEnd(24)} ${String(result.steps).padStart(3)} steps, blue ≤ ${(result.accent * 100).toFixed(2)}%`);
+      console.log(`${result.failures.length ? "FAIL" : "ok  "} ${form.name.padEnd(7)} ${path.padEnd(24)} ${String(result.steps).padStart(3)} steps, red ≤ ${(result.accent * 100).toFixed(2)}%`);
       for (const failure of [...new Set(result.failures)]) console.log(`       ${failure}`);
     }
   }
   await browser.close();
   close();
-  const detail = failed ? `${failed} findings over ${steps} steps on ${walks} page walks.` : `${steps} steps on ${walks} page walks, no dead scroll, dim text or excess blue. Pixel contrast is not sampled yet.`;
+  const detail = failed ? `${failed} findings over ${steps} steps on ${walks} page walks.` : `${steps} steps on ${walks} page walks, no dead scroll, dim text or excess red. Pixel contrast is not sampled yet.`;
   if (!only.length) writeFileSync(join(".cache", "scroll-audit.json"), `${JSON.stringify({ ok: failed === 0, detail }, null, 2)}\n`);
   console.log(`scroll-audit: ${detail} Contact sheets in ${DIR}.`);
   process.exit(failed ? 1 : 0);

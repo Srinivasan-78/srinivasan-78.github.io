@@ -84,6 +84,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   <li>
                     <a className="link" href={p.repo.href} target="_blank" rel="noopener noreferrer">
                       {p.repo.label}
+                      <Icon name="arrowUpRight" size={16} />
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
@@ -92,6 +93,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   <li key={l.url}>
                     <a className="link" href={l.url} target="_blank" rel="noopener noreferrer">
                       {tidy(l.label)}
+                      <Icon name="arrowUpRight" size={16} />
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
@@ -115,12 +117,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <section className="section project-body band" data-theme="dark" aria-labelledby="overview-title">
+        <section className="section project-body project-overview band" data-theme="dark" aria-labelledby="overview-title">
           <h2 className="h-sub" id="overview-title">
             Overview
           </h2>
           <p className="project-body__overview">{p.overview}</p>
-          <ul className="tags" aria-label="Stack">
+          <ul className="tags project-overview__stack" aria-label="Stack">
             {p.stack.map((s) => (
               <li key={s} className="tag">
                 {s}
@@ -133,17 +135,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <h2 className="h-section" id="built-title" data-reveal>
             How it is built
           </h2>
-          {p.diagrams.map((svg, i) => (
-            <div key={i} className="diagram" dangerouslySetInnerHTML={{ __html: svg }} />
-          ))}
-          <ol className="steps">
-            {p.steps.map((s) => (
-              <li key={s.label}>
-                <strong>{s.label}</strong>
-                <span>{s.body}</span>
-              </li>
-            ))}
-          </ol>
+          {/* Narrow: the diagram, then the steps. Wide (app/pages.css): the
+              steps read down the left at a prose measure while the diagram
+              holds still in the right column. */}
+          <div className="project-built">
+            {p.diagrams.length ? (
+              <div className="project-built__figs">
+                {p.diagrams.map((svg, i) => (
+                  <div key={i} className="diagram" dangerouslySetInnerHTML={{ __html: svg }} />
+                ))}
+              </div>
+            ) : null}
+            <ol className="steps project-built__steps">
+              {p.steps.map((s) => (
+                <li key={s.label}>
+                  <strong>{s.label}</strong>
+                  <span>{s.body}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         {source.highlights.length ? (

@@ -9,12 +9,12 @@ import { NAV_ITEMS, SOCIALS } from "@/lib/nav";
    helmet, with contact seen through the visor like a HUD.
 
    The panel's top edge is the visor aperture (a clip-path; SVG-shaped
-   surfaces are exempt from the radius rules). This is the 2D path's flat
-   visor frame on both paths for now: the WebGL helmet interior (padding
-   and visor edge, 6 px depth-of-field) needs the fitted helmet and is a
-   Part B task.
+   surfaces are exempt from the radius rules): the 2D path's flat visor
+   frame. On the WebGL path the helmet interior (lib/hero/interior.ts:
+   padding and visor rim) frames #visor-anchor, the box around the contact
+   content, and html.interior-live retires the flat frame (app/home.css).
 
-   Blue here: the availability dot, the two region dots and the Send
+   Red here: the availability dot, the two region dots and the Send
    button (§14). Nothing else. No phone number, and "India" only. */
 const REGIONS = ["US", "India"];
 const MORE = [
@@ -27,6 +27,7 @@ export default function Footer() {
   return (
     <footer className="footer has-contours" id="contact" data-theme="dark" aria-labelledby="footer-title">
       <div className="footer__visor">
+        <div id="visor-anchor" aria-hidden="true" />
         <div className="footer__grid">
           <div className="footer__lead">
             <h2 className="footer__title" id="footer-title" data-reveal>
@@ -38,7 +39,17 @@ export default function Footer() {
               Open to SRE &amp; AI roles
             </p>
             <p className="footer__email">
-              <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+              {/* The address and its copy button read as one unit: the
+                  type steps down so both fit on one line, and where they
+                  cannot (a very narrow phone) the address breaks before
+                  the "@" and nowhere else, with the button kept beside the
+                  domain (app/home.css .footer__email). */}
+              <a href={`mailto:${PROFILE.email}`}>
+                {PROFILE.email.split("@")[0]}
+                <wbr />@{PROFILE.email.split("@")[1]}
+              </a>
+              {/* A word joiner: no break between the address and the button. */}
+              {"⁠"}
               <CopyEmail email={PROFILE.email} />
             </p>
             <div className="regions">
