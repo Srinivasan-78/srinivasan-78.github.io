@@ -11,6 +11,7 @@
     "audit": "tsx scripts/audit-tells.ts",
     "links": "tsx scripts/link-check.ts",
     "scroll-audit": "tsx scripts/scroll-audit.ts",
+    "motion-frames": "tsx scripts/motion-frames.ts",
     "lighthouse": "tsx scripts/lighthouse.ts",
     "traces": "tsx scripts/traces.ts",
     "typecheck": "tsc --noEmit",
