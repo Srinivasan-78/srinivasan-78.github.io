@@ -9,7 +9,10 @@
    The menu keeps its own entry in Shell.tsx; everything else goes through
    here. Shell's popstate handler calls popOverlay(). */
 
-type Entry = { id: string; close: () => void };
+/* leaving: history.back() has been asked for and its popstate is still to
+   come. A second Esc (or a double-clicked close) in that gap must not go
+   back again, or it leaves the page instead of closing the overlay. */
+type Entry = { id: string; close: () => void; leaving?: boolean };
 const stack: Entry[] = [];
 
 export const overlayDepth = () => stack.length;
@@ -22,7 +25,10 @@ export function openOverlay(id: string, close: () => void) {
 
 /** The overlay's own close button or Esc: pop its entry; popstate closes it. */
 export function dismissOverlay(id: string) {
-  if (stack.at(-1)?.id === id) window.history.back();
+  const top = stack.at(-1);
+  if (top?.id !== id || top.leaving) return;
+  top.leaving = true;
+  window.history.back();
 }
 
 /** popstate: close the top overlay. True when one was open. */

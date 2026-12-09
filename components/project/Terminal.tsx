@@ -38,7 +38,9 @@ export default function Terminal({ entry }: { entry: ReadmeEntry }) {
           </a>
         </span>
       </figcaption>
-      <div className="term__body">
+      {/* A long command scrolls sideways on a phone: the region takes
+          focus so the keyboard can scroll it too (WCAG 2.1.1). */}
+      <div className="term__body" tabIndex={0} role="region" aria-label={`Commands from the ${source} README`}>
         {entry.blocks.map((b, i) => (
           <pre key={i} className="term__block">
             {b.heading && b.heading !== entry.blocks[i - 1]?.heading ? <span className="term__heading"># {b.heading}</span> : null}

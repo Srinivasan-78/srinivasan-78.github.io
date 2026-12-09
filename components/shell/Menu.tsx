@@ -39,7 +39,9 @@ export default function Menu({ open, onClose, images }: Props) {
     const rm = prefersReducedMotion();
     if (open) {
       hiss(1, 0.16, 1800); /* radio squelch */
-      returnFocus.current = document.activeElement as HTMLElement | null;
+      /* Reopened mid-close, focus is still on a menu link: keep the
+         original opener as the place to return to. */
+      if (!el.contains(document.activeElement)) returnFocus.current = document.activeElement as HTMLElement | null;
       /* Reopened while still closing: carry on from where it is. */
       const midClose = !el.hidden && Number(gsap.getProperty(el, "opacity")) > 0;
       el.hidden = false;

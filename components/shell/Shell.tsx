@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
@@ -51,7 +51,14 @@ function navHeight() {
    visor. No View Transitions or reduced motion: the visor, as before. */
 const HELMET_PAGE = /^\/projects\/([^/]+)\/$/;
 type VTDocument = Document & { startViewTransition: (cb: () => Promise<void>) => { finished: Promise<void> } };
-const canMorph = () => "startViewTransition" in document && !prefersReducedMotion();
+/* The browser holds the old frame while it captures it and the new route
+   commits. Past this, the morph reads as an ignored click: a device that
+   held one that long takes the visor from then on (memory only). */
+const MORPH_HOLD_MS = 250;
+let slowMorph = false;
+/** The source helmet's lift on the click, before the capture. */
+const LIFT_S = 0.1;
+const canMorph = () => "startViewTransition" in document && !prefersReducedMotion() && !slowMorph;
 /** The element now carrying the view-transition-name helmet-<slug>, if any
     (two at once would cancel the transition, so the name lives on one
     element per page: the drawer's thumb, or the project page's head). */
@@ -235,19 +242,31 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
      held as a snapshot; land() sets the new page up once it is in (the
      route effect below calls it in place of lifting the visor), and the
      browser then animates between the two. --- */
-  const morph = useCallback((swap: () => void, land: () => void) => {
+  const morph = useCallback((slug: string, swap: () => void, land: () => void) => {
+    /* No frames run while the old one is held (rAF waits), so the new
+       page is handed over as soon as it is in, once its helmet is decoded
+       (the same file as the source, so cached; 150 ms at most). */
     const arrival = new Promise<void>((resolve) => {
       arrived.current = () => {
         land();
-        requestAnimationFrame(() => resolve());
+        const img = named(slug);
+        const decoded = img instanceof HTMLImageElement ? img.decode().catch(() => undefined) : undefined;
+        void Promise.race([decoded, new Promise<void>((r) => window.setTimeout(r, 150))]).then(() => resolve());
       };
     });
+    const start = performance.now();
     const vt = (document as VTDocument).startViewTransition(async () => {
       swap();
       /* The page is prefetched; if it does not arrive, let go anyway. */
       await Promise.race([arrival, new Promise<void>((r) => window.setTimeout(r, 1500))]);
       arrived.current = null;
     });
+    vt.ready.then(
+      () => {
+        if (performance.now() - start > MORPH_HOLD_MS) slowMorph = true;
+      },
+      () => (slowMorph = true),
+    );
     return vt.finished.catch(() => undefined);
   }, []);
 
@@ -263,6 +282,11 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     }
     getLenis()?.resize();
     ScrollTrigger.refresh();
+    /* Focus follows the route (§16): the clicked link has left the
+       document, so focus would fall back to <body>. The new page's <main>
+       (tabIndex -1) takes it without scrolling, so the next Tab starts in
+       the page and a screen reader reads from its top. */
+    document.getElementById("main")?.focus({ preventScroll: true });
     if (arrived.current) {
       /* A helmet morph is waiting for this page: no visor. */
       const settle = arrived.current;
@@ -314,18 +338,32 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
            helmet-<slug> (the drawer's thumb) travels into the project
            page's head art, which carries the same name; the rest of the
            page crossfades and the head's title rises (enterPage). */
+        if (gsap.isTweening(source)) return; /* already lifting */
         morphed.current = { slug, from: window.location.pathname };
-        void morph(
-          () => {
-            if (fromOverlay) dropOverlays();
-            if (fromOverlay) router.replace(href);
-            else router.push(href);
-          },
-          () => {
-            getLenis()?.scrollTo(0, { immediate: true, force: true });
-            enterPage();
-          },
-        );
+        /* The click answers in its own frame: the helmet lifts (≤ 100 ms),
+           and the transition captures it lifted, so the flight carries on
+           from there. */
+        gsap.to(source, {
+          y: -6,
+          scale: 1.04,
+          duration: LIFT_S,
+          ease: "brand-out",
+          onComplete: () =>
+            void morph(
+              slug,
+              /* One render: the drawer's close rides the route change. */
+              () =>
+                startTransition(() => {
+                  if (fromOverlay) dropOverlays();
+                  if (fromOverlay) router.replace(href);
+                  else router.push(href);
+                }),
+              () => {
+                getLenis()?.scrollTo(0, { immediate: true, force: true });
+                enterPage();
+              },
+            ),
+        });
         return;
       }
       if (fromOverlay) dropOverlays();
@@ -385,6 +423,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
         });
         let card: HTMLElement | undefined;
         void morph(
+          m.slug,
           () => router.replace(window.location.pathname + window.location.search, { scroll: false }),
           () => {
             card = [...document.querySelectorAll<HTMLElement>(`.lcard[data-flip-id="${m.slug}"] .lcard__livery`)].find((el) => el.getClientRects().length > 0);

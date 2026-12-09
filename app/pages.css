@@ -178,6 +178,105 @@
   color: var(--text-muted);
 }
 
+/* Numbered section heads (components/ui/SectionHead.tsx): the section's
+   place on the page, the heading, and a deep link that copies itself.
+   The number sits on the heading's baseline, in the muted role. */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.sec-head__n {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.sec-head__title {
+  min-width: 0;
+}
+.sec-link {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+  transition:
+    color var(--d-ui) var(--ease-out),
+    opacity var(--d-ui) var(--ease-out);
+}
+.sec-link[data-copied] {
+  color: var(--text);
+}
+.sec-link__done {
+  position: absolute;
+  left: 100%;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.sec-link:active {
+  opacity: 0.7;
+}
+/* With a fine pointer the link waits for the heading to be hovered (it is
+   always there for keyboard focus and for touch). */
+@media (hover: hover) and (pointer: fine) {
+  .sec-link {
+    opacity: 0;
+  }
+  :is(.sec-head, .round__title):hover .sec-link,
+  .sec-link:focus-visible,
+  .sec-link[data-copied] {
+    opacity: 1;
+  }
+  .sec-link:hover {
+    color: var(--text);
+  }
+}
+/* The rail: on wide screens the section's number and name stand upright
+   in the left gutter and stay while the section is on screen (sticky, no
+   script). The rail is as tall as its longest label, so it stops at the
+   end of its own section and never runs into the next one's; a negative
+   margin of that height plus the band's row gap takes it out of the
+   section's grid flow. */
+.sec-rail {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .page .section.band > .sec-rail {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-8));
+    display: flex;
+    justify-content: center;
+    width: var(--gutter);
+    height: var(--s-48);
+    margin: 0 0 calc(-1 * var(--s-48) - var(--s-8)) calc(-1 * var(--gutter));
+  }
+  .sec-rail__label {
+    display: flex;
+    flex: none;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--track-caps);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-muted);
+    writing-mode: vertical-rl;
+  }
+  .sec-rail__n {
+    color: var(--text);
+  }
+}
+
 /* Disclosures ("More", the full recommendation). The one permitted layout
    animation (§7): height to auto, where the browser can interpolate it;
    elsewhere they open at once. */
@@ -277,6 +376,92 @@
 .company__role {
   font-size: var(--fs-lg);
   font-weight: 600;
+}
+/* Narrow: the role on its own line, its stint and length together under it. */
+@media (max-width: 767.98px) {
+  .company__roles li {
+    column-gap: var(--s-1);
+  }
+  .company__role {
+    flex-basis: 100%;
+  }
+}
+/* Wide: the roles read as a timing sheet, role, stint and length in
+   columns that line up from one role to the next (subgrid). */
+@media (min-width: 768px) {
+  .company__roles {
+    grid-template-columns: repeat(3, max-content);
+    column-gap: var(--s-8);
+  }
+  .company__roles li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .company__sep {
+    display: none;
+  }
+}
+/* The page index under the head: the six sections as sector boxes, each
+   one a jump to its section. */
+.toc {
+  padding-bottom: var(--group-y);
+}
+.toc__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-height: var(--hit);
+  padding-block: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: inset 0 1px var(--line);
+  transition: box-shadow var(--d-ui) var(--ease-out);
+}
+.toc__n {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.toc__link:active {
+  opacity: 0.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toc__link:hover {
+    box-shadow: inset 0 2px var(--text);
+  }
+}
+@media (min-width: 768px) {
+  .toc__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .toc__list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* Each race report carries its place in the company's list, like a car
+   number: small, muted, on the title's baseline. */
+.report__n {
+  display: inline-block;
+  min-width: 2.5ch;
+  margin-right: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text-muted);
 }
 .company__note {
   color: var(--text-muted);
@@ -745,6 +930,39 @@
   font-family: var(--font-sans);
   text-transform: none;
 }
+/* The round number is the calendar's big figure; "Round" is its label. */
+.round__word {
+  font-size: var(--fs-sm);
+  letter-spacing: var(--track-caps);
+}
+.round__num {
+  font-size: var(--fs-3xl);
+  font-weight: 900;
+  line-height: 1;
+}
+.round__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+/* On touch, twelve copy buttons down the calendar are noise: the rounds
+   keep their anchors, and the link shows with a fine pointer only. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .round__title .sec-link {
+    display: none;
+  }
+}
+/* A date still to be confirmed: the TODO(srini) note in full, quiet, in a
+   dashed outline (a gap to fill, not a date), wrapping at a short measure. */
+.round__date--todo {
+  max-width: 32ch;
+  padding: var(--s-1) var(--s-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-control);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
 /* The round's circuit (components/rive/TrackGlyph.tsx) and its name: a
    fact from the dataset, small, under the outline (beside it on phones). */
 .round__track {
@@ -852,6 +1070,10 @@
     text-align: right;
     white-space: nowrap;
   }
+  .round__body > .round__date--todo {
+    text-align: left;
+    white-space: normal;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -892,6 +1114,37 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.pitem__role {
+  font-weight: 600;
+}
+/* An upstream change's facts from its host (state, date opened, the
+   change's own number) as a spec line: label over value, values in the
+   text colour, so they read as data and not as more tags. */
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-8);
+  margin: 0;
+  padding-block: var(--s-3);
+  box-shadow:
+    inset 0 1px var(--line),
+    inset 0 -1px var(--line);
+}
+.spec div {
+  display: grid;
+  gap: var(--s-1);
+}
+.spec dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.spec dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1;
 }
 @media (min-width: 1024px) {
   .pitem {
@@ -1210,6 +1463,21 @@
 .pitwall-wrap > .pitwall__note {
   order: 2;
 }
+/* No telemetry for this build: the wall shows one monitor that is
+   switched off, with the message on its glass, rather than a stray line
+   of text over empty graphite. */
+.pitwall-wrap > [data-state="empty"] {
+  display: grid;
+  align-content: center;
+  gap: var(--s-4);
+  max-width: none;
+  min-height: var(--s-48);
+  padding: var(--s-8);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-muted);
+}
 .pitwall__build {
   display: flex;
   flex-wrap: wrap;
@@ -1417,6 +1685,9 @@
   .page-head__actions,
   .more__summary,
   .telemetry,
+  .toc,
+  .sec-rail,
+  .sec-link,
   .rv-line::after {
     display: none !important;
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
+import SectionHead from "@/components/ui/SectionHead";
 import { ROLE_HISTORY, tenureLabel, type ExperienceCompany } from "@/lib/data/experience";
 import { upstreamChange } from "@/lib/github";
 import { CONTRIBUTIONS, changeRef } from "@/lib/projects";
@@ -38,10 +39,8 @@ export default function Crew() {
         />
       </section>
 
-      <section className="section band partners-list" data-theme="dark" aria-labelledby="teams-title">
-        <h2 className="h-section" id="teams-title" data-reveal>
-          Teams
-        </h2>
+      <section className="section band partners-list" id="teams" data-theme="dark" aria-labelledby="teams-title">
+        <SectionHead id="teams-title" anchor="teams" n={1} total={2} title="Teams" rail={false} />
         <ul className="plist">
           {ROLE_HISTORY.map((job) => (
             <li key={job.company} className="pitem">
@@ -51,7 +50,7 @@ export default function Crew() {
                 <ul className="pitem__roles">
                   {job.roles.map((role) => (
                     <li key={role.start}>
-                      {role.title} <span className="meta">{rangeLabel(role.start, role.end)}</span>
+                      <span className="pitem__role">{role.title}</span> <span className="meta">{rangeLabel(role.start, role.end)}</span>
                     </li>
                   ))}
                 </ul>
@@ -70,10 +69,8 @@ export default function Crew() {
         </ul>
       </section>
 
-      <section className="section band partners-list" data-theme="dark" aria-labelledby="upstream-title">
-        <h2 className="h-section" id="upstream-title" data-reveal>
-          Upstream
-        </h2>
+      <section className="section band partners-list" id="upstream" data-theme="dark" aria-labelledby="upstream-title">
+        <SectionHead id="upstream-title" anchor="upstream" n={2} total={2} title="Upstream" rail={false} />
         <ul className="plist">
           {CONTRIBUTIONS.map((c) => {
             const change = upstreamChange(c.host, c.repo, c.pr.number);
@@ -89,9 +86,29 @@ export default function Crew() {
                 <div className="pitem__body">
                   <p className="pitem__title">{c.pr.title}</p>
                   <p>{tidy(c.pr.summary)}</p>
+                  {/* The facts the host reported, as a spec line; the stack
+                      stays as tags, so a state never reads like a keyword. */}
+                  {c.pr.state || change ? (
+                    <dl className="spec">
+                      {c.pr.state ? (
+                        <div>
+                          <dt>State</dt>
+                          <dd>{STATE[c.pr.state]}</dd>
+                        </div>
+                      ) : null}
+                      {change ? (
+                        <div>
+                          <dt>Opened</dt>
+                          <dd>{dateLabel(change.createdAt.slice(0, 10))}</dd>
+                        </div>
+                      ) : null}
+                      <div>
+                        <dt>Change</dt>
+                        <dd>{ref}</dd>
+                      </div>
+                    </dl>
+                  ) : null}
                   <ul className="tags">
-                    {c.pr.state ? <li className="badge">{STATE[c.pr.state]}</li> : null}
-                    {change ? <li className="tag">Opened {dateLabel(change.createdAt.slice(0, 10))}</li> : null}
                     {c.stack.map((s) => (
                       <li key={s} className="tag">
                         {s}

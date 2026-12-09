@@ -3,6 +3,7 @@
 import { type CSSProperties, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Flip as FlipPlugin } from "gsap/Flip";
 import Icon from "@/components/primitives/Icon";
 import HelmetArt, { hasHelmetRender } from "@/components/ui/HelmetArt";
@@ -114,7 +115,7 @@ export default function LiveryWall({
   phoneLimit?: number;
 }) {
   const grid = useRef<HTMLUListElement>(null);
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const flip = useRef<ReturnType<typeof FlipPlugin.getState> | null>(null);
   const flight = useRef<DOMRect | null>(null);
   const tapped = useRef<string | null>(null);
@@ -246,6 +247,14 @@ export default function LiveryWall({
   };
 
   useModal(shown && !!project, panel, close, OVERLAY);
+
+  /* The open project's page, warmed as the drawer shows it: its link sits
+     below the sheet's fold on phones, out of <Link>'s viewport prefetch,
+     and the helmet morph (Shell.tsx) holds a frame while the route loads. */
+  const router = useRouter();
+  useEffect(() => {
+    if (shown && slug) router.prefetch(`/projects/${slug}/`);
+  }, [router, shown, slug]);
 
   /* Closing: the exit transition runs, then the drawer unmounts. */
   useEffect(() => {
@@ -483,7 +492,9 @@ export default function LiveryWall({
       {project
         ? createPortal(
             <div className="sheet-scrim" data-theme="dark" data-open={shown} onClick={(e) => e.target === e.currentTarget && close()}>
-              <aside
+              {/* A div, not an aside: role=dialog is not allowed on aside,
+                  and its bar is a plain div so the page keeps one banner. */}
+              <div
                 className="drawer"
                 ref={panel}
                 role="dialog"
@@ -496,7 +507,7 @@ export default function LiveryWall({
                 onPointerCancel={onDragEnd}
               >
                 <div className="drawer__handle" aria-hidden="true" />
-                <header className="drawer__bar">
+                <div className="drawer__bar">
                   <button type="button" className="icon-btn" aria-label="Previous project" onClick={() => step(-1)}>
                     <Icon name="arrowLeft" size={20} />
                   </button>
@@ -506,7 +517,7 @@ export default function LiveryWall({
                   <button type="button" className="icon-btn drawer__close" aria-label="Close" data-autofocus onClick={close}>
                     <Icon name="x" size={20} />
                   </button>
-                </header>
+                </div>
                 <div className="drawer__scroll">
                   <div className="drawer__content">
                     <HelmetArt
@@ -567,7 +578,8 @@ export default function LiveryWall({
                     </ul>
                     <h4 className="drawer__h">How it is built</h4>
                     {project.diagrams.map((d, i) => (
-                      <div key={i} className="diagram" dangerouslySetInnerHTML={{ __html: d }} />
+                      /* Wider than a phone: the wrapper scrolls, so the keyboard can reach it. */
+                      <div key={i} className="diagram" tabIndex={0} role="group" aria-label={`${project.title}: diagram ${i + 1}`} dangerouslySetInnerHTML={{ __html: d }} />
                     ))}
                     <ol className="steps">
                       {project.steps.map((s) => (
@@ -579,7 +591,7 @@ export default function LiveryWall({
                     </ol>
                   </div>
                 </div>
-              </aside>
+              </div>
             </div>,
             document.body,
           )

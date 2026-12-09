@@ -562,7 +562,9 @@ export default function DeepDive({ domains, stats }: Props) {
             <ul className="dive__spots" ref={spots} data-hinted={hinted || undefined}>
               {domains.map((domain, i) => (
                 <li key={domain.id} data-hot={hot === domain.id || undefined} style={{ "--x": `${SPOTS[i][0]}%`, "--y": `${SPOTS[i][1]}%`, "--xp": `${SPOTS_PHONE[i][0]}%`, "--yp": `${SPOTS_PHONE[i][1]}%` } as CSSProperties}>
-                  <button className="spot" aria-label={domain.label} {...spotProps(domain.id)}>
+                  {/* The name holds the number too: on phones the number is
+                      the only visible text (WCAG 2.5.3, label in name). */}
+                  <button className="spot" aria-label={`${i + 1}. ${domain.label}`} {...spotProps(domain.id)}>
                     {/* Phones: the dot carries the number of its chip below. */}
                     <span className="spot__dot" aria-hidden="true">
                       <span className="spot__num">{i + 1}</span>

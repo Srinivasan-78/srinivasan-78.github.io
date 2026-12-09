@@ -251,6 +251,12 @@ sup {
 .drawer__bar .icon-btn:focus-visible {
   --kerb-o: 0px;
 }
+/* <main> takes focus from the skip link and after a route change only as
+   a starting point for Tab and the screen reader; it is not a control. */
+main[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 /* Inside a parent that clips (the marquee, the carousel, the track's
    sticky frame) the kerb is drawn inward, so no side is cut off. */
 .marquee__toggle:focus-visible,

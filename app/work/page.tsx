@@ -3,6 +3,7 @@ import Telemetry from "@/components/sections/Telemetry";
 import Btn from "@/components/ui/Btn";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
+import SectionHead from "@/components/ui/SectionHead";
 import TimingTower from "@/components/ui/TimingTower";
 import { CERTS } from "@/lib/certs";
 import { CLEARANCE_DATA } from "@/lib/data/authorization";
@@ -50,6 +51,26 @@ const SECTORS = [
   { name: "Thomson Reuters", start: "2023-06-01", end: null },
 ];
 
+/* The page's sections, in order: the index under the head, the numbered
+   headings and the rail all read from this, so they cannot disagree.
+   `anchor` is the section's id (the deep link); `id` its heading's. */
+const SECTIONS = [
+  { anchor: "race-reports", id: "reports-title", title: "Race reports" },
+  { anchor: "education", id: "school-title", title: "Education" },
+  { anchor: "certifications", id: "certs-title", title: `${CERTS.length} certifications`, short: "Certifications" },
+  { anchor: "recommendation", id: "rec-title", title: "Recommendation" },
+  { anchor: "authorization", id: "auth-title", title: "Work authorization", short: "Authorization" },
+  { anchor: "telemetry", id: "telemetry-title", title: "Telemetry" },
+] as const;
+
+function Head({ at, quiet }: { at: number; quiet?: boolean }) {
+  const s = SECTIONS[at];
+  return <SectionHead {...s} n={at + 1} total={SECTIONS.length} quiet={quiet} />;
+}
+
+const slug = (company: string) => company.replace(/\W+/g, "-").toLowerCase();
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default function Work() {
   const years = [...new Set(CERTS.map((c) => c.year))];
   return (
@@ -62,26 +83,44 @@ export default function Work() {
             </Btn>
           </p>
         </PageHead>
+        <nav className="toc band" aria-label="On this page">
+          <ol className="toc__list">
+            {SECTIONS.map((s, i) => (
+              <li key={s.anchor}>
+                <a className="toc__link" href={`#${s.anchor}`}>
+                  <span className="toc__n" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  {"short" in s ? s.short : s.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </section>
 
-      <section className="section reports band" data-theme="dark" aria-labelledby="reports-title">
-        <h2 className="h-section" id="reports-title" data-reveal>
-          Race reports
-        </h2>
+      <section className="section reports band" id="race-reports" data-theme="dark" aria-labelledby="reports-title">
+        <Head at={0} />
         {ROLE_HISTORY.map((job) => {
           const items = INITIATIVES.filter((i) => i.company === job.company);
           return (
-            <section key={job.company} className="company" aria-labelledby={`company-${job.company.replace(/\W+/g, "-").toLowerCase()}`}>
+            <section key={job.company} className="company" aria-labelledby={`company-${slug(job.company)}`}>
               <header className="company__head">
-                <h3 className="company__name" id={`company-${job.company.replace(/\W+/g, "-").toLowerCase()}`}>
+                <h3 className="company__name" id={`company-${slug(job.company)}`}>
                   {job.company}
                 </h3>
+                {/* Role history as a timing sheet: role, stint, length, with
+                    the dates and durations in aligned tabular columns. */}
                 <ul className="company__roles">
                   {job.roles.map((role) => (
                     <li key={role.start}>
                       <span className="company__role">{role.title}</span>
-                      <span className="meta">
-                        {rangeLabel(role.start, role.end)} · {formatDuration(monthsBetween(role.start, role.end))}
+                      <span className="meta company__range">{rangeLabel(role.start, role.end)}</span>
+                      <span className="meta company__dur">
+                        <span className="company__sep" aria-hidden="true">
+                          ·{" "}
+                        </span>
+                        {formatDuration(monthsBetween(role.start, role.end))}
                       </span>
                     </li>
                   ))}
@@ -89,9 +128,14 @@ export default function Work() {
                 {job.recognition ? <p className="company__note">{job.recognition[0].toUpperCase() + job.recognition.slice(1)}.</p> : null}
               </header>
               <ol className="reports__list">
-                {items.map((item) => (
+                {items.map((item, i) => (
                   <li key={item.id} className="report">
-                    <h4 className="report__title">{tidy(item.title)}</h4>
+                    <h4 className="report__title">
+                      <span className="report__n" aria-hidden="true">
+                        {pad(i + 1)}
+                      </span>
+                      {tidy(item.title)}
+                    </h4>
                     <ul className="tags">
                       <li className="tag">{tidy(item.category)}</li>
                       {item.stack.slice(0, 3).map((s) => (
@@ -136,10 +180,8 @@ export default function Work() {
         })}
       </section>
 
-      <section className="section school band" data-theme="dark" aria-labelledby="school-title">
-        <h2 className="h-section" id="school-title" data-reveal>
-          Education
-        </h2>
+      <section className="section school band" id="education" data-theme="dark" aria-labelledby="school-title">
+        <Head at={1} />
         <div className="school__grid">
           <div className="school__degree">
             <p className="school__award">
@@ -176,9 +218,7 @@ export default function Work() {
       </section>
 
       <section className="section certs band" id="certifications" data-theme="dark" aria-labelledby="certs-title">
-        <h2 className="h-section" id="certs-title" data-reveal>
-          {CERTS.length} certifications
-        </h2>
+        <Head at={2} />
         <p className="lede">All issued by LinkedIn Learning. Every one has a permanent link you can check.</p>
         {years.map((year) => (
           <section key={year} className="certs__year" aria-labelledby={`certs-${year}`}>
@@ -200,10 +240,8 @@ export default function Work() {
         ))}
       </section>
 
-      <section className="section rec band" data-theme="dark" aria-labelledby="rec-title">
-        <h2 className="sr-only" id="rec-title">
-          Recommendation
-        </h2>
+      <section className="section rec band" id="recommendation" data-theme="dark" aria-labelledby="rec-title">
+        <Head at={3} quiet />
         <figure className="rec__figure">
           {/* A quotation: never tidied, never edited (rule 1, §3). */}
           <blockquote className="rec__quote">
@@ -219,10 +257,8 @@ export default function Work() {
         </details>
       </section>
 
-      <section className="section auth band" data-theme="dark" aria-labelledby="auth-title">
-        <h2 className="h-section" id="auth-title" data-reveal>
-          Work authorization
-        </h2>
+      <section className="section auth band" id="authorization" data-theme="dark" aria-labelledby="auth-title">
+        <Head at={4} />
         <ul className="auth__grid">
           {CLEARANCE_DATA.map((region) => (
             <li key={region.id} className="auth__region">
@@ -243,10 +279,8 @@ export default function Work() {
         </ul>
       </section>
 
-      <section className="section telemetry band" data-theme="dark" aria-labelledby="telemetry-title">
-        <h2 className="h-section" id="telemetry-title" data-reveal>
-          Telemetry
-        </h2>
+      <section className="section telemetry band" id="telemetry" data-theme="dark" aria-labelledby="telemetry-title">
+        <Head at={5} />
         <p className="lede">Public GitHub activity only. Work in private repositories is not counted.</p>
         <Telemetry weeks={GITHUB.contributions} stints={stints()} sectors={SECTORS} />
       </section>

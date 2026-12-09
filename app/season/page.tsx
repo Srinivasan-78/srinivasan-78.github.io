@@ -1,5 +1,6 @@
 import TrackGlyph from "@/components/rive/TrackGlyph";
 import PageHead from "@/components/ui/PageHead";
+import SectionLink from "@/components/ui/SectionLink";
 import { TIMELINE } from "@/lib/data/timeline";
 import { pageMetadata } from "@/lib/seo";
 import { dateLabel, rangeLabel } from "@/lib/text";
@@ -40,9 +41,9 @@ export default function Season() {
       <section className="section band rounds-wrap" data-theme="dark" aria-label="Rounds">
         <ol className="rounds">
           {TIMELINE.map((r) => (
-            <li key={r.round} className="round" aria-current={r.round === current ? "step" : undefined}>
+            <li key={r.round} id={`round-${String(r.round).padStart(2, "0")}`} className="round" aria-current={r.round === current ? "step" : undefined}>
               <p className="round__n">
-                Round {String(r.round).padStart(2, "0")}
+                <span className="round__word">Round</span> <span className="round__num">{String(r.round).padStart(2, "0")}</span>
                 {r.round === current ? (
                   <span className="chip round__now">
                     <span className="chip__dot" aria-hidden="true" />
@@ -58,8 +59,17 @@ export default function Season() {
                 </figcaption>
               </figure>
               <div className="round__body">
-                <h2 className="round__label">{r.label}</h2>
-                <p className="meta round__date">{isTodo(r.start) ? r.start : r.end ? rangeLabel(r.start, r.end) : r.kind === "role" ? rangeLabel(r.start, null) : dateLabel(r.start)}</p>
+                <div className="round__title">
+                  <h2 className="round__label">{r.label}</h2>
+                  <SectionLink id={`round-${String(r.round).padStart(2, "0")}`} label={`round ${r.round}, ${r.label}`} />
+                </div>
+                {/* A date still to be confirmed keeps its TODO(srini) marker in
+                    full (rule 1), set as a quiet note rather than as a date. */}
+                {isTodo(r.start) ? (
+                  <p className="meta round__date round__date--todo">{r.start}</p>
+                ) : (
+                  <p className="meta round__date">{r.end ? rangeLabel(r.start, r.end) : r.kind === "role" ? rangeLabel(r.start, null) : dateLabel(r.start)}</p>
+                )}
                 <p className="round__result">{r.result}</p>
                 {r.items?.length ? (
                   <ul className="round__items">
