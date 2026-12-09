@@ -6,13 +6,11 @@
    - public/img/helmets/<slug>.svg    one livery per project (lib/livery.ts)
    - public/img/diagrams/<slug>.svg   one diagram per project, or
      <slug>-1.svg, <slug>-2.svg when it is split (lib/diagram.ts)
-   - public/img/signature-<variant>.svg   three variants (PLACEHOLDER)
+   - public/img/signature-<variant>.svg   three variants (lib/signature.ts)
 
-   The signature is a placeholder. The brief asks for the public-domain
-   Hershey Script glyphs joined into one stroke; that glyph data is not in
-   this repo and nothing is downloaded on the Part A laptop, so this draws
-   one continuous stroke of script-like loops, one loop per letter, the
-   same shape DrawSVG needs. Part B replaces it with the Hershey version. */
+   The signature is the public-domain Hershey Script 1-stroke glyphs joined
+   into one stroke (lib/signature.ts, credited in CREDITS.md). Which of the
+   three variants the site uses is the owner's call at Checkpoint 1. */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { diagramParts, diagramSvg } from "../lib/diagram";
@@ -48,7 +46,7 @@ for (const [key, text] of Object.entries(SIGNATURE_VARIANTS)) {
   const { d } = signaturePath(text);
   write(
     `public/img/signature-${key}.svg`,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" fill="none" role="img" aria-label="Signature placeholder: ${text}"><path d="${d}" stroke="#0f0f10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" fill="none" role="img" aria-label="Signature: ${text}"><path d="${d}" stroke="#0f0f10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   );
 }
 

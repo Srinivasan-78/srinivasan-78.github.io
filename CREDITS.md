@@ -14,6 +14,17 @@ annotation in `REUSE.toml` in the same commit.
 Titillium Web is downloaded by `next/font` at build time and served from
 this origin. Mona Sans is committed at `app/fonts/MonaSans-VF.woff2`.
 
+## Signature glyphs
+
+| Asset | Author | Source | Licence | Status |
+| --- | --- | --- | --- | --- |
+| Hershey "Script 1-stroke" glyphs (Hershey font `scripts`), used for the drawn signature in `lib/signature.ts` and `public/img/signature-*.svg` | Dr. A. V. Hershey, U. S. National Bureau of Standards; data format by James Hurt, Cognition, Inc. | The `hersheytext` npm package 2.0.0 (`hersheytext.json`, MIT, © 2014 James T, https://github.com/techninja/hersheytextjs), which converts the Usenet distribution | Public domain, under the Usenet distribution's use restriction (acknowledgements above; see `LICENSES/LicenseRef-Hershey.txt`) | The glyphs for the letters the name needs are copied unchanged into `lib/signature.ts`, which joins them into one stroke (the S's closing curl replaced by a loop under it), smooths it with Catmull-Rom splines and adds the i and j dots as short ticks. |
+
+The Hershey Fonts were originally created by Dr. A. V. Hershey while working
+at the U. S. National Bureau of Standards. The format of the Font data in
+this distribution was originally created by James Hurt, Cognition, Inc.,
+900 Technology Park Drive, Billerica, MA 01821.
+
 ## 3D model
 
 | Asset | Author | Source | Licence | Status |
