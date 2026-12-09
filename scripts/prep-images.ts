@@ -15,7 +15,11 @@ import { IMAGE_SET } from "./image-set";
 
 const SHOTS = ".cache/shots";
 const OUT = "public/img/track";
-const WIDTHS = [640, 1280];
+/* The tiles show at up to ~830 CSS px wide on desktop (and ImageTile's
+   `sizes` asks for less), so the smallest width already covers a 1×
+   desktop tile and a 3× phone; the larger two serve 2× screens. Only
+   widths the shot really has are written (no upscaling). */
+const WIDTHS = [960, 1440, 1920];
 const RATIO = { desktop: 16 / 10, phone: 9 / 16 } as const;
 
 async function main() {
@@ -55,7 +59,9 @@ async function main() {
     const left = Math.round((meta.width! - cropW) * src.focal[0]);
     const top = Math.round((meta.height! - cropH) * src.focal[1]);
     const cropped = sharp(raw).extract({ left, top, width: cropW, height: cropH });
-    for (const width of WIDTHS) {
+    const widths = WIDTHS.filter((w) => w <= cropW);
+    if (!widths.length) widths.push(cropW);
+    for (const width of widths) {
       const sized = cropped.clone().resize({ width, withoutEnlargement: true });
       await sized.clone().webp({ quality: 78 }).toFile(`${OUT}/${src.id}-${width}.webp`);
       await sized.clone().avif({ quality: 52 }).toFile(`${OUT}/${src.id}-${width}.avif`);
@@ -68,7 +74,7 @@ async function main() {
         width: w,
         height: h,
         pending: false,
-        widths: WIDTHS,
+        widths,
         blur: `data:image/webp;base64,${blur.toString("base64")}`,
       }),
     );

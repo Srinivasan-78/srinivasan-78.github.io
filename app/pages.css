@@ -11,13 +11,22 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-8);
   align-content: start;
-  padding-block: var(--s-24);
+  padding-block: var(--group-y);
+}
+/* One gap between groups: a group's foot, never its foot plus the next
+   group's head (that stacked to 192 to 460 px of graphite). The page head
+   already ends on its own padding. */
+.page > .section + :is(.section, .wall):not(.project-nav) {
+  padding-top: 0;
+}
+.page .wall {
+  padding-bottom: var(--group-y);
 }
 .page-head {
   display: grid;
   gap: var(--s-6);
   justify-items: start;
-  padding-top: calc(var(--nav-h) + var(--s-24));
+  padding-top: calc(var(--nav-h) + var(--page-top));
   padding-bottom: var(--s-16);
 }
 .page-head__title {
@@ -34,6 +43,11 @@
 .page-head__sans {
   font-family: var(--font-sans);
   font-weight: 600;
+}
+/* Titillium's capitals are shorter than Mona's at the same size: the first
+   word steps up so both words share a cap height and a top line. */
+.page-head__display {
+  font-size: 1.07em; /* cap height 0.69em vs Mona's 0.74em, measured */
 }
 .page-head__lede {
   max-width: 60ch;
@@ -56,9 +70,19 @@
   font-size: var(--fs-lg);
   color: var(--text-muted);
 }
-.link--inline {
+/* A link inside a sentence stays inline, so it keeps the paragraph's line
+   height; the 44 px target is a transparent box centred on the text.
+   Doubled class: home.css (.link, inline-flex) can land after this file
+   in the built CSS. */
+.link.link--inline {
+  position: relative;
   display: inline;
   min-height: 0;
+}
+.link.link--inline::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--hit) / 2) 0;
 }
 .link svg {
   margin-right: var(--s-1);
@@ -572,7 +596,18 @@
   overflow-wrap: anywhere;
 }
 .round__result {
-  max-width: 52ch;
+  max-width: var(--measure);
+  color: var(--text-muted);
+}
+/* A year's certifications: one per line, not a semicolon wall. */
+.round__items {
+  display: grid;
+  gap: var(--s-1);
+  max-width: var(--measure);
+  margin: 0;
+  padding: var(--s-1) 0 0;
+  list-style: none;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 @media (min-width: 768px) {
@@ -580,6 +615,24 @@
     grid-template-columns: 12rem var(--s-24) minmax(0, 1fr);
     gap: var(--s-8);
     align-items: start;
+  }
+}
+/* Wide: the text runs to the measure and the date takes a right-aligned
+   column on the label's baseline, so the row reads across the page. */
+@media (min-width: 1024px) {
+  .round__body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-8);
+    align-items: baseline;
+  }
+  .round__body > * {
+    grid-column: 1;
+  }
+  .round__body > .round__date {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+    white-space: nowrap;
   }
 }
 
@@ -702,7 +755,7 @@
   gap: var(--s-6);
   min-width: 0;
 }
-.project-built__steps {
+.steps.project-built__steps {
   max-width: 50ch;
   padding-left: 0;
   list-style: none;
@@ -824,6 +877,10 @@
   align-items: center;
   gap: var(--s-3) var(--s-6);
   padding-top: var(--s-3);
+}
+.lost__links {
+  display: flex;
+  gap: var(--s-6);
 }
 /* The car runs wide once and settles; it never loops. */
 .lost__car {
@@ -1183,7 +1240,7 @@
   .report__title {
     break-after: avoid;
   }
-  .link {
+  .page .link {
     min-height: 0;
   }
   .cert {
@@ -1202,8 +1259,8 @@
   .rec__quote {
     font-size: 16pt;
   }
-  .tag,
-  .badge {
+  .page .tag,
+  .page .badge {
     background: none;
     box-shadow: inset 0 0 0 0.5pt #bbb;
   }

@@ -177,6 +177,7 @@ html.js [data-rv="wait"] {
   text-transform: uppercase;
 }
 .marquee[data-paused="true"] .marquee__track,
+[data-marquee-group][data-paused="true"] .marquee__track,
 .marquee[data-offscreen="true"] .marquee__track,
 .marquee:focus-within .marquee__track {
   animation-play-state: paused;
@@ -190,6 +191,10 @@ html.js [data-rv="wait"] {
   right: var(--gutter);
   bottom: 0;
   box-shadow: inset 0 0 0 1px var(--line);
+}
+/* The shared control sits in the section's action row, in the flow. */
+.marquee__toggle--group {
+  position: static;
 }
 /* Without JavaScript the control cannot work, so nothing moves. */
 html:not(.js) .marquee__track {
@@ -279,7 +284,8 @@ html:not(.js) .marquee:has(.marquee__toggle) {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-16);
+  /* Name, signature and carousel are one section: small gaps inside it. */
+  gap: var(--s-8);
   padding-block: var(--s-16) var(--section-y);
   overflow-x: clip;
 }
@@ -400,7 +406,7 @@ html.path-3d .swagger__slot {
 .track {
   position: relative;
   padding-block: var(--s-24);
-  background: var(--bg);
+  background: var(--grain), var(--bg);
   color: var(--text);
 }
 .track__strip {
@@ -470,6 +476,52 @@ html.path-3d .swagger__slot {
     height: calc(100% - var(--s-6));
   }
 }
+/* Phones: one panel at a time left most of the pinned screen empty (a
+   landscape tile is ~210 px tall on a 844 px screen). The strip runs in
+   columns of two, each exactly one screen wide (column + gap = 100vw), so
+   every column comes to rest on the gutter and fills the stage; the same
+   sideways travel now covers about half the pinned scroll it did. */
+@media (max-width: 767px) {
+  .track.is-live .track__strip {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100vw - 2 * var(--gutter));
+    column-gap: calc(2 * var(--gutter));
+    row-gap: var(--s-8);
+    align-items: center;
+  }
+  .track.is-live .track__item--quote,
+  .track.is-live .track__item--sig {
+    width: auto;
+  }
+  .track.is-live .track__item--sig {
+    width: 80%;
+  }
+  .track.is-live .pull__text {
+    font-size: var(--fs-xl);
+  }
+}
+/* Phones: every tile is a landscape card of one height, its width the
+   image's own ratio (a portrait card letterboxed the landscape shots). */
+@media (max-width: 767px) {
+  .carousel,
+  .track {
+    --tile-h: calc(86vw / 1.6);
+  }
+  .track.is-live {
+    --tile-h: calc((100vw - 2 * var(--gutter)) / 1.6);
+  }
+  .track.is-live .tile__frame {
+    max-width: 100%;
+  }
+  .carousel .tile__frame > picture,
+  .track .tile__frame > picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
 .track + .split {
   --band: var(--track-band, var(--s-24));
   padding-top: max(0px, var(--section-y) - var(--band));
@@ -526,6 +578,7 @@ html.path-3d .swagger__slot {
 .split__display {
   font-family: var(--font-display);
   font-weight: 900;
+  font-size: 1.07em; /* matches Mona's cap height (pages.css .page-head__display) */
 }
 .split__body {
   max-width: 36ch;
@@ -557,10 +610,10 @@ html.path-3d .swagger__slot {
   /* The halves share one subgrid of title, body and button rows, so ON
      TRACK and OFF TRACK sit on one line whatever their body lengths; the
      1fr rows centre the block on the art. Side by side only from 1280:
-     each half needs 23rem for OFF TRACK at 72 px on one line, and the art
+     each half needs 24rem for OFF TRACK at 72 px on one line (OFF at 1.07em), and the art
      column gives way first. */
   .split {
-    grid-template-columns: minmax(23rem, 1fr) minmax(16rem, 26rem) minmax(23rem, 1fr);
+    grid-template-columns: minmax(24rem, 1fr) minmax(16rem, 26rem) minmax(24rem, 1fr);
     grid-template-rows: 1fr auto auto auto 1fr;
     align-items: center;
   }
@@ -990,10 +1043,12 @@ html:not(.path-3d) .dive__helmet {
   line-height: 1;
   letter-spacing: var(--track-display);
 }
+/* Two by two at display size: the readout fills the visor instead of a
+   thin row across the top third of an empty screen. */
 @media (min-width: 1024px) {
   .hud {
-    grid-template-columns: repeat(4, auto);
-    gap: var(--s-16);
+    grid-template-columns: repeat(2, auto);
+    gap: var(--s-12) var(--s-32);
   }
 }
 /* Sticky stage and the visor zoom (not under reduced motion). --dive (0 to
@@ -1072,6 +1127,13 @@ html:not(.path-3d) .dive__helmet {
   display: grid;
   gap: var(--s-12);
   padding: var(--s-16) var(--gutter) var(--section-y);
+}
+/* The HUD is centred in its pinned screen, so the stage leaves graphite
+   under the figures as it scrolls away; the season starts inside that
+   foot (over the HUD's fade to the page colour) instead of after it. */
+.dive.is-live + .season {
+  position: relative;
+  margin-top: calc(-1 * var(--s-24));
 }
 .season__cockpit {
   width: 100%;
@@ -1457,11 +1519,23 @@ html:not(.path-3d) .dive__helmet {
   border-radius: var(--r-pill);
   background: var(--line);
 }
+/* Previous, next and close are one kind of control: the same 44 px ghost
+   button, their outer edges on the content's edges. */
 .drawer__bar {
   display: flex;
   gap: var(--s-1);
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-6);
   touch-action: none;
+}
+.drawer__bar .icon-btn {
+  transition:
+    scale var(--d-press) var(--ease-out),
+    background-color var(--d-press) var(--ease-out);
+}
+/* The ring hugs the button: the dialog focuses Close on open, and an
+   offset ring read as a larger, different control. */
+.drawer__bar .icon-btn:focus-visible {
+  outline-offset: 0;
 }
 .drawer__close {
   margin-left: auto;
@@ -1560,7 +1634,7 @@ html:not(.path-3d) .dive__helmet {
     display: none;
   }
   .drawer__bar {
-    padding: var(--s-4) var(--s-6) 0;
+    padding: var(--s-4) var(--s-8) 0;
   }
   .drawer__scroll {
     padding-inline: var(--s-8);
@@ -1758,16 +1832,14 @@ html:not(.path-3d) .dive__helmet {
 .pit__lane {
   display: none;
 }
+/* The list keeps the page gutter; the road hangs in the gutter beside it. */
 @media (max-width: 767px) {
-  .pit__rail {
-    padding-left: var(--s-8);
-  }
   .pit__lane {
     position: absolute;
     top: 0;
-    left: 0;
+    left: calc(-1 * var(--s-4));
     display: block;
-    width: var(--s-6);
+    width: var(--s-4);
     height: 100%;
     overflow: visible;
     color: var(--accent);
@@ -1881,11 +1953,16 @@ html:not(.path-3d) .dive__helmet {
     font-size: var(--fs-lg);
   }
 }
+/* The resume callout already ends on --section-y: one gap, not two. The
+   footer opens on its own padding, so the foot here stays short. */
 .partners {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-8);
-  padding-block: var(--s-24) var(--section-y);
+  padding-block: var(--s-24);
+}
+.resume + .partners {
+  padding-top: 0;
 }
 .partners__title {
   font-size: var(--fs-4xl);
@@ -1899,6 +1976,10 @@ html:not(.path-3d) .dive__helmet {
   color: var(--text-muted);
 }
 .partners__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
   padding-top: var(--s-8);
 }
 
@@ -1984,6 +2065,24 @@ html:not(.interior-live) main.page ~ .footer .footer__visor {
     var(--cut) var(--cut);
   background-repeat: no-repeat;
 }
+/* Phones never mount the WebGL interior, so home's footer shows the same
+   helmet as a still: the visor's top rim (rendered by the 3D pipeline,
+   780 x 408) across the panel's top, the contact content inside its
+   opening. The rim replaces the flat chamfer; the padding clears the rim
+   (its inner edge sits at 30% of the image's width). */
+@media (max-width: 767px) {
+  html:not(.interior-live) main:not(.page) ~ .footer .footer__visor {
+    padding-top: calc(30vw + var(--s-6));
+    background:
+      /* The image's own bottom edge would cut the rim's sides straight
+         across: they fade into the panel over its lower third. */
+      linear-gradient(transparent 32vw, var(--graphite) 48vw) top center / 100% 54vw no-repeat,
+      image-set(url("/img/footer/visor-top.avif") type("image/avif"), url("/img/footer/visor-top.webp") type("image/webp")) top center / 100% auto
+        no-repeat,
+      var(--graphite);
+    clip-path: none;
+  }
+}
 .footer__lead {
   display: grid;
   gap: var(--s-6);
@@ -2065,10 +2164,12 @@ html:not(.interior-live) main.page ~ .footer .footer__visor {
 .footer__socials {
   gap: var(--s-1);
 }
+/* Text starts at the box's left edge: a short label ("Home") centred in
+   its 44 px minimum sat a few px right of the rule above. */
 .footer__links a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: var(--hit);
   min-height: var(--hit);
   color: var(--text);
@@ -2216,7 +2317,8 @@ textarea.field__input {
   .marquee:hover .marquee__track {
     animation-play-state: paused;
   }
-  .tab:hover:not([data-on]) {
+  .tab:hover:not([data-on]),
+  .drawer__bar .icon-btn:hover {
     background: var(--line);
   }
   .link:hover,

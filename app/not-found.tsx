@@ -48,12 +48,15 @@ export default function NotFound() {
         <Btn href="/" variant="primary">
           Rejoin the track
         </Btn>
-        <Link className="link" href="/on-track/">
-          On Track
-        </Link>
-        <Link className="link" href="/off-track/">
-          Off Track
-        </Link>
+        {/* The two links wrap as one row, never one under the button. */}
+        <span className="lost__links">
+          <Link className="link" href="/on-track/">
+            On Track
+          </Link>
+          <Link className="link" href="/off-track/">
+            Off Track
+          </Link>
+        </span>
       </div>
     </main>
   );

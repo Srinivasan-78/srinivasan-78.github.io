@@ -48,8 +48,15 @@ export default function Calendar() {
               <TrackGlyph round={r.track} className="round__track" />
               <div className="round__body">
                 <h2 className="round__label">{r.label}</h2>
-                <p className="meta">{isTodo(r.start) ? r.start : r.end ? rangeLabel(r.start, r.end) : r.kind === "role" ? rangeLabel(r.start, null) : dateLabel(r.start)}</p>
+                <p className="meta round__date">{isTodo(r.start) ? r.start : r.end ? rangeLabel(r.start, r.end) : r.kind === "role" ? rangeLabel(r.start, null) : dateLabel(r.start)}</p>
                 <p className="round__result">{r.result}</p>
+                {r.items?.length ? (
+                  <ul className="round__items">
+                    {r.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </li>
           ))}

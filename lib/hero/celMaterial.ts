@@ -104,9 +104,14 @@ export const outlineUniform = { value: 0.005 };
       behind it, is untouched.
     `smooth` and `depth` are for the helmet shell; another mesh (the
     interior) passes 0 for both. */
-export function celOutline({ smooth = 0.6, depth = 2 }: { smooth?: number; depth?: number } = {}): Material {
-  const m = new MeshBasicMaterial({ color: new Color(INK.colour), side: BackSide });
-  m.customProgramCacheKey = () => `s78-ink-${smooth}-${depth}`;
+export function celOutline({
+  smooth = 0.6,
+  depth = 2,
+  colour = INK.colour,
+}: { smooth?: number; depth?: number; colour?: string } = {}): Material {
+  /* Not tone mapped: the line is the token's colour exactly. */
+  const m = new MeshBasicMaterial({ color: new Color(colour), side: BackSide, toneMapped: colour === INK.colour });
+  m.customProgramCacheKey = () => `s78-ink-${smooth}-${depth}-${colour}`;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uInk = outlineUniform;
     shader.vertexShader = shader.vertexShader
@@ -210,4 +215,79 @@ export function celHelmet(livery: { right: Texture; left: Texture }) {
       );
   };
   return m;
+}
+
+/** The site's hairline, --line (off-white at 14 %), composited over the
+    graphite page (#0F0F10): the deep dive's rim and outline colour. */
+export const LINE = "#2f2f30";
+
+/** The deep dive's resting helmet: the dark silhouette the livery is
+    revealed through (HeadRig draws the painted helmet over it inside the
+    reveal circle). Same cel language as the painted helmet, in graphite:
+    - body: the toon ramp on a smoothed normal (the scan's normals blended
+      with the shell's fitted ellipsoid, as the outline and the livery
+      weight do), so the three bands are clean shapes, not the scan's
+      blotches;
+    - visor: HELMET_PAINT's superellipse drawn in the shader, as on the
+      painted helmet (the visor mesh follows the scan's triangle edges and
+      read as a jagged blob), near black with one hard glint in LINE;
+    - rim: one stepped fresnel band in LINE along the silhouette, applied
+      after tone mapping so it is the token's colour;
+    - line: an inverted-hull outline in LINE (celOutline's smoothed push),
+      a clean edge on the graphite page where the dark ink would vanish.
+    One material for both meshes (`shell` and `visor`). */
+export function celDive() {
+  const body = new MeshToonMaterial({ color: new Color("#2a2a2e"), gradientMap: toonRamp() });
+  body.customProgramCacheKey = () => "s78-dive";
+  const P = HELMET_PAINT;
+  const f = (n: number) => n.toFixed(4);
+  body.onBeforeCompile = (shader) => {
+    shader.uniforms.uLine = { value: new Color(LINE) };
+    shader.uniforms.uVisor = { value: new Color("#070707") };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;")
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        {
+          vec3 s78e = (position - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3);
+          objectNormal = normalize(mix(normalize(objectNormal), normalize(s78e), 0.9));
+        }`,
+      )
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvHelm = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;\nuniform vec3 uLine;\nuniform vec3 uVisor;")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        float s78visor;
+        float s78glint;
+        {
+          vec2 d = abs(vec2((vHelm.x - ${f(P.visor.x)}) / ${f(P.visor.rx)}, (vHelm.y - ${f(P.visor.y)}) / ${f(P.visor.ry)}));
+          float r = pow(pow(d.x, ${f(P.visor.power)}) + pow(d.y, ${f(P.visor.power)}), ${f(1 / P.visor.power)});
+          float ra = fwidth(r) * 1.5;
+          s78visor = (1.0 - smoothstep(1.0 - ra, 1.0 + ra, r)) * smoothstep(0.0, 0.12, vHelm.z);
+          float band = vHelm.x * 0.55 + (vHelm.y - ${f(P.visor.y)});
+          float ba = fwidth(band);
+          s78glint = (1.0 - smoothstep(0.006 - ba, 0.006 + ba, abs(band + 0.12))) * s78visor * (1.0 - smoothstep(-0.12, -0.04, vHelm.x));
+        }`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        /* The visor is flat: it takes no light. */
+        `outgoingLight = mix(outgoingLight, uVisor, s78visor);
+        #include <opaque_fragment>`,
+      )
+      .replace(
+        "#include <colorspace_fragment>",
+        `{
+          float s78f = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+          float s78a = max(fwidth(s78f), 0.02);
+          float s78r = smoothstep(0.8 - s78a, 0.8 + s78a, s78f);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uLine, max(0.6 * s78r * (1.0 - s78visor), 0.7 * s78glint));
+        }
+        #include <colorspace_fragment>`,
+      );
+  };
+  return { line: celOutline({ colour: LINE, depth: 5 }), shell: body as Material, visor: body as Material };
 }

@@ -73,7 +73,13 @@
   --s-48: 12rem; /* 192 */
   --s-64: 16rem; /* 256 */
   --gutter: clamp(var(--s-6), 4vw, var(--s-16));
-  --section-y: clamp(var(--s-24), 2rem + 14vw, var(--s-64)); /* 96–128 phones → 192–256 desktop */
+  /* Between major home sections only, never inside one: 96 on phones, 192 from
+     1440 (the low end of §7's 192–256, so no screen is mostly empty graphite). */
+  --section-y: clamp(var(--s-24), 1rem + 12.5vw, var(--s-48));
+  /* Between groups on an inner page (one gap, never a section's foot plus the next head). */
+  --group-y: clamp(var(--s-16), 2rem + 6vw, var(--s-32));
+  /* Above an inner page's title, under the nav. */
+  --page-top: clamp(var(--s-12), 6vw, var(--s-24));
   --measure: 65ch;
 
   /* Radii, with the concentric rule (PROMPT.md §7). */
@@ -158,7 +164,7 @@ body {
      even mid-animation (the route sweep caught one on /partners/). clip,
      not hidden: it creates no scroll container, so sticky stages work. */
   overflow-x: clip;
-  background: var(--bg);
+  background: var(--grain), var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
@@ -289,7 +295,7 @@ html.scroll-locked {
   z-index: var(--z-content);
 }
 .section {
-  background: var(--bg);
+  background: var(--grain), var(--bg);
   color: var(--text);
 }
 
@@ -574,9 +580,11 @@ html.js.is-loading .loader {
   z-index: var(--z-menu);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  /* Phones: the links start under the close button, where the thumb and
+     eye already are; desktop centres them beside the image columns. */
+  align-content: start;
   height: 100dvh;
-  padding: calc(var(--nav-h) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+  padding: calc(var(--nav-h) + var(--s-8) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
     max(var(--s-8), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   background: var(--graphite);
   color: var(--offwhite);
@@ -634,6 +642,7 @@ html.js.is-loading .loader {
   .menu {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--s-16);
+    align-content: center;
     align-items: center;
   }
   .menu__columns {
@@ -642,21 +651,27 @@ html.js.is-loading .loader {
     gap: var(--s-4);
     height: 70dvh;
   }
+  /* The tile, then its caption under it: no scrim over a light screenshot. */
   .menu__column {
-    position: relative;
     display: grid;
-    place-items: center;
-    overflow: hidden;
-    border-radius: var(--r-card);
-    background: var(--graphite-raised);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--s-3);
+    min-height: 0;
     clip-path: ellipse(0% 0% at 50% 50%);
   }
-  .menu__img {
+  .menu__img,
+  .menu__todo {
     width: 100%;
     height: 100%;
+    min-height: 0;
+    border-radius: var(--r-card);
+    background: var(--graphite-raised);
+  }
+  .menu__img {
     object-fit: cover;
-    /* Desktop screenshots in a tall column: keep the page's title edge
-       (the apps sit in a centred column), not a slice from mid-form. */
+    /* Desktop screenshots in a tall column: the top, from where the app's
+       centred column and its title start (16% in; "left top" showed only
+       the page's empty margin), never a slice from mid-form. */
     object-position: 16% 0;
   }
   /* A livery fills its column like the screenshots do: a close crop on
@@ -665,6 +680,8 @@ html.js.is-loading .loader {
     object-position: 34% 50%;
   }
   .menu__todo {
+    display: grid;
+    place-items: center;
     padding: var(--s-4);
     font-size: var(--fs-md);
     line-height: var(--lh-body-dark);
@@ -672,11 +689,7 @@ html.js.is-loading .loader {
     text-align: center;
   }
   .menu__cap {
-    position: absolute;
-    inset: auto 0 0;
     margin: 0;
-    padding: var(--s-8) var(--s-4) var(--s-4);
-    background: linear-gradient(to top, var(--graphite) 30%, transparent);
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--offwhite);
@@ -1030,18 +1043,20 @@ html.path-3d .hero2d {
     transparent calc(100% - var(--contour-foot, 0px))
   );
 }
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  background: url("/img/grain.png");
-  opacity: 0.035;
-  pointer-events: none;
+/* The grain is a layer of the page's ground (body, every .section, the
+   track), not an overlay: it sits under content, so screenshots, renders
+   and type are never textured. The top layer is the ground colour at
+   96.5%, which leaves the tile at 3.5%, as the overlay was. */
+:root,
+[data-theme] {
+  --grain: linear-gradient(color-mix(in srgb, var(--bg) 96.5%, transparent) 0 0), url("/img/grain.png");
 }
 @media print {
-  .has-contours::before,
-  body::after {
+  .has-contours::before {
     display: none;
+  }
+  :root,
+  [data-theme] {
+    --grain: none;
   }
 }

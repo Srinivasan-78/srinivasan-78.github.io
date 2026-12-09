@@ -26,7 +26,7 @@ import {
   SRGBColorSpace,
   WebGLRenderer,
 } from "three";
-import { celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
 import { type LiveryProject, liveryTexturesFor, loadHelmet } from "@/lib/hero/helmetModel";
 import { liveryColours } from "@/lib/livery";
@@ -49,6 +49,11 @@ export type Shot = {
   /** With `project`: move the "78" this far toward the visor (side-view
       units, see liveryTexturesFor). */
   nudge?: number;
+  /** "dive": the deep dive's dark silhouette (celDive), as HeadRig draws
+      it outside the reveal circle, for checking that look. */
+  look?: "cel" | "dive";
+  /** A solid background instead of transparent (the page tone). */
+  background?: string;
 };
 
 declare global {
@@ -74,7 +79,8 @@ window.renderHelmet = async (shot) => {
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   gl.outputColorSpace = SRGBColorSpace;
   gl.toneMapping = ACESFilmicToneMapping;
-  gl.setClearColor(0x000000, 0);
+  if (shot.background) gl.setClearColor(shot.background, 1);
+  else gl.setClearColor(0x000000, 0);
   gl.setPixelRatio(shot.pixelRatio);
   gl.setSize(shot.width, shot.height, false);
 
@@ -107,7 +113,17 @@ window.renderHelmet = async (shot) => {
       (shader.uniforms.uBase.value as Color).set(base);
     };
   }
-  helmet.add(dress(model, celOutline()), dress(model, paint));
+  if (shot.look === "dive") {
+    /* The deep dive's resting look, drawn as HeadRig draws it outside the
+       reveal circle. */
+    const dive = celDive();
+    const parts = model.clone(true);
+    parts.traverse((o) => {
+      const mesh = o as Mesh;
+      if (mesh.isMesh) mesh.material = /visor/i.test(mesh.name) ? dive.visor : dive.shell;
+    });
+    helmet.add(dress(model, dive.line), parts);
+  } else helmet.add(dress(model, celOutline()), dress(model, paint));
   rig.add(helmet);
   scene.add(rig);
 

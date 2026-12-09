@@ -13,9 +13,9 @@ import { ROLE_HISTORY } from "@/lib/data/experience";
 const grl = ROLE_HISTORY.find((e) => e.company === "Granite River Labs");
 
 const STOPS = [
-  { label: "Madras Institute of Technology, 2017–21", note: "B.E. Electronics & Communication" },
-  { label: "Granite River Labs, 2021–23", note: grl?.recognition ? `DevOps Engineer. ${grl.recognition[0].toUpperCase()}${grl.recognition.slice(1)}.` : "DevOps Engineer" },
-  { label: "Thomson Reuters, 2023–now", note: "DevOps Engineer, then Site Reliability & AI Engineer from Jul 2026." },
+  { label: "Madras Institute of Technology", years: "2017–21", note: "B.E. Electronics & Communication" },
+  { label: "Granite River Labs", years: "2021–23", note: grl?.recognition ? `DevOps Engineer. ${grl.recognition[0].toUpperCase()}${grl.recognition.slice(1)}.` : "DevOps Engineer" },
+  { label: "Thomson Reuters", years: "2023–now", note: "DevOps Engineer, then Site Reliability & AI Engineer from Jul 2026." },
 ];
 
 export default function Season() {
@@ -39,6 +39,7 @@ export default function Season() {
             <li key={stop.label} className="season__stop">
               <span className="season__dot" aria-hidden="true" />
               <p className="season__label">{stop.label}</p>
+              <p className="meta season__years">{stop.years}</p>
               <p className="season__note">{stop.note}</p>
             </li>
           ))}

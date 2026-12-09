@@ -25,6 +25,8 @@ export type TimelineRound = {
   start: string | TodoSrini;
   end: string | null;
   result: string;
+  /** A round made of several things (a year's certifications): listed under the result. */
+  items?: string[];
   track: number;
   kind: TimelineKind;
 };
@@ -50,9 +52,8 @@ function certificationRounds(): Draft[] {
       label: `${year} certifications`,
       start: first,
       end: last === first ? null : last,
-      result: `${certs.length} LinkedIn Learning ${certs.length === 1 ? "certification" : "certifications"}: ${certs
-        .map((c) => c.name)
-        .join("; ")}.`,
+      result: `${certs.length} LinkedIn Learning ${certs.length === 1 ? "certification" : "certifications"}:`,
+      items: certs.map((c) => c.name),
       kind: "certifications" as const,
     };
   });

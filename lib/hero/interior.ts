@@ -50,11 +50,14 @@ import {
   SphereGeometry,
 } from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { celOutline, HELMET_PAINT, INK, toonRamp } from "./celMaterial";
+import { celOutline, HELMET_PAINT, INK, LINE, toonRamp } from "./celMaterial";
 import type { HelmetAsset } from "./helmetModel";
 
-/** Interior tones (tokens): graphite deep, graphite, graphite lift. */
-export const INTERIOR_TONES = { deep: "#0F0F10", graphite: "#1a1a1c", lift: "#2d2d30" } as const;
+/** Interior tones, darkest to lightest, so each part reads as its own
+    plane (they sat within a few levels of each other and read as mud):
+    the faceplate (graphite deep), the shell's inside, the padding, and the
+    visor rim, the nearest and lightest part around the opening. */
+export const INTERIOR_TONES = { deep: "#0F0F10", graphite: "#18181a", pad: "#2a2a2e", lift: "#3c3c41" } as const;
 
 /** Where the view sits, helmet units (visor faces +Z).
     - eye: the nominal eye; the camera never goes deeper than this (at
@@ -109,6 +112,8 @@ const RIM = { width: 0.034, depth: 0.014, bevel: 0.01 };
 /** The opening's ink line, helmet units: about 3 px on a 1440 × 900 fit;
     it scales with the anchor box. */
 const INK_W = 0.003;
+/** The opening's edge: a light hairline, the one crisp edge in the view. */
+const EDGE = "#5a5a5e";
 
 /* ---------------------------------------------------------- materials */
 
@@ -128,6 +133,16 @@ function shellInside() {
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vHelm;\nvarying vec3 vEye;")
+      /* Light on the smoothed normal (as celDive does): on the scan's
+         noisy normals the toon bands broke into grey blotches. */
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        {
+          vec3 s78e = (position - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3);
+          objectNormal = normalize(mix(normalize(objectNormal), normalize(s78e), 0.9));
+        }`,
+      )
       .replace(
         "#include <begin_vertex>",
         "#include <begin_vertex>\nvHelm = position;\nvEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;",
@@ -162,7 +177,7 @@ export const interiorInk = { value: 0.006 };
 /** celOutline on interiorInk, with the plain normal push and no depth
     offset (the smoothing ellipsoid is the shell's, not this mesh's). */
 function interiorOutline() {
-  const m = celOutline({ smooth: 0, depth: 0 });
+  const m = celOutline({ smooth: 0, depth: 0, colour: LINE });
   const compile = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);
@@ -239,7 +254,7 @@ export function buildInterior(asset: Pick<HelmetAsset, "model">): Group {
   line.holes.push(loop(new Path(), superellipse(V.rx - INK_W, V.ry - INK_W, V.power), true));
   const ink = new Mesh(
     new ShapeGeometry(line, 1),
-    new MeshBasicMaterial({ color: new Color(INK.colour), side: DoubleSide, toneMapped: false }),
+    new MeshBasicMaterial({ color: new Color(EDGE), side: DoubleSide, toneMapped: false }),
   );
   ink.name = "interior-ink";
   ink.position.z = RIM.depth - 0.0005;
@@ -247,18 +262,21 @@ export function buildInterior(asset: Pick<HelmetAsset, "model">): Group {
   root.add(rim);
 
   /* Padding: soft rounded pads, cel-shaded, between the eye and the visor. */
-  const padMat = cel(INTERIOR_TONES.lift);
+  const padMat = cel(INTERIOR_TONES.pad);
+  const padLine = interiorOutline();
   const pads = new Group();
   pads.name = "interior-padding";
   const brow = new Mesh(new CapsuleGeometry(0.05, 0.5, 6, 16), padMat);
   brow.rotation.z = Math.PI / 2;
   brow.position.set(0, V.y + V.ry + 0.09, VISOR_Z - 0.08);
   brow.scale.set(1, 1, 0.8);
+  brow.add(new Mesh(brow.geometry, padLine));
   pads.add(brow);
   for (const side of [-1, 1]) {
     const cheek = new Mesh(new SphereGeometry(0.12, 24, 16), padMat);
     cheek.scale.set(0.7, 1.15, 1.4);
     cheek.position.set(side * 0.36, V.y - V.ry - 0.05, VISOR_Z - 0.16);
+    cheek.add(new Mesh(cheek.geometry, padLine));
     pads.add(cheek);
   }
   root.add(pads);

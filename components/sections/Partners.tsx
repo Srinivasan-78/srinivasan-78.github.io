@@ -1,5 +1,5 @@
 import Btn from "@/components/ui/Btn";
-import Marquee from "@/components/ui/Marquee";
+import Marquee, { MarqueeToggle } from "@/components/ui/Marquee";
 import { ROLE_HISTORY } from "@/lib/data/experience";
 import { CONTRIBUTIONS, changeRef } from "@/lib/projects";
 
@@ -13,17 +13,19 @@ export default function Partners() {
   const employers = [...ROLE_HISTORY].reverse().map((e) => e.company);
   const upstream = CONTRIBUTIONS.map((c) => `${c.project} ${changeRef(c)}`);
   return (
-    <section className="partners section has-contours" data-theme="dark" aria-labelledby="partners-title">
+    <section className="partners section has-contours" data-theme="dark" aria-labelledby="partners-title" data-marquee-group>
       <div className="partners__head band">
         <h2 className="partners__title" id="partners-title" data-reveal>
           Teams &amp; upstream.
         </h2>
         <p className="partners__sub">Where I’ve worked, and code I’ve contributed to other people’s projects.</p>
       </div>
-      <Marquee items={employers} label="employers strip" />
-      <Marquee items={upstream} label="upstream contributions strip" reverse />
+      {/* One pause control for both strips, beside the section's action. */}
+      <Marquee items={employers} label="employers strip" toggle={false} />
+      <Marquee items={upstream} label="upstream contributions strip" reverse toggle={false} />
       <div className="partners__cta band">
         <Btn href="/partners/">See the partners</Btn>
+        <MarqueeToggle label="employer and upstream strips" />
       </div>
     </section>
   );

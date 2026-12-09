@@ -49,14 +49,21 @@ export default function ImageTile({ image, scope }: { image: SiteImage; scope: s
   } else {
     const set = (ext: string) => (image.widths ?? []).map((w) => `${image.file}-${w}.${ext} ${w}w`).join(", ");
     const largest = Math.max(...(image.widths ?? [1280]));
+    /* The rendered width, so the browser picks the right file: tiles are
+       one height and as wide as their ratio. A 16:10 shot is ~86vw on a
+       phone; on desktop ~58vw on the pinned track (min(58svh, 40rem) tall)
+       and ~43vw in the carousel (min(46svh, 24rem) tall). */
+    const share = image.width / image.height / 1.6;
+    const vw = (n: number) => `${Math.round(n * share)}vw`;
+    const sizes = `(max-width: 767px) ${vw(86)}, ${vw(scope === "track" ? 58 : 43)}`;
     art = (
       <picture>
-        <source type="image/avif" srcSet={set("avif")} sizes="(max-width: 767px) 80vw, 40vw" />
+        <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
         <img
           className="tile__img"
           src={`${image.file}-${largest}.webp`}
           srcSet={set("webp")}
-          sizes="(max-width: 767px) 80vw, 40vw"
+          sizes={sizes}
           alt={image.alt}
           loading="lazy"
           decoding="async"

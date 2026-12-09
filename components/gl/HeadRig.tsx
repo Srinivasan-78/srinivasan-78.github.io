@@ -13,7 +13,7 @@ import {
   Vector3,
 } from "three";
 import { type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
-import { celHelmet, celOutline, celRim, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
 import { assets } from "@/lib/shell/assets";
 import { emitHotspots, headFrame, headPose, helmetPose, hotspotScreen, onHeadPose } from "@/lib/shell/head";
@@ -53,13 +53,13 @@ const FULL_RADIUS = 1e5;
 const uniforms = { uReveal: { value: new Vector3(0, 0, 0) }, uEdge: { value: REVEAL.edge as number } };
 
 /* The helmet's dark silhouette for the deep dive, where the livery shows
-   only inside the circle. A cel rim light in a lighter graphite keeps its
-   shape readable on the dark page. Module level for the same reason: one
-   rig, and the frame loop toggles its visibility. */
-const silhouette = {
-  shell: celRim("#1a1a1c", "#3e3e42"),
-  visor: celRim("#080808", "#3e3e42"),
-};
+   only inside the circle (celDive: graphite cel body, the painted visor's
+   shape, a rim band and outline in --line, so it reads on the dark page).
+   Module level for the same reason: one rig, and the frame loop toggles
+   its visibility. */
+const dive = celDive();
+const silhouette = { shell: dive.shell, visor: dive.visor };
+const silhouetteLine = { shell: dive.line, visor: dive.line };
 
 /* The head plane's material: unlit, the frames carry their own shading. */
 const headTexture = new Texture();
@@ -403,6 +403,7 @@ export default function HeadRig() {
         </mesh>
         <group ref={helmetGroup} position={HELMET_FIT.position} rotation={HELMET_FIT.rotation} scale={HELMET_FIT.scale}>
           <group ref={silhouetteRef} visible={false}>
+            {helmet ? <Helmet model={helmet.model} materials={silhouetteLine} /> : null}
             {helmet ? <Helmet model={helmet.model} materials={silhouette} /> : null}
           </group>
           {helmet ? <Helmet model={helmet.model} materials={inkMaterials} /> : null}

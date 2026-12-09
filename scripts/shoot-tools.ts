@@ -1,6 +1,9 @@
 /* Captures every live demo (PROMPT.md §13): each project's `demo` link at
-   1440×900 and 390×844, after the page settles. Run on demand, not on every
-   build:  npx tsx scripts/shoot-tools.ts
+   1440×900 and 390×844 CSS px, after the page settles, at device scale 2
+   (desktop, 2880×1800) and 3 (phone, 1170×2532), so the served widths are
+   real pixels: the tiles show at up to ~830 CSS px, and a 1× shot scaled
+   up to that read soft. Run on demand, not on every build:
+   npx tsx scripts/shoot-tools.ts
 
    Raw PNGs go to .cache/shots/ (git-ignored). scripts/prep-images.ts turns
    them into the committed AVIF/WebP set. A demo that fails to load is
@@ -11,8 +14,8 @@ import { PROJECTS } from "../lib/projects";
 
 const OUT = ".cache/shots";
 const SIZES = [
-  { name: "desktop", width: 1440, height: 900, mobile: false },
-  { name: "phone", width: 390, height: 844, mobile: true },
+  { name: "desktop", width: 1440, height: 900, mobile: false, scale: 2 },
+  { name: "phone", width: 390, height: 844, mobile: true, scale: 3 },
 ] as const;
 
 /* A consent banner must not ship in a screenshot: decline it (never accept,
@@ -35,7 +38,7 @@ async function main() {
     for (const size of SIZES) {
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
-        deviceScaleFactor: size.mobile ? 2 : 1,
+        deviceScaleFactor: size.scale,
         isMobile: size.mobile,
         hasTouch: size.mobile,
         reducedMotion: "reduce",
