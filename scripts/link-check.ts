@@ -54,12 +54,16 @@ let internal = 0;
 
 for (const [file, source] of html) {
   const from = `/${relative(OUT, file).replaceAll("\\", "/")}`;
-  const body = source.replace(/<script[\s\S]*?<\/script>/g, "");
+  let body = source;
+  for (let prev = ""; prev !== body; ) {
+    prev = body;
+    body = body.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+  }
   for (const m of body.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const raw = m[1].replace(/&amp;/g, "&");
     if (/^(mailto:|tel:|data:|javascript:|blob:)/.test(raw)) continue;
     let url = raw;
-    if (url.startsWith(ORIGIN)) url = url.slice(ORIGIN.length) || "/";
+    if (url === ORIGIN || url.startsWith(`${ORIGIN}/`)) url = url.slice(ORIGIN.length) || "/";
     if (ELSEWHERE.test(url)) url = ORIGIN + url;
     if (/^https?:\/\//.test(url)) {
       if (!external.has(url)) external.set(url, from);

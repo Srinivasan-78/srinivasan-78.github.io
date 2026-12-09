@@ -265,33 +265,51 @@ const BANNED =
   /\b(delv(e|es|ed|ing)|leverag(e|es|ed|ing)|seamless(ly)?|robust(ly|ness)?|supercharg(e|es|ed|ing)|unlock(s|ed|ing)?|elevat(e|es|ed|ing)|in today[’']s fast-paced world)\b/i;
 const EMOJI = /\p{Emoji_Presentation}|[\u{1F1E6}-\u{1F1FF}]|️/u;
 const ORIGIN = "https://srinidevops.com";
+/* Strip until nothing changes, so a removal can't join two halves into a
+   new match (CodeQL js/incomplete-multi-character-sanitization). */
+const strip = (s: string, re: RegExp, by = "") => {
+  for (let prev = ""; prev !== s; ) {
+    prev = s;
+    s = s.replace(re, by);
+  }
+  return s;
+};
+const TAG = /<[^>]*>/g;
+/* &amp; last, so "&amp;lt;" decodes to "&lt;" and not "<". */
 const decode = (s: string) =>
   s
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;/g, "'")
     .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
       String.fromCodePoint(parseInt(hex, 16)),
-    );
+    )
+    .replace(/&amp;/g, "&");
+const sameOrigin = (url: string) => {
+  try {
+    return new URL(url).origin === ORIGIN;
+  } catch {
+    return false;
+  }
+};
 
 const pages = files.filter((f) => f.endsWith(".html"));
 let eyebrowKinds = new Set<string>();
 for (const file of pages) {
   const where = `/${relative(OUT, file).replaceAll("\\", "/")}`;
   const html = readFileSync(file, "utf8");
-  const body = (html.match(/<body[\s\S]*<\/body>/)?.[0] ?? "").replace(
-    /<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>|<template[\s\S]*?<\/template>/g,
-    "",
+  const body = strip(
+    html.match(/<body[\s\S]*<\/body>/i)?.[0] ?? "",
+    /<(script|style|noscript|template)\b[\s\S]*?<\/\1\s*>/gi,
   );
 
   for (const m of html.matchAll(
     /<(script|img|iframe|link|source|video|audio)\b[^>]*?\b(?:src|href|srcset)="(https?:\/\/[^"]+)"[^>]*>/g,
   )) {
     const [tag, kind, url] = m;
-    if (url.startsWith(ORIGIN)) continue;
+    if (sameOrigin(url)) continue;
     if (
       kind === "link" &&
       !/rel="(stylesheet|preload|preconnect|dns-prefetch|modulepreload|prefetch)"/.test(
@@ -305,7 +323,7 @@ for (const file of pages) {
     const [, attrs, inner] = m;
     if (/\bhref="#?"/.test(attrs) || !/\bhref=/.test(attrs))
       tell('href="#" or missing href', where, `<a${attrs}>`);
-    const label = decode(inner.replace(/<[^>]+>/g, "")).trim();
+    const label = decode(strip(inner, TAG)).trim();
     if (
       !label &&
       !/aria-label="[^"]+"/.test(attrs) &&
@@ -331,9 +349,8 @@ for (const file of pages) {
     .replace(
       /<(p|li|h[1-6]|dt|dd|td|th|figcaption|summary|div|section|br|label|button|caption)\b[^>]*>/g,
       "\n",
-    )
-    .replace(/<[^>]+>/g, "");
-  const text = decode(copy);
+    );
+  const text = decode(strip(copy, TAG));
   const lines = text
     .split("\n")
     .map((l) => l.replace(/\s+/g, " ").trim())

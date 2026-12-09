@@ -20,7 +20,7 @@ const pages = [];
   }
 })(OUT);
 
-const SCRIPT = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
+const SCRIPT = /<script(\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi;
 let failed = 0;
 for (const file of pages) {
   let html = readFileSync(file, "utf8");
