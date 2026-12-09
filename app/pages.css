@@ -56,6 +56,51 @@
 .page-head__art {
   display: none;
 }
+/* Under 1024 px the title takes the width, so the art moves:
+   - A helmet leans in at the top right, cut off by the screen edge, and
+     the title's first line tucks over its chin. It sits behind the type,
+     dimmed and fading out downwards, so the title stays the loudest thing;
+     the head grows by a little over half the helmet's height to make room,
+     so the lede never runs under it.
+   - The Season track stands above the title as a small glyph, in flow. */
+@media (max-width: 1023.98px) {
+  .page-head--art:has(.page-head__helmet) {
+    --art-w: clamp(9.5rem, 40vw, 16rem);
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    padding-top: calc(var(--nav-h) + var(--s-4) + var(--art-w) * 0.5);
+  }
+  .page-head__art:has(.page-head__helmet) {
+    position: absolute;
+    top: calc(var(--nav-h) + var(--s-2));
+    right: 0;
+    z-index: -1;
+    display: block;
+    width: var(--art-w);
+    translate: 22% 0;
+    rotate: -12deg;
+    opacity: 0.55;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+    pointer-events: none;
+  }
+  .page-head__art:has(.page-head__track) {
+    display: block;
+    order: -1;
+    width: clamp(4.5rem, 20vw, 7rem);
+    margin-bottom: calc(var(--s-2) - var(--s-6));
+  }
+  .page-head__helmet,
+  .page-head__track {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .page-head__track {
+    color: var(--text-muted);
+    --track-w: 2.4;
+  }
+}
 @media (min-width: 1024px) {
   .page-head--art {
     position: relative;
@@ -419,13 +464,6 @@
   display: grid;
   gap: var(--s-16);
 }
-.charts__failed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-4);
-  color: var(--text-muted);
-}
 .chart {
   display: grid;
   gap: var(--s-4);
@@ -441,45 +479,129 @@
 .chart__frame--trace {
   height: clamp(14rem, 36vw, 22rem);
 }
-.chart__plot,
-.chart__outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* The charts are SVG drawn at build time (components/charts/*). Text and
+   hairlines keep their pixel size; numbers are tabular. */
+.tchart {
+  display: block;
+  overflow: visible;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
 }
-.charts[data-ready] .chart__outline {
+.tchart__label {
+  fill: var(--text-muted);
+  /* A halo in the background colour keeps a label readable where the
+     line passes behind it. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.tchart__grid,
+.tchart__axis {
+  stroke: var(--line);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.tchart__axis {
+  stroke: var(--text-muted);
+  stroke-opacity: 0.4;
+}
+.tchart__band {
+  fill: var(--text);
+  fill-opacity: 0.08;
+}
+.tchart__band--alt {
+  fill-opacity: 0.04;
+}
+.tchart__line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tchart__hit rect {
+  fill: transparent;
+}
+.tchart__hit line {
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
   visibility: hidden;
 }
-.chart__stints {
-  display: grid;
-  align-content: center;
-  gap: var(--s-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.tchart__hit:hover line {
+  visibility: visible;
 }
-.chart__stints li {
+/* Draw-on: the line is revealed left to right as the chart scrolls into
+   view (scroll-driven, so it is tied to the visitor's own scroll). Without
+   support, or under reduced motion, the line is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tchart {
+      view-timeline: --tchart block;
+    }
+    .tchart__reveal {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: tchart-draw both var(--ease-out);
+      animation-duration: auto;
+      animation-timeline: --tchart;
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes tchart-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.stints {
+  display: grid;
+  gap: var(--s-6);
+  padding-block: var(--s-2);
+}
+.stints__row {
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
   align-items: center;
   gap: var(--s-3);
+}
+.stints__label {
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
-.chart__bar {
-  display: flex;
-  gap: 2px;
-  height: 1.75rem;
+.stints__bar {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
-.chart__bar i {
-  flex-basis: 0;
-  border-radius: var(--r-min);
-  background: var(--text);
+.stints__seg rect {
+  fill: color-mix(in srgb, var(--text) var(--tint), var(--bg));
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+.stints__seg:hover rect {
+  fill: color-mix(in srgb, var(--text) calc(var(--tint) + 8%), var(--bg));
+}
+.stints__name {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.stints__name--dark {
+  fill: var(--bg);
 }
 /* The data tables are for screen readers (each sits in an .sr-only div,
-   since a table ignores width: 1px); the outline and the chart carry the
-   same data for everyone else. */
+   since a table ignores width: 1px); the chart carries the same data for
+   everyone else. */
 .chart__todo {
   max-width: 52ch;
   padding: var(--s-6);

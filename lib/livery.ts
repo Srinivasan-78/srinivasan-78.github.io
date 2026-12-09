@@ -8,11 +8,13 @@
    placeholder: Part B traces it from the fitted helmet's silhouette and
    scripts/render-helmets.ts replaces these with WebP renders. */
 
-import { LIVERY_PALETTE_COUNT, type Project } from "./projects";
+/* Type-only: a runtime import of ./projects would carry the whole project
+   list and data/github.json into the 3D stage's client chunk. */
+import type { LIVERY_PALETTE_COUNT, Project } from "./projects";
 
 /* Every tone is a neutral charcoal or white; red stays the only
    saturated colour. base / pattern / ink ("78" and outlines). */
-const PALETTES: readonly [string, string, string][] = [
+const PALETTES = [
   ["#f5f5f4", "#cfcfcf", "#0f0f10"],
   ["#0f0f10", "#2d2d30", "#f5f5f4"],
   ["#dadada", "#f5f5f4", "#0f0f10"],
@@ -21,8 +23,8 @@ const PALETTES: readonly [string, string, string][] = [
   ["#1a1a1c", "#3e3e42", "#f5f5f4"],
   ["#e8e8e8", "#b0b0b2", "#1a1a1c"],
   ["#626266", "#2d2d30", "#f5f5f4"],
-];
-if (PALETTES.length !== LIVERY_PALETTE_COUNT) throw new Error("livery palettes out of step with LIVERY_PALETTE_COUNT");
+] as const satisfies readonly (readonly [string, string, string])[] & { length: typeof LIVERY_PALETTE_COUNT };
+/* (The `satisfies` above fails the build if the two fall out of step.) */
 
 /** A project's base tone, pattern tone and ink ("78"). */
 export function liveryColours(project: Pick<Project, "livery">) {

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Btn from "@/components/ui/Btn";
+import DidYouMean from "@/components/pages/DidYouMean";
+import { knownPaths } from "@/lib/known-paths";
 import { pageMetadata } from "@/lib/seo";
 
 /* 404 (PROMPT.md §11). `path: null`: this page answers every wrong address,
@@ -49,6 +51,8 @@ export default function NotFound() {
         Track limits exceeded.
       </h1>
       <p className="lede">This page ran wide into the gravel.</p>
+      {/* A close match for the typed address, if there is one. */}
+      <DidYouMean known={knownPaths()} />
       <div className="lost__actions">
         <Btn href="/" variant="primary">
           Rejoin the track

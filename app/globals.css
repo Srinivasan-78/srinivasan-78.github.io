@@ -764,6 +764,22 @@ html.js.is-loading .loader {
   line-height: 1;
   letter-spacing: var(--track-display);
 }
+/* The helmet morph (Shell.tsx, §8), the one view transition: the helmet
+   travels on the cinematic tier and the page crossfades under it on the
+   UI tier. Both images keep their aspect, centred in the moving box. */
+::view-transition-group(*) {
+  animation-duration: var(--d-cine);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: contain;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--d-ui-open);
+}
 /* ---------------------------------------------------------------
    8. WebGL stage (3D path only)
    --------------------------------------------------------------- */

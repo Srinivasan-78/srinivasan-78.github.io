@@ -45,6 +45,19 @@ function navHeight() {
   return document.getElementById("nav")?.offsetHeight ?? 72;
 }
 
+/* The helmet morph (§8): a same-document view transition, started by hand
+   rather than with React's <ViewTransition>, so it runs only for the one
+   navigation that has a helmet to carry and every other one keeps the
+   visor. No View Transitions or reduced motion: the visor, as before. */
+const HELMET_PAGE = /^\/projects\/([^/]+)\/$/;
+type VTDocument = Document & { startViewTransition: (cb: () => Promise<void>) => { finished: Promise<void> } };
+const canMorph = () => "startViewTransition" in document && !prefersReducedMotion();
+/** The element now carrying the view-transition-name helmet-<slug>, if any
+    (two at once would cancel the transition, so the name lives on one
+    element per page: the drawer's thumb, or the project page's head). */
+const named = (slug: string) =>
+  [...document.querySelectorAll<HTMLElement>("[style]")].find((el) => el.style.getPropertyValue("view-transition-name") === `helmet-${slug}`);
+
 export default function Shell({ children, menuImages }: { children: React.ReactNode; menuImages: MenuImage[] }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -58,6 +71,9 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
   const lastPath = useRef(pathname);
   const failsafe = useRef(0);
   const arrived = useRef<(() => void) | null>(null);
+  /* The last helmet morph's origin, so Back from that project page can
+     carry the helmet home to its card. */
+  const morphed = useRef<{ slug: string; from: string } | null>(null);
 
   /* --- Scroll: Lenis on GSAP's ticker, the nav backing, the loader lock ---
      (scroll progress is the CSS-only lap in LapProgress.tsx) */
@@ -200,6 +216,26 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     [router, uncover],
   );
 
+  /* --- The helmet morph: swap() changes the route while the old page is
+     held as a snapshot; land() sets the new page up once it is in (the
+     route effect below calls it in place of lifting the visor), and the
+     browser then animates between the two. --- */
+  const morph = useCallback((swap: () => void, land: () => void) => {
+    const arrival = new Promise<void>((resolve) => {
+      arrived.current = () => {
+        land();
+        requestAnimationFrame(() => resolve());
+      };
+    });
+    const vt = (document as VTDocument).startViewTransition(async () => {
+      swap();
+      /* The page is prefetched; if it does not arrive, let go anyway. */
+      await Promise.race([arrival, new Promise<void>((r) => window.setTimeout(r, 1500))]);
+      arrived.current = null;
+    });
+    return vt.finished.catch(() => undefined);
+  }, []);
+
   /* The new route is in: sync Lenis, then lift the visor. */
   useEffect(() => {
     if (lastPath.current === pathname) return;
@@ -213,11 +249,10 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     getLenis()?.resize();
     ScrollTrigger.refresh();
     if (arrived.current) {
-      /* A view transition is waiting for this page: no visor. */
-      getLenis()?.scrollTo(0, { immediate: true, force: true });
-      const resolve = arrived.current;
+      /* A helmet morph is waiting for this page: no visor. */
+      const settle = arrived.current;
       arrived.current = null;
-      requestAnimationFrame(() => resolve());
+      settle();
       return;
     }
     /* The new page's head is under the visor: set it down now, and it
@@ -257,24 +292,34 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
          this page, not to a closed drawer. */
       const fromOverlay = overlayDepth() > 0;
       const anchor = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
-      const morph = anchor?.dataset.vt;
-      if (fromOverlay && morph && "startViewTransition" in document && !prefersReducedMotion()) {
-        /* The one view transition on the site (§6): the drawer's helmet
-           morphs into the project page's header. */
-        const done = new Promise<void>((resolve) => (arrived.current = resolve));
-        const vt = (document as Document & { startViewTransition: (cb: () => Promise<void>) => { finished: Promise<void> } }).startViewTransition(
-          async () => {
-            dropOverlays();
-            router.replace(href);
-            await Promise.race([done, new Promise<void>((r) => window.setTimeout(r, 1500))]);
+      const slug = anchor?.dataset.vt ? HELMET_PAGE.exec(url.pathname)?.[1] : undefined;
+      if (slug && canMorph() && named(slug)) {
+        /* The helmet morph (§8), in place of the visor: the helmet named
+           helmet-<slug> (the drawer's thumb) travels into the project
+           page's head art, which carries the same name; the rest of the
+           page crossfades and the head's title rises (enterPage). */
+        morphed.current = { slug, from: window.location.pathname };
+        void morph(
+          () => {
+            if (fromOverlay) dropOverlays();
+            if (fromOverlay) router.replace(href);
+            else router.push(href);
+          },
+          () => {
+            getLenis()?.scrollTo(0, { immediate: true, force: true });
+            enterPage();
           },
         );
-        vt.finished.catch(() => undefined);
         return;
       }
       if (fromOverlay) dropOverlays();
       go(href, fromOverlay);
     };
+
+    /* Where the page was before a popstate: the browser restores the
+       entry's scroll before the event, onto the page still showing. */
+    let y = window.scrollY;
+    const onY = () => (y = window.scrollY);
 
     const seen = new Set<string>();
     const onOver = (e: PointerEvent) => {
@@ -303,6 +348,35 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
         e.stopImmediatePropagation();
         return;
       }
+      /* Back from a project page the helmet morphed into, to the page it
+         came from: the helmet travels back to its card on the wall, which
+         is scrolled into view and takes the name for the moment of the
+         transition. The router's own popstate restore is skipped for a
+         replace to the same address, so the swap happens inside the
+         transition. No card (filtered out, say): the helmet fades. */
+      const m = morphed.current;
+      morphed.current = null;
+      if (m && lastPath.current === `/projects/${m.slug}/` && window.location.pathname === m.from && !transition.current && canMorph() && named(m.slug)) {
+        e.stopImmediatePropagation();
+        /* The project page as it was, so the helmet leaves from where it is seen. */
+        window.scrollTo(0, y);
+        getLenis()?.scrollTo(y, { immediate: true, force: true });
+        let card: HTMLElement | undefined;
+        void morph(
+          () => router.replace(window.location.pathname + window.location.search, { scroll: false }),
+          () => {
+            card = [...document.querySelectorAll<HTMLElement>(`.lcard[data-flip-id="${m.slug}"] .lcard__livery`)].find((el) => el.getClientRects().length > 0);
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            const top = r.top + window.scrollY - (window.innerHeight - r.height) / 2;
+            const lenis = getLenis();
+            if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+            else window.scrollTo(0, top);
+            card.style.setProperty("view-transition-name", `helmet-${m.slug}`);
+          },
+        ).then(() => card?.style.removeProperty("view-transition-name"));
+        return;
+      }
       /* Back or forward to another page: the visor is already down when
          the page swaps, and lifts the other way. */
       const el = wipe.current;
@@ -316,13 +390,15 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
 
     document.addEventListener("click", onClick, true);
     document.addEventListener("pointerover", onOver, { passive: true });
+    window.addEventListener("scroll", onY, { passive: true });
     window.addEventListener("popstate", onPop, { capture: true });
     return () => {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("pointerover", onOver);
+      window.removeEventListener("scroll", onY);
       window.removeEventListener("popstate", onPop, { capture: true });
     };
-  }, [go, router, uncover]);
+  }, [go, morph, router, uncover]);
 
   /* --- Menu: one history entry, the page behind locked and inert --- */
   const toggleMenu = useCallback(() => {

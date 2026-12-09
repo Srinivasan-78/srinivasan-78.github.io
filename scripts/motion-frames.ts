@@ -9,6 +9,9 @@
      npm run motion-frames -- nav --route /season/ --link /crew/
                                                     the visor wipe and the
                                                     page head's entrance
+   nav: a /projects/<slug>/ link not on the page opens that card's drawer
+   first; --back then goes back and keeps the frames of the return.
+   MOTION_DIR sets the output folder.
    Options: --route /path/   --viewport 1440x900 | phone   --px 12 (scroll
    pixels per frame)   --frames 60 (per phase)   --open 700 --close 450 (ms
    captured per phase).
@@ -34,7 +37,7 @@ import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { CHROMIUM_ARGS, serve } from "./lib/serve";
 
-const DIR = join(".cache", "motion");
+const DIR = process.env.MOTION_DIR ?? join(".cache", "motion");
 const FRAME = 1000 / 60;
 const TILE_W = 192;
 const COLS = 10;
@@ -46,7 +49,7 @@ const POP = 0.02;
 const POP_RATIO = 6;
 const DEAD_RUN = 6;
 
-type Args = { kind: string; link: string; route: string; viewport: { width: number; height: number }; mobile: boolean; from: number; to: number; px: number; open: number; close: number };
+type Args = { kind: string; link: string; back: boolean; route: string; viewport: { width: number; height: number }; mobile: boolean; from: number; to: number; px: number; open: number; close: number };
 
 function args(): Args {
   const argv = process.argv.slice(2);
@@ -63,7 +66,7 @@ function args(): Args {
   const route = flag("route") ?? (kind === "drawer" ? "/garage/" : "/");
   const from = Number(flag("from") ?? 0);
   const to = Number(flag("to") ?? (kind === "hero" ? Math.round(height * 1.5) : height * 2));
-  return { kind, link: flag("link") ?? "/crew/", route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
+  return { kind, link: flag("link") ?? "/crew/", back: argv.includes("--back"), route, viewport: { width, height }, mobile, from, to, px: Number(flag("px") ?? 12), open: Number(flag("open") ?? 700), close: Number(flag("close") ?? 450) };
 }
 
 /* Runs in the page each frame: set every CSS transition and Web Animation
@@ -157,13 +160,29 @@ async function capture(page: Page, a: Args) {
   } else if (a.kind === "nav") {
     /* A route change: hover first, so the page is prefetched as it is
        for a visitor, then click and keep the frames through the arrival. */
-    const link = `#app a[href="${a.link}"]`;
+    let link = `#app a[href="${a.link}"]`;
+    /* A project page's link that lives in the livery drawer: open that
+       project's drawer first (the helmet morph starts from its thumb). */
+    const slug = /^\/projects\/([^/]+)\/$/.exec(a.link)?.[1];
+    if (!(await page.$(link)) && slug && (await page.$(`.lcard[data-flip-id="${slug}"] .lcard__btn`))) {
+      await page.evaluate((s) => document.querySelector(`.lcard[data-flip-id="${s}"]`)?.scrollIntoView({ block: "center" }), slug);
+      await settle(page, 1200);
+      await click(`.lcard[data-flip-id="${slug}"] .lcard__btn`);
+      await settle(page, 1500);
+      link = `.drawer a[href="${a.link}"]`;
+    }
     if (!(await page.$(link))) throw new Error(`no link to ${a.link} on this page`);
     await page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" })), link);
     await settle(page, 1500);
     await still(4);
     await click(link);
     await shoot("open", n(a.open + 300));
+    if (a.back) {
+      await settle(page, 1500);
+      await still(4);
+      await page.evaluate(() => window.history.back());
+      await shoot("back", n(a.open + 300));
+    }
   } else {
     await page.evaluate((y) => window.scrollTo(0, y), a.from);
     await settle(page, 800);
@@ -276,7 +295,7 @@ async function main() {
     const frames = await capture(page, a);
     await context.close();
     const flags = analyse(frames, a.kind === "hero" || a.kind === "scroll");
-    const name = `${a.kind}-${a.route === "/" ? "home" : a.route.replaceAll("/", " ").trim().replaceAll(" ", "_")}-${a.mobile ? "phone" : `${a.viewport.width}x${a.viewport.height}`}`;
+    const name = `${a.kind}${a.kind === "nav" ? `-to-${a.link.replaceAll("/", " ").trim().replaceAll(" ", "_")}${a.back ? "-back" : ""}` : ""}-${a.route === "/" ? "home" : a.route.replaceAll("/", " ").trim().replaceAll(" ", "_")}-${a.mobile ? "phone" : `${a.viewport.width}x${a.viewport.height}`}`;
     await sheet(frames, flags, join(DIR, `${name}-sheet.png`));
     await plot(frames, flags, join(DIR, `${name}-plot.png`));
     writeFileSync(

@@ -21,7 +21,6 @@ type Report = {
   sha: string;
   builtAt: string;
   routes: Route[];
-  echarts: { gzipBytes: number; budgetBytes: number } | null;
   loader: { bytes: number; files: number; budgetDesktopBytes: number; budgetMobileBytes: number };
   lighthouse: Lighthouse[] | null;
   /** Set when the Lighthouse rows come from an earlier build's CI checks. */
@@ -180,7 +179,6 @@ export default function PitWall() {
         {report.routes.map((r) => (
           <Gauge key={r.route} label={r.route} note={r.measure} value={r.gzipBytes} budget={r.budgetBytes} />
         ))}
-        {report.echarts ? <Gauge label="Charts (loaded on demand)" value={report.echarts.gzipBytes} budget={report.echarts.budgetBytes} /> : null}
       </ul>
 
       <h2 className="h-sub">Loader payload</h2>

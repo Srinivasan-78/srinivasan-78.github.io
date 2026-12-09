@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 
    `art`: a picture beside the oversized title on wide screens (a livery
    helmet render, or the calendar's track), decorative and behind the type
-   where they meet. Hidden under 1024 px, where the title takes the width. */
+   where they meet. Under 1024 px the title takes the width: a helmet leans
+   in from the top right edge, dimmed, with the title over its chin, and the
+   track stands above the title (app/pages.css, .page-head__art). */
 export default function PageHead({
   title,
   lede,

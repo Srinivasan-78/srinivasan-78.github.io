@@ -11,8 +11,8 @@
    - JavaScript per route, gzip, against the §15 budgets. Home is every
      script it requests before any interaction. Every other route is what
      it requests that home did not.
-   - The Telemetry chart chunk: what /work requests once the section
-     scrolls into view.
+     (The Telemetry charts are SVG rendered at build time and load no
+     script of their own, so there is no separate chart chunk to measure.)
    - The loader payload: the critical assets the start lights wait for.
    - Home page weight: the bytes on disk of every same-origin file home
      requests before any interaction (HTML, CSS, scripts, fonts, images,
@@ -49,7 +49,6 @@ const MB = 1024 * KB;
 const BUDGET = {
   home: 450 * KB,
   route: 60 * KB,
-  charts: 80 * KB,
   loaderDesktop: 6 * MB,
   loaderMobile: 4 * MB,
 };
@@ -126,7 +125,6 @@ async function main() {
     budgetBytes: number;
     measure: string;
   }[] = [];
-  let charts: { gzipBytes: number; budgetBytes: number } | null = null;
   let stage3d = false;
   let home = new Set<string>();
   let pageWeight: { route: string; bytes: number; files: number } | null =
@@ -164,23 +162,6 @@ async function main() {
         budgetBytes: BUDGET.route,
         measure: "on top of home",
       });
-    }
-    if (route === "/work/") {
-      const before = new Set(seen);
-      const found = await page.evaluate(() => {
-        const el = document.querySelector(".telemetry");
-        el?.scrollIntoView();
-        return Boolean(el);
-      });
-      if (found) {
-        await page
-          .waitForSelector(".charts[data-ready]", { timeout: 15_000 })
-          .catch(() => {});
-        await page.waitForTimeout(500);
-        const lazy = [...seen].filter((src) => !before.has(src));
-        if (lazy.length)
-          charts = { gzipBytes: total(lazy), budgetBytes: BUDGET.charts };
-      }
     }
     await context.close();
   }
@@ -256,7 +237,6 @@ async function main() {
     sha,
     builtAt: new Date().toISOString(),
     routes,
-    echarts: charts,
     loader: {
       bytes: loaderBytes,
       files: critical.length,
@@ -282,14 +262,11 @@ async function main() {
     console.log(
       `  ${label.padEnd(24)} ${(bytes / KB).toFixed(1).padStart(7)} KB / ${(budget / KB).toFixed(0)} KB${bytes > budget ? "   OVER" : ""}`,
     );
-  const over =
-    routes.filter((r) => r.gzipBytes > r.budgetBytes).length +
-    (charts && charts.gzipBytes > charts.budgetBytes ? 1 : 0);
+  const over = routes.filter((r) => r.gzipBytes > r.budgetBytes).length;
   console.log(
     `pit-wall: ${routes.length} routes, ${over} over budget, loader ${(loaderBytes / KB).toFixed(0)} KB, home weight ${pageWeight ? `${(pageWeight.bytes / KB).toFixed(0)} KB` : "not measured"}, 3D stage ${stage3d ? "loaded" : "not loaded"}, Lighthouse ${lighthouse ? (lighthouseFrom ? `from build ${lighthouseFrom.sha.slice(0, 7)}` : "this build") : "none"}`,
   );
   for (const r of routes) row(r.route, r.gzipBytes, r.budgetBytes);
-  if (charts) row("charts (lazy)", charts.gzipBytes, charts.budgetBytes);
   if (over && process.argv.includes("--gate")) process.exit(1);
 }
 

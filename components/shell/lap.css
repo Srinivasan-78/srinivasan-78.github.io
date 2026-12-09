@@ -9,6 +9,9 @@
 
 @supports (animation-timeline: scroll()) {
   .lap {
+    /* The §7 scrub exception, the same token home.css gives .track:
+       linear because every frame is tied 1:1 to the scroll position. */
+    --ease-scrub: linear;
     --lap-ink: var(--graphite);
     --lap-disc: var(--offwhite);
     /* In the nav bar, centred between the S78 mark and the controls: the
@@ -23,7 +26,7 @@
     width: var(--lap-w);
     height: var(--lap-h);
     opacity: 0;
-    animation: lap-in linear both;
+    animation: lap-in var(--ease-scrub) both;
     animation-timeline: scroll(root block);
     animation-range: 0px 240px;
     color: var(--offwhite);
@@ -47,7 +50,7 @@
     stroke-dasharray: 1 1;
     stroke-dashoffset: 1;
     opacity: 0.9;
-    animation: lap-run linear both;
+    animation: lap-run var(--ease-scrub) both;
     animation-timeline: scroll(root block);
   }
   .lap__line {
@@ -77,7 +80,7 @@
     offset-anchor: center;
     offset-rotate: 0deg;
     offset-distance: 0%;
-    animation: lap-car linear both;
+    animation: lap-car var(--ease-scrub) both;
     animation-timeline: scroll(root block);
   }
   .lap.theme-switching,

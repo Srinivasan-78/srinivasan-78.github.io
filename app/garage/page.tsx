@@ -8,6 +8,8 @@ import { BY_GENRE, FAVOURITES, GAME_COUNT, PURSUITS } from "@/lib/data/gaming";
 import { HOME_COPY } from "@/lib/data/profile";
 import { PROJECT_GROUPS, PROJECTS } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
+/* The classification-sheet print styles (also used by project pages). */
+import "../print.css";
 import { tidy } from "@/lib/text";
 import { wallProjects } from "@/lib/wall";
 

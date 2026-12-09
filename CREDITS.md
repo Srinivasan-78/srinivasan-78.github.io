@@ -69,9 +69,10 @@ each file here with its source URL.
 
 Runtime dependencies, all under permissive licences as published by their
 authors: Next.js and React (MIT), three.js and React Three Fiber (MIT),
-Lenis (MIT), Apache ECharts (Apache 2.0), the Rive runtime (MIT), and GSAP
-with its plugins (GreenSock's standard no-charge licence). The exact
-versions are in `package-lock.json`.
+Lenis (MIT), the Rive runtime (MIT), and GSAP with its plugins
+(GreenSock's standard no-charge licence). The exact versions are in
+`package-lock.json`. The Telemetry charts are hand-made SVG, with no
+charting library.
 
 ## Not used
 
