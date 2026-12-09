@@ -1,9 +1,10 @@
 name: provenance
 
+# On main this runs from deploy.yml (workflow_call), which publishes only
+# after it passes; a separate push run would only repeat it.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,7 +13,7 @@ jobs:
   reuse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.2.2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - name: REUSE / SPDX compliance
         run: pipx run reuse lint
 

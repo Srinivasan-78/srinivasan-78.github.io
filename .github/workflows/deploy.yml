@@ -23,7 +23,7 @@ jobs:
     name: Build site
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: 22
@@ -63,14 +63,31 @@ jobs:
 
       # Kept for 90 days so the rollback below has an artifact to redeploy
       # (the default is one day).
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
         with:
           path: out
           retention-days: 90
 
+  # The brief's gates before a publish (§17). Jobs cannot `needs:` a job in
+  # another workflow file, so the two that run on main are called here as
+  # reusable workflows. dependency-review only works on a pull request
+  # (it diffs base and head), so it gates the PR, not this run.
+  provenance:
+    name: Provenance
+    permissions:
+      contents: read
+    uses: ./.github/workflows/provenance.yml
+
+  secret-scan:
+    name: Secret scan
+    permissions:
+      contents: read
+    uses: ./.github/workflows/secret-scan.yml
+    secrets: inherit
+
   publish:
     name: Publish to Pages
-    needs: build
+    needs: [build, provenance, secret-scan]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,7 +112,7 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: 22
