@@ -63,7 +63,13 @@ export default function Track() {
               {i % 2 === 1 && QUOTES[(i - 1) / 2] ? (
                 <li className="track__item track__item--quote">
                   <figure className="pull">
-                    <blockquote className="pull__text">“{QUOTES[(i - 1) / 2].text}”</blockquote>
+                    {/* Only someone else's words take quotation marks; his own lines
+                        are statements, so they don't read as a testimonial. */}
+                    {QUOTES[(i - 1) / 2].by ? (
+                      <blockquote className="pull__text">“{QUOTES[(i - 1) / 2].text}”</blockquote>
+                    ) : (
+                      <p className="pull__text">{QUOTES[(i - 1) / 2].text}</p>
+                    )}
                     {QUOTES[(i - 1) / 2].by ? <figcaption className="meta">{QUOTES[(i - 1) / 2].by}</figcaption> : null}
                   </figure>
                 </li>

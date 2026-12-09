@@ -46,7 +46,7 @@ function buildTime(): Date {
 }
 
 const MORE = [
-  { href: "/pit-wall/", label: "Pit Wall" },
+  { href: "/pit-wall/", label: "Pit wall" },
   { href: "/privacy/", label: "Privacy" },
   { href: "/terms/", label: "Terms" },
 ];

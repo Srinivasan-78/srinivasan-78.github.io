@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* The pit wall's monitors (§11). The numbers come from /pit-wall.json, a
    same-origin file the build writes after its checks (scripts/pit-wall.ts);
@@ -32,7 +33,7 @@ type State = { status: "reading" } | { status: "missing" } | { status: "failed" 
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
 const size = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : kb(bytes));
-const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+const WHEN = dateFormat({ day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
 
 function Gauge({ label, note, value, budget }: { label: string; note?: string; value: number; budget: number }) {
   const within = value <= budget;

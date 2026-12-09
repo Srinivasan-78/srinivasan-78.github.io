@@ -1,4 +1,5 @@
 import type { Run } from "@/scripts/fetch-runs";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* Workflow runs as laps (/pit-wall). Server-rendered SVG from
    data/runs.json, which scripts/fetch-runs.ts writes before the build: no
@@ -35,7 +36,7 @@ const RESULT_LABEL: Record<Result, string> = {
 };
 
 export const lapTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DAY = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 function Mark({ result, x }: { result: Exclude<Result, "classified">; x: number }) {
   if (result === "dnf")

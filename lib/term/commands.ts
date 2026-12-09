@@ -64,7 +64,7 @@ const HELP: [string, string][] = [
   ["tail deploy.log", "the latest deploys of this site"],
   ["boxbox", "the reaction test"],
   ["mute, unmute", "site sounds"],
-  ["g w, g g, g s, g c, g p", "jump to Work, Garage, Season, Crew, Pit Wall"],
+  ["g w, g g, g s, g c, g p", "jump to Work, Garage, Season, Crew, Pit wall"],
   ["clear", "clear the log"],
   ["exit, Esc", "close the radio"],
 ];

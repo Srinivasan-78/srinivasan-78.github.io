@@ -711,7 +711,7 @@ export const PROJECTS: Project[] = [
       "Connectivity check falls back past a blocked 1.1.1.1 instead of declaring the box offline",
       "Auto-update logic has a full dry-run mode and a deterministic scenario suite for CI",
       "Honest about scope: no auth by design, and not intended to be exposed to the internet",
-      "Derivative of Project NOMAD (Apache-2.0), with upstream names, domains and services removed per §6",
+      "Derivative of Project NOMAD (Apache-2.0), with upstream names, domains and services removed",
     ],
     links: [{ url: "https://github.com/Srinivasan-78/cairn", label: "View repo" }],
   },

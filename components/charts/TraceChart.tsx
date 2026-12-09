@@ -1,4 +1,5 @@
 import { countTicks, day, linear, r1, yearTicks } from "@/lib/charts/scale";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* A time-series line drawn at build time (a server component: no client
    JavaScript). One red line, recessive gridlines, shaded bands behind it.
@@ -31,7 +32,7 @@ type Props = {
 const TOP = 12;
 const BOTTOM = 86;
 
-const WEEK = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const WEEK = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 export default function TraceChart({ id, title, desc, points, bands = [], unit }: Props) {
   const ts = points.map((p) => day(p.date));

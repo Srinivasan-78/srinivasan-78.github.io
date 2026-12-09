@@ -5,6 +5,7 @@ import PageHead from "@/components/ui/PageHead";
 import raw from "@/data/runs.json";
 import { pageMetadata } from "@/lib/seo";
 import type { RunsFile } from "@/scripts/fetch-runs";
+import { dateFormat } from "@/lib/dateFormat";
 import "./pit-wall.css";
 
 /* /pit-wall: the site's own build telemetry (PROMPT.md §11). Linked only
@@ -20,7 +21,7 @@ export const metadata = pageMetadata({
 
 const data = raw as unknown as RunsFile;
 const LAPS = 30;
-const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+const WHEN = dateFormat({ day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
 
 export default function Page() {
   const runs = (workflow: "deploy" | "ci") => data.runs.filter((r) => r.workflow === workflow).slice(-LAPS);

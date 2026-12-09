@@ -1,4 +1,5 @@
 import type { HistoryEntry } from "@/scripts/fetch-runs";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* Tyre degradation (/pit-wall): how home's JavaScript and page weight move
    from build to build. Server-rendered SVG sparklines from the pit wall
@@ -11,7 +12,7 @@ const W = 240;
 const H = 48;
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
 const size = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : kb(bytes));
-const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DAY = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 function Spark({ id, label, points }: { id: string; label: string; points: { sha: string; builtAt: string; value: number }[] }) {
   const values = points.map((p) => p.value);

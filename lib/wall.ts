@@ -7,8 +7,9 @@ import { diagramParts, diagramSvg } from "./diagram";
 import { repoStats } from "./github";
 import { PROJECTS, type Project } from "./projects";
 import { tidy } from "./text";
+import { dateFormat } from "@/lib/dateFormat";
 
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DATE = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /* Live demos (rule 6). /devshed/ is another repository's Pages site on the
    same domain, so those links are root-relative and never a route here. */

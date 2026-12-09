@@ -20,6 +20,7 @@ import { featuredProjects, wallProjects } from "@/lib/wall";
 import TrackGlyph from "@/components/rive/TrackGlyph";
 import { repoStats } from "@/lib/github";
 import { PROJECTS } from "@/lib/projects";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* Home (PROMPT.md §10). Phase 1 builds the loader and section 1, the hero.
    Sections 2 to 10 follow in Phase 2, in the order of the section score in
@@ -53,7 +54,7 @@ function latestShip(): LatestShip | null {
     title: top.project.title,
     date: top.date,
     kind: top.kind,
-    dateLabel: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    dateLabel: dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
       new Date(top.date),
     ),
   };

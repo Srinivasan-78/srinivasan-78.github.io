@@ -4,6 +4,7 @@ import { repoStats } from "@/lib/github";
 import { PROJECTS, type Project } from "@/lib/projects";
 import { tidy } from "@/lib/text";
 import { repoLicence } from "./readme";
+import { dateFormat } from "@/lib/dateFormat";
 
 /* The spec table: what a scrutineer would want on one sheet. Every value
    comes from lib/projects.ts or a build-time snapshot (data/github.json,
@@ -11,7 +12,7 @@ import { repoLicence } from "./readme";
    the year of a private project, which is the brief's visible TODO(srini).
    Repository dates and releases belong to the repository: when several
    projects share one, the row says so. */
-const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const DATE = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const day = (iso: string) => <time dateTime={iso}>{DATE.format(new Date(iso))}</time>;
 
 type Row = { label: string; value: ReactNode };
