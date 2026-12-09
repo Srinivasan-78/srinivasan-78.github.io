@@ -89,18 +89,42 @@ export function celRim(colour: string, rim = "#3e3e42", width = 0.66) {
     Set by the rig each frame from INK and its scale. */
 export const outlineUniform = { value: 0.005 };
 
-/** The ink outline (inverted hull), pushed out along the normal in view
-    space: the GLB's quantised positions carry a node scale, so an
-    object-space offset would be scaled with them. Pass it through the same
-    reveal mask. */
-export function celOutline(): Material {
+/** The ink outline (inverted hull): the mesh again, back faces only,
+    pushed out by uInk. Pass it through the same reveal mask.
+    - The push follows a smoothed normal: the mesh normal blended with the
+      shell's fitted ellipsoid (as celRim does). On the scan's noisy normals
+      the hull poked through the surface in concave spots (the crown, the
+      vents), leaving small ragged ink marks; the smoothed hull stays
+      outside. Along the silhouette the two normals agree, so the line's
+      weight is unchanged.
+    - The hull is drawn a little further from the camera (along the view
+      ray, so its screen position and the line's width do not change): a
+      fold of the hull that still lies just in front of the shell loses the
+      depth test and stays hidden, while the silhouette, with nothing
+      behind it, is untouched.
+    `smooth` and `depth` are for the helmet shell; another mesh (the
+    interior) passes 0 for both. */
+export function celOutline({ smooth = 0.6, depth = 2 }: { smooth?: number; depth?: number } = {}): Material {
   const m = new MeshBasicMaterial({ color: new Color(INK.colour), side: BackSide });
-  m.customProgramCacheKey = () => "s78-ink";
+  m.customProgramCacheKey = () => `s78-ink-${smooth}-${depth}`;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uInk = outlineUniform;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nuniform float uInk;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += normalize(normal) * uInk;");
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        {
+          vec3 s78e = (position - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3);
+          transformed += normalize(mix(normalize(normal), normalize(s78e), ${smooth.toFixed(3)})) * uInk;
+        }`,
+      )
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+        mvPosition.xyz += normalize(mvPosition.xyz) * (uInk * ${depth.toFixed(3)} * length(modelViewMatrix[0].xyz));
+        gl_Position = projectionMatrix * mvPosition;`,
+      );
   };
   return m;
 }

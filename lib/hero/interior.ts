@@ -159,9 +159,10 @@ function shellInside() {
     one from placeInterior()'s `ink`. */
 export const interiorInk = { value: 0.006 };
 
-/** celOutline, on interiorInk. Same program; only the uniform differs. */
+/** celOutline on interiorInk, with the plain normal push and no depth
+    offset (the smoothing ellipsoid is the shell's, not this mesh's). */
 function interiorOutline() {
-  const m = celOutline();
+  const m = celOutline({ smooth: 0, depth: 0 });
   const compile = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer);

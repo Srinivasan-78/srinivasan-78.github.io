@@ -12,7 +12,9 @@ annotation in `REUSE.toml` in the same commit.
 | Mona Sans (variable) | Everything else | GitHub (The Mona Sans Project Authors) | SIL Open Font License 1.1 |
 
 Titillium Web is downloaded by `next/font` at build time and served from
-this origin. Mona Sans is committed at `app/fonts/MonaSans-VF.woff2`.
+this origin. The Black weight is also committed at
+`app/fonts/TitilliumWeb-Black-latin.woff2`, read only by
+`scripts/render-helmets.ts` for the social cards. Mona Sans is committed at `app/fonts/MonaSans-VF.woff2`.
 
 ## Signature glyphs
 

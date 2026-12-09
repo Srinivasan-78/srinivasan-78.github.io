@@ -29,10 +29,9 @@
    the model), and headless Chromium draws it with SwiftShader WebGL.
    sharp encodes the results.
 
-   Fonts for the cards: Mona Sans from app/fonts; Titillium Web 900 is the
-   file next/font downloaded, found through the CSS of the last build in
-   .next/ or out/ (read only). Run a build or `next dev` once first. */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+   Fonts for the cards: Mona Sans and Titillium Web 900 (the latin subset
+   next/font downloads), both vendored in app/fonts. No build needed. */
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve } from "node:path";
@@ -156,28 +155,10 @@ async function encode(png: Buffer, stem: string) {
 
 /* ------------------------------------------------------------------ cards */
 
+/** Titillium Web 900, latin subset, vendored in app/fonts (OFL-1.1, see
+    REUSE.toml): the file next/font downloads, so the cards need no build. */
 function titilliumBlack(): string {
-  const sources = [
-    { css: join(".next", "static"), media: join(".next", "static", "media") },
-    { css: join("out", "_next", "static"), media: join("out", "_next", "static", "media") },
-  ];
-  const cssFiles = (dir: string): string[] =>
-    !existsSync(dir)
-      ? []
-      : readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-          d.isDirectory() ? cssFiles(join(dir, d.name)) : d.name.endsWith(".css") ? [join(dir, d.name)] : [],
-        );
-  for (const { css, media } of sources) {
-    for (const file of cssFiles(css)) {
-      for (const [face] of readFileSync(file, "utf8").matchAll(/@font-face\{[^}]*\}/g)) {
-        /* The latin subset: its range starts at U+??, basic Latin. */
-        if (!/Titillium Web;/.test(face) || !/font-weight:900/.test(face) || !/unicode-range:U\+\?\?/.test(face)) continue;
-        const name = /url\(\.\.\/media\/([^)]+)\)/.exec(face)?.[1];
-        if (name && existsSync(join(media, name))) return readFileSync(join(media, name)).toString("base64");
-      }
-    }
-  }
-  throw new Error("render-helmets: Titillium Web 900 not found in .next/ or out/; run the build or next dev once");
+  return readFileSync(join("app", "fonts", "TitilliumWeb-Black-latin.woff2")).toString("base64");
 }
 
 /** The page's own metadata title, from its pageMetadata({ title }) call. */
