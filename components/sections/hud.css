@@ -49,9 +49,8 @@
   min-width: 0;
 }
 .wheel__led {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 0.625rem;
+  flex: 0 0 1.5rem;
+  height: 0.5rem;
   border-radius: var(--r-pill);
   background: var(--text);
 }
@@ -79,13 +78,14 @@
 }
 /* A sector mini: its name over a short lit rule. */
 .wheel__sector {
+  padding-bottom: var(--s-2);
   color: var(--text-muted);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .wheel__sector::after {
   content: "";
   position: absolute;
-  inset: auto var(--s-2) 3px;
+  inset: auto var(--s-2) 4px;
   height: 2px;
   border-radius: var(--r-pill);
   background: var(--text);
@@ -146,9 +146,14 @@
   }
   .wheel__revs {
     grid-column: 1 / -1;
+    order: -1;
+  }
+  .wheel__drs {
+    justify-self: end;
   }
   .wheel__led {
-    height: 0.5rem;
+    flex: 1 1 0;
+    min-width: 0;
   }
   .wheel__led:nth-child(5n):not(:last-child) {
     margin-inline-end: var(--s-1);

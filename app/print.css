@@ -1,0 +1,269 @@
+/* ---------------------------------------------------------------
+   Print: the "classification sheet" for /projects/<slug> and /garage.
+   Builds on the shared print rules in app/pages.css (near-black on white,
+   chrome hidden, link URLs after their text, the print foot). Layout like
+   a results table: hairline rules, no fills, no backgrounds.
+
+   Imported by app/projects/[slug]/page.tsx. The /garage rules apply on
+   any route that loads this file; the QR code for /garage is a data URI
+   written by scripts/qr.ts between the qr:garage markers below.
+   --------------------------------------------------------------- */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  /* -- Shared: the sheet head with its QR code ------------------- */
+  .print-sheet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6mm;
+    margin-bottom: 6mm;
+    padding-bottom: 3mm;
+    border-bottom: 1.5pt solid #111;
+    color: #111;
+  }
+  .print-sheet__kind {
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .print-sheet__url {
+    font-size: 10pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-sheet__qr svg {
+    display: block;
+    width: 24mm;
+    height: 24mm;
+  }
+
+  /* -- /projects/<slug> ------------------------------------------ */
+  .page--project .project-nav,
+  .page--project .project-head__back,
+  .page--project .term__actions,
+  .page--project .spec-fig__plate--narrow,
+  .page--project .spec-usage__note {
+    display: none !important;
+  }
+  .page--project .project-head {
+    padding: 0 0 6mm;
+  }
+  .page--project .project-head__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40mm;
+    gap: 6mm;
+    align-items: start;
+  }
+  .page--project .project-head__helmet {
+    width: 40mm;
+    justify-self: end;
+  }
+  .page--project .project-head__title {
+    font-size: 28pt;
+  }
+  .page--project .project-head__teaser {
+    font-size: 11pt;
+  }
+  .page--project .project-head__links {
+    display: grid;
+    font-size: 8.5pt;
+  }
+  .page--project .spec-art {
+    padding: 0 0 6mm;
+  }
+  .page--project .spec-art__no::after {
+    background: #111;
+    height: 0.5pt;
+  }
+  .page--project .h-section {
+    font-size: 16pt;
+  }
+  .page--project .spec-overview.section.band {
+    display: block;
+  }
+  .page--project .project-body__overview {
+    max-width: none;
+    margin-bottom: 4mm;
+  }
+  /* The spec table as a results table. */
+  .spec-table {
+    max-width: none;
+    font-size: 9pt;
+  }
+  .spec-table tr {
+    border-top: 0.5pt solid #bbb;
+    break-inside: avoid;
+  }
+  .spec-table tr:first-child {
+    border-top: 1pt solid #111;
+  }
+  .spec-table tr:last-child {
+    border-bottom: 1pt solid #111;
+  }
+  .spec-table th,
+  .spec-table td {
+    padding: 1.5mm 0;
+  }
+  .spec-table th {
+    width: 32mm;
+    color: #333;
+  }
+  /* Figures: the wide plate, whole on one page, in ink only. */
+  .page--project .project-built {
+    display: block;
+  }
+  .page--project .project-built__figs {
+    position: static;
+  }
+  .spec-figs {
+    gap: 4mm;
+    margin-bottom: 4mm;
+  }
+  .spec-fig {
+    break-inside: avoid;
+  }
+  .spec-fig__plate--wide {
+    display: block !important;
+  }
+  .spec-fig__plate svg {
+    max-width: 100%;
+    max-height: 120mm;
+    width: auto;
+  }
+  .spec-fig__plate svg [stroke="#e8112d"] {
+    stroke: #111;
+    stroke-width: 2.5;
+  }
+  .page--project .steps {
+    max-width: none;
+    font-size: 9pt;
+  }
+  .page--project .steps li,
+  .page--project .notes li {
+    break-inside: avoid;
+  }
+  .page--project .notes {
+    display: block;
+    font-size: 9pt;
+  }
+  .page--project .notes li {
+    padding: 1.5mm 0;
+    box-shadow: none;
+    border-top: 0.5pt solid #bbb;
+  }
+  /* Terminal: a ruled box, no fill. */
+  .term {
+    max-width: none;
+    border: 0.5pt solid #bbb;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .term__bar {
+    padding: 1.5mm 3mm;
+    border-bottom: 0.5pt solid #bbb;
+    font-size: 8.5pt;
+  }
+  .term__body {
+    padding: 3mm;
+    overflow: visible;
+  }
+  .term__block {
+    font-size: 8.5pt;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* -- /garage: the catalogue as a results table -------------------- */
+  .page--garage::before {
+    display: block;
+    float: right;
+    margin: 0 0 4mm 6mm;
+  }
+  /* qr:garage:start (scripts/qr.ts) */
+  .page--garage::before {
+    content: url("data:image/svg+xml,%3Csvg%20width%3D%2224mm%22%20height%3D%2224mm%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2037%2037%22%20shape-rendering%3D%22crispEdges%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2237%22%20height%3D%2237%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20fill%3D%22%23111%22%20d%3D%22M4%204h7v1h-7zM19%204h6v1h-6zM26%204h7v1h-7zM4%205h1v1h-1zM10%205h1v1h-1zM13%205h1v1h-1zM24%205h1v1h-1zM26%205h1v1h-1zM32%205h1v1h-1zM4%206h1v1h-1zM6%206h3v1h-3zM10%206h1v1h-1zM12%206h1v1h-1zM14%206h3v1h-3zM18%206h1v1h-1zM20%206h1v1h-1zM23%206h2v1h-2zM26%206h1v1h-1zM28%206h3v1h-3zM32%206h1v1h-1zM4%207h1v1h-1zM6%207h3v1h-3zM10%207h1v1h-1zM12%207h3v1h-3zM20%207h4v1h-4zM26%207h1v1h-1zM28%207h3v1h-3zM32%207h1v1h-1zM4%208h1v1h-1zM6%208h3v1h-3zM10%208h1v1h-1zM12%208h1v1h-1zM14%208h1v1h-1zM17%208h3v1h-3zM21%208h4v1h-4zM26%208h1v1h-1zM28%208h3v1h-3zM32%208h1v1h-1zM4%209h1v1h-1zM10%209h1v1h-1zM12%209h1v1h-1zM14%209h1v1h-1zM17%209h5v1h-5zM24%209h1v1h-1zM26%209h1v1h-1zM32%209h1v1h-1zM4%2010h7v1h-7zM12%2010h1v1h-1zM14%2010h1v1h-1zM16%2010h1v1h-1zM18%2010h1v1h-1zM20%2010h1v1h-1zM22%2010h1v1h-1zM24%2010h1v1h-1zM26%2010h7v1h-7zM12%2011h3v1h-3zM17%2011h1v1h-1zM19%2011h1v1h-1zM23%2011h1v1h-1zM4%2012h1v1h-1zM6%2012h5v1h-5zM13%2012h1v1h-1zM15%2012h2v1h-2zM18%2012h2v1h-2zM21%2012h1v1h-1zM26%2012h5v1h-5zM5%2013h1v1h-1zM7%2013h3v1h-3zM11%2013h1v1h-1zM15%2013h1v1h-1zM19%2013h2v1h-2zM22%2013h7v1h-7zM32%2013h1v1h-1zM5%2014h2v1h-2zM9%2014h5v1h-5zM16%2014h1v1h-1zM21%2014h1v1h-1zM25%2014h2v1h-2zM7%2015h1v1h-1zM11%2015h2v1h-2zM14%2015h1v1h-1zM18%2015h1v1h-1zM20%2015h1v1h-1zM23%2015h2v1h-2zM27%2015h1v1h-1zM29%2015h1v1h-1zM31%2015h1v1h-1zM4%2016h1v1h-1zM6%2016h1v1h-1zM8%2016h1v1h-1zM10%2016h1v1h-1zM16%2016h1v1h-1zM20%2016h2v1h-2zM23%2016h1v1h-1zM29%2016h2v1h-2zM6%2017h1v1h-1zM8%2017h2v1h-2zM13%2017h1v1h-1zM17%2017h3v1h-3zM22%2017h2v1h-2zM25%2017h4v1h-4zM32%2017h1v1h-1zM4%2018h1v1h-1zM10%2018h1v1h-1zM13%2018h2v1h-2zM16%2018h5v1h-5zM22%2018h1v1h-1zM24%2018h1v1h-1zM27%2018h4v1h-4zM5%2019h1v1h-1zM7%2019h1v1h-1zM13%2019h1v1h-1zM15%2019h1v1h-1zM17%2019h1v1h-1zM19%2019h1v1h-1zM23%2019h1v1h-1zM25%2019h1v1h-1zM31%2019h1v1h-1zM5%2020h11v1h-11zM18%2020h2v1h-2zM21%2020h1v1h-1zM24%2020h1v1h-1zM29%2020h2v1h-2zM4%2021h3v1h-3zM9%2021h1v1h-1zM11%2021h2v1h-2zM19%2021h2v1h-2zM23%2021h6v1h-6zM30%2021h1v1h-1zM32%2021h1v1h-1zM4%2022h1v1h-1zM7%2022h5v1h-5zM16%2022h1v1h-1zM21%2022h2v1h-2zM30%2022h1v1h-1zM4%2023h1v1h-1zM9%2023h1v1h-1zM11%2023h2v1h-2zM14%2023h2v1h-2zM18%2023h1v1h-1zM20%2023h1v1h-1zM22%2023h1v1h-1zM28%2023h1v1h-1zM31%2023h1v1h-1zM4%2024h1v1h-1zM9%2024h3v1h-3zM15%2024h1v1h-1zM21%2024h1v1h-1zM24%2024h5v1h-5zM30%2024h3v1h-3zM12%2025h3v1h-3zM17%2025h3v1h-3zM22%2025h3v1h-3zM28%2025h5v1h-5zM4%2026h7v1h-7zM16%2026h5v1h-5zM22%2026h3v1h-3zM26%2026h1v1h-1zM28%2026h3v1h-3zM4%2027h1v1h-1zM10%2027h1v1h-1zM12%2027h4v1h-4zM17%2027h1v1h-1zM20%2027h1v1h-1zM23%2027h2v1h-2zM28%2027h1v1h-1zM32%2027h1v1h-1zM4%2028h1v1h-1zM6%2028h3v1h-3zM10%2028h1v1h-1zM12%2028h1v1h-1zM15%2028h1v1h-1zM18%2028h1v1h-1zM21%2028h1v1h-1zM24%2028h5v1h-5zM30%2028h1v1h-1zM32%2028h1v1h-1zM4%2029h1v1h-1zM6%2029h3v1h-3zM10%2029h1v1h-1zM12%2029h4v1h-4zM17%2029h1v1h-1zM22%2029h3v1h-3zM27%2029h1v1h-1zM29%2029h2v1h-2zM4%2030h1v1h-1zM6%2030h3v1h-3zM10%2030h1v1h-1zM12%2030h3v1h-3zM16%2030h1v1h-1zM19%2030h3v1h-3zM23%2030h2v1h-2zM26%2030h6v1h-6zM4%2031h1v1h-1zM10%2031h1v1h-1zM14%2031h1v1h-1zM17%2031h1v1h-1zM19%2031h2v1h-2zM24%2031h1v1h-1zM27%2031h1v1h-1zM29%2031h1v1h-1zM31%2031h1v1h-1zM4%2032h7v1h-7zM12%2032h1v1h-1zM15%2032h2v1h-2zM19%2032h1v1h-1zM21%2032h1v1h-1zM23%2032h1v1h-1zM25%2032h2v1h-2zM28%2032h3v1h-3z%22%2F%3E%3C%2Fsvg%3E");
+  }
+  /* https://srinidevops.com/garage/ */
+  /* qr:garage:end */
+  .page--garage .page-head {
+    padding: 0 0 6mm;
+  }
+  .page--garage .page-head__art,
+  .page--garage .wall__filter,
+  .page--garage .wall__cta,
+  .page--garage .library__filter,
+  .page--garage .lcard__art,
+  .page--garage .lcard__chart,
+  .page--garage .lcard__steps,
+  .page--garage .lcard__trace {
+    display: none !important;
+  }
+  .page--garage .wall.section {
+    padding: 0 0 6mm;
+  }
+  .page--garage .wall__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 1.5mm;
+    border-bottom: 1pt solid #111;
+    break-after: avoid;
+  }
+  .page--garage .wall__head .h-section {
+    font-size: 14pt;
+  }
+  .page--garage .wall__grid {
+    display: block !important;
+    counter-reset: pos;
+  }
+  .page--garage .lcard,
+  .page--garage .lcard:nth-child(odd),
+  .page--garage .lcard:nth-child(even) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    border-bottom: 0.5pt solid #bbb;
+    counter-increment: pos;
+    break-inside: avoid;
+  }
+  .page--garage .lcard__btn {
+    display: block;
+    width: 100%;
+    padding: 1.5mm 0;
+    color: #111;
+    text-align: left;
+  }
+  .page--garage .lcard__inner {
+    display: none !important;
+  }
+  .page--garage .lcard__meta {
+    display: grid !important;
+    grid-template-columns: 10mm minmax(0, 1fr) 16mm 36mm;
+    align-items: baseline;
+    gap: 3mm;
+    position: static !important;
+    font-size: 9.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .page--garage .lcard__meta::before {
+    content: counter(pos, decimal-leading-zero);
+    color: #333;
+  }
+  .page--garage .lcard__title {
+    display: block;
+    -webkit-line-clamp: none;
+    font-weight: 600;
+  }
+  .page--garage .lcard__meta .badge {
+    font-size: 8pt;
+  }
+  .page--garage .hobbies {
+    break-before: page;
+  }
+}

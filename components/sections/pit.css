@@ -93,7 +93,7 @@
   display: grid;
   width: 3rem;
   height: 3rem;
-  overflow: hidden;
+  overflow: clip; /* not hidden: a scroll container would capture the faces' view() */
   border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1px var(--line);
 }

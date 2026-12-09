@@ -107,7 +107,7 @@ async function main() {
       files.add(url.pathname);
       if (url.pathname.endsWith(".js")) seen.add(url.pathname);
     });
-    await page.goto(base + route, { waitUntil: "load" });
+    await page.goto(base + route, { waitUntil: "load", timeout: 90_000 });
     await page
       .waitForFunction(
         () => !document.documentElement.classList.contains("is-loading"),

@@ -98,7 +98,7 @@ you.
 - The decisions B1 added ("Decisions for Srinivasan (from B1)"): the
   doc2md alt text, the vfactor screenshot (keep or crop), the social-card
   angle.
-- Approvals: the signature variant, the Livery Wall order, the `/calendar/`
+- Approvals: the signature variant, the Livery Wall order, the `/season/`
   rounds, the image captions, the hobby copy (A6).
 
 ## Step 3: the assets, in dependency order

@@ -189,7 +189,8 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
           </text>
         </svg>
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>{title}: every completed run</caption>
         <thead>
           <tr>
@@ -217,6 +218,7 @@ export default function LapChart({ id, title, runs }: { id: string; title: strin
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

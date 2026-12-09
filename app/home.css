@@ -2288,7 +2288,7 @@ html.interior-live .footer.has-contours::before {
    frame (and the WebGL interior, where it runs, replaces both). */
 /* Layout is the same with or without the interior: toggling it as the
    footer scrolls into view must never move anything (a 0.10 layout shift
-   on /off-track/ came from this padding switching with the class). */
+   on /garage/ came from this padding switching with the class). */
 main.page ~ .footer {
   padding-top: 0;
 }

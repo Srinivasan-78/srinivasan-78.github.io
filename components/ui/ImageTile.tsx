@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SiteImage } from "@/lib/data/images";
 import { diagramSvg } from "@/lib/diagram";
-import { helmetSvg } from "@/lib/livery";
 import HelmetArt, { hasHelmetRender } from "./HelmetArt";
 import { projectBySlug } from "@/lib/projects";
 
@@ -74,18 +73,17 @@ export default function ImageTile({ image, scope }: { image: SiteImage; scope: s
   let art;
   if (image.source === "livery") {
     /* The project's livery on the 3D cel helmet (scripts/render-helmets.ts),
-       as on the Livery Wall; the flat SVG only for a project not rendered yet. */
+       as on the Livery Wall; the project's own flat livery SVG (written by
+       scripts/assets.ts) only for a project not rendered yet. */
     art = hasHelmetRender(project.slug) ? (
       <div className="tile__art tile__art--render">
         <HelmetArt slug={project.slug} className="tile__render" alt={image.alt} />
       </div>
     ) : (
-      <div
-        className="tile__art"
-        role="img"
-        aria-label={image.alt}
-        dangerouslySetInnerHTML={{ __html: helmetSvg(project, `${scope}-${image.id}`, true) }}
-      />
+      <div className="tile__art">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized SVG */}
+        <img src={`/img/helmets/${project.slug}.svg`} alt={image.alt} width={400} height={340} loading="lazy" decoding="async" />
+      </div>
     );
   } else if (image.source === "diagram") {
     art = (

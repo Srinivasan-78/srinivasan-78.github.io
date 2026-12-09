@@ -62,7 +62,7 @@ Mode: **two-machine, Part A.** Machine: Windows 11 laptop. No §4 MCP servers, B
 - **Product:** the portfolio of Srinivasan Vijayaraghavan, Site Reliability & AI Engineer, for recruiters and engineering leads deciding whether to call him, told as an F1 race season.
 - **Character:** exact, fast under pressure, dry.
 - **World:** an F1 race weekend seen from the garage, the grid and the cockpit. Graphite carbon bodywork, off-white livery panels, the start-light gantry, the pit wall's monitors and broadcast type. The neutral is graphite's cool blue-black; the accent is the electric-blue livery stripe.
-- **Mode:** Experience on home (the work and the show lead; the interface recedes). Read on `/on-track`, `/off-track`, `/calendar`, `/partners` and project pages. Operate on the footer form and `/pit-wall`.
+- **Mode:** Experience on home (the work and the show lead; the interface recedes). Read on `/work`, `/garage`, `/season`, `/crew` and project pages. Operate on the footer form and `/pit-wall`.
 - **Signature:** lights out → rush through the gantry → the head looks up. Nothing else competes with it for novelty. The #78 livery circle carries it down the page.
 
 What it rules out: the DevOps "terminal" costume (monospace headings, green-on-black, matrix glyphs), dark-SaaS gradient heroes, glows anywhere except light sources, and any F1 imagery we don't own (logos, cars, team colours). It holds in every state: the loader is the gantry, empty and error states use race language (red flag, gravel trap, no telemetry for this build), and the end state is contact seen through the visor.
@@ -80,7 +80,7 @@ Refined from §10. Intensity has one peak (the visor dive at 10), a valley of 3 
 | 2 | Marquee + signature | swagger | 5 | personality | no |
 | 3 | Statement | calm conviction | **3 (valley)** | the philosophy in one line | no |
 | 4 | Horizontal track | warmth | 5 | the human behind the work | pinned for the strip's length |
-| 5 | On / Off Track | choice | 6 | route to work vs side projects | no |
+| 5 | The day job / The garage | choice | 6 | route to work vs side projects | no |
 | 6 | Helmet deep dive → visor → cockpit → season | awe | **10 (peak)** | skills + proof | pinned through the Theatre sequence |
 | 7 | Livery Wall (Hall of Fame) | curiosity | 7 | projects, explored at will | no |
 | 7b | Pit stop (release flow) | precision | 8 | how he ships safely | pinned, one step per stage |
@@ -184,7 +184,7 @@ The post-deploy health check (§17) covers all seven `/devshed/` entry points ab
 **Kept:** `public/CNAME`, `public/resume.pdf` (byte for byte), `public/googled95713cd5a2b1318.html`, the favicon set (redrawn as S78 under the same filenames), `public/og.png` (replaced by the home OG render under the same filename, so old shares don't break).
 
 **Unplaced exports, proposed fate** (not covered by rule 12):
-- `AUTHORIZATION_COPY` and `AUTHORIZATION_NOTICE` → the `/on-track` work-authorization block (cleaned of city and banned words).
+- `AUTHORIZATION_COPY` and `AUTHORIZATION_NOTICE` → the `/work` work-authorization block (cleaned of city and banned words).
 - `CONTACT_FORM_FIELDS` and `CONTACT_FORM_COPY` → the footer form, re-worded to §20.
 - `PRIVACY_COPY` and `TERMS_COPY` → `/privacy` and `/terms`.
 - `NOT_FOUND_*` and `THANK_YOU_*` → replaced by §20 copy.
@@ -197,21 +197,22 @@ The post-deploy health check (§17) covers all seven `/devshed/` entry points ab
 | Old | New | How |
 |---|---|---|
 | `/` | `/` | new home |
-| `/projects` | `/off-track/` | static redirect stub (meta refresh + canonical + `location.replace`), `noindex` |
+| `/projects` | `/garage/` | static redirect stub (meta refresh + canonical + `location.replace`), `noindex` |
 | `/projects/<slug>` (23) | `/projects/<slug>/` | real page; GitHub Pages 301s the no-slash form to the folder |
-| `/certifications` | `/on-track/#certifications` | redirect stub |
-| `/hobby` | `/off-track/#hobbies` | redirect stub |
+| `/certifications` | `/work/#certifications` | redirect stub |
+| `/hobby` | `/garage/#hobbies` | redirect stub |
 | `/contact` | `/#contact` | redirect stub |
+| `/on-track/`, `/off-track/`, `/calendar/`, `/partners/` (v14) | `/work/`, `/garage/`, `/season/`, `/crew/` | redirect stubs; the script keeps an incoming `#anchor` |
 | `/privacy`, `/terms` | `/privacy/`, `/terms/` | restyled, same content minus Plausible |
 | `/thank-you` | `/thank-you/` | restyled, `noindex` |
-| (new) | `/on-track/`, `/off-track/`, `/calendar/`, `/partners/`, `/pit-wall/` | new pages |
+| (new) | `/work/`, `/garage/`, `/season/`, `/crew/`, `/pit-wall/` | new pages |
 | unknown | `404.html` | "Track limits exceeded." |
 | `/resume.pdf`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/googled95713cd5a2b1318.html` | same | unchanged path |
 | `/sw.js` | `/sw.js` | rewritten, cache `srini-f1-v1`; deletes `sv-swr-v2` on activate |
 | `/bat/*` | none | removed (no inbound references) |
 | `/devshed/*` | never created here | served by `Srinivasan-78/devshed` |
 
-With `trailingSlash: true`, a stub such as `/projects` is reached as `/projects` → 301 → `/projects/` → stub → `/off-track/`. That's two hops, both cheap.
+With `trailingSlash: true`, a stub such as `/projects` is reached as `/projects` → 301 → `/projects/` → stub → `/garage/`. That's two hops, both cheap.
 
 ---
 
@@ -228,7 +229,7 @@ With `trailingSlash: true`, a stub such as `/projects` is reached as `/projects`
 ## Open `TODO(srini)` items and approvals
 
 - From Srinivasan: the head scan (§13); a Sketchfab API key and Freesound downloads if a login is needed. **Neither is requested during Part A.**
-- Approvals at checkpoints: the helmet base from the 3 shortlisted and the signature variant (Checkpoint 1); the Livery Wall order, the `/calendar` rounds and the image captions (Checkpoint 2).
+- Approvals at checkpoints: the helmet base from the 3 shortlisted and the signature variant (Checkpoint 1); the Livery Wall order, the `/season` rounds and the image captions (Checkpoint 2).
 - Confirm in Phase 0, done: the Wireshark MR URL is confirmed, and its state is closed, not merged (D1).
 - After launch: resubmit the sitemap in Search Console (§17).
 
@@ -295,7 +296,7 @@ The session crashed mid-phase (power cut) and was resumed from the files. Subage
 4. Lighthouse ran ("Part A, laptop"). The `polish-review` critique by a fresh subagent did not.
 5. Done: the favicon set is S78. Mona Sans has no small caps.
 6. Done in Phase 3: every old route is rebuilt or is a redirect stub, and `/privacy/` no longer mentions Plausible.
-7. Done in Phase 3: `/on-track/`, `/off-track/`, `/calendar/`, `/partners/` are real pages.
+7. Done in Phase 3: `/work/`, `/garage/`, `/season/`, `/crew/` are real pages.
 
 **Helmet base shortlist** (Sketchfab public search, downloadable, CC-BY, ≤ 80k triangles; UVs and visor separation can only be checked after download in Part B):
 1. "Racing helmet" by MizuCorp, 38,039 triangles: https://sketchfab.com/3d-models/none-b92c1426837e47778db2487f2c2d7121
@@ -321,8 +322,8 @@ Everything Part A can do without the main PC is built, on placeholders, on branc
 
 ### What exists
 
-- **Phase 2, home:** marquee and signature, statement, the horizontal track, On Track / Off Track, the helmet deep dive with the HUD, the season line, the Livery Wall with the project drawer, the pit stop, the resume callout, partners, and the footer with the contact form. Overlay history gives one Back step per drawer, sheet or dialog.
-- **Phase 3, pages:** `/on-track/` (with a print stylesheet), `/off-track/`, `/calendar/`, `/partners/`, `/projects/<slug>/` for all 23 projects, `/pit-wall/`, `/privacy/`, `/terms/`, `/thank-you/`, the 404, both error boundaries. `/projects/`, `/certifications/`, `/hobby/` and `/contact/` are `noindex` stubs that send visitors on. The reaction test opens on typing `boxbox` or a 1 s press on the S78 mark. The old site's components are deleted.
+- **Phase 2, home:** marquee and signature, statement, the horizontal track, the day job / the garage split, the helmet deep dive with the HUD, the season line, the Livery Wall with the project drawer, the pit stop, the resume callout, partners, and the footer with the contact form. Overlay history gives one Back step per drawer, sheet or dialog.
+- **Phase 3, pages:** `/work/` (with a print stylesheet), `/garage/`, `/season/`, `/crew/`, `/projects/<slug>/` for all 23 projects, `/pit-wall/`, `/privacy/`, `/terms/`, `/thank-you/`, the 404, both error boundaries. `/projects/`, `/certifications/`, `/hobby/` and `/contact/` are `noindex` stubs that send visitors on. The reaction test opens on typing `boxbox` or a 1 s press on the S78 mark. The old site's components are deleted.
 - **Phase 4, Part A share:** the S78 icon set and a typeset default social card (`npm run icons`); the checks below; `ci.yml` for pull requests; `deploy.yml` with the same gates, the pit wall file, a post-deploy health check and a rollback; a rewritten `README.md`; `CREDITS.md`.
 
 ### Checks at close
@@ -336,10 +337,10 @@ Everything Part A can do without the main PC is built, on placeholders, on branc
 | Browser tests | `npm test` | 50 passed, 2 skipped (Chromium desktop and phone). WebKit runs in CI only (`PW_WEBKIT=1` to run it locally); Firefox is not run |
 | Scroll audit | `npm run scroll-audit` | 715 steps over 22 page walks: no dead scroll, no text stuck dim, no sideways scroll, no blank canvas |
 | Script budgets | `npm run pit-wall` | home 418.5 KB of 450; every other route 3 KB or less of 60; loader payload 168 KB; **lazy chart chunk 181.5 KB of 80, over** (decision 1) |
-| Lighthouse | `npm run lighthouse` | "Part A, laptop", software GL, placeholder assets, 8 routes. Accessibility, best practices and SEO 100 on every run. Performance, desktop: 97 to 100. Mobile: 86 (home), 89 (`/off-track/`), 95 to 99 elsewhere. Not the final numbers: rerun on the main PC. `/thank-you/` is left out: it is `noindex` on purpose, which Lighthouse scores as SEO 66 |
+| Lighthouse | `npm run lighthouse` | "Part A, laptop", software GL, placeholder assets, 8 routes. Accessibility, best practices and SEO 100 on every run. Performance, desktop: 97 to 100. Mobile: 86 (home), 89 (`/garage/`), 95 to 99 elsewhere. Not the final numbers: rerun on the main PC. `/thank-you/` is left out: it is `noindex` on purpose, which Lighthouse scores as SEO 66 |
 | Guards | in both workflows | `resume.pdf` SHA-256 `7d1da700d010c078…` unchanged; no `out/devshed`; no third-party request at runtime; only the five storage keys are written |
 
-Hand checks done in a browser: every page at 1440×900 and 390×844, no-JS, reduced motion, lite mode, print preview of `/on-track/`, the longest title and certificate name on a phone, a private project with no GitHub stats, the GitHub API unreachable at build (the committed `data/github.json` is kept), a throttled connection, and going offline after load.
+Hand checks done in a browser: every page at 1440×900 and 390×844, no-JS, reduced motion, lite mode, print preview of `/work/`, the longest title and certificate name on a phone, a private project with no GitHub stats, the GitHub API unreachable at build (the committed `data/github.json` is kept), a throttled connection, and going offline after load.
 
 **Found and fixed in this pass:** on a connection so slow that the app's scripts had not arrived, the start lights sat idle with no way out for about 30 s. `components/BootScript.tsx` now shows the red flag itself after 10 s; "Enter lite mode" drops the loader and leaves the server-rendered page, which works without scripts.
 
@@ -353,11 +354,11 @@ Hand checks done in a browser: every page at 1440×900 and 390×844, no-JS, redu
 
 ### Decisions Srinivasan needs to make
 
-1. **Chart chunk budget.** The brief allows 80 KB gzip for the lazy ECharts chunk. With exactly the brief's own component list (line, bar, grid, tooltip, markArea, aria, SVG renderer) it measures 181.5 KB. Options: (a) raise the budget to 190 KB, since the chunk loads only when the Telemetry section of `/on-track/` nears the viewport; (b) replace ECharts with hand-built SVG charts (three simple charts; loses the library's tooltips and aria descriptions). **Until this is decided `npm run pit-wall -- --gate` fails, and so does the last step of `ci.yml`.** Recommendation: (a).
+1. **Chart chunk budget.** The brief allows 80 KB gzip for the lazy ECharts chunk. With exactly the brief's own component list (line, bar, grid, tooltip, markArea, aria, SVG renderer) it measures 181.5 KB. Options: (a) raise the budget to 190 KB, since the chunk loads only when the Telemetry section of `/work/` nears the viewport; (b) replace ECharts with hand-built SVG charts (three simple charts; loses the library's tooltips and aria descriptions). **Until this is decided `npm run pit-wall -- --gate` fails, and so does the last step of `ci.yml`.** Recommendation: (a).
 2. **Blue on phones.** §7 caps blue at 2% of a viewport. At 390×844 one primary button with a three-word label is 2.2% by itself, and the nav's Resume pill alone was 2.0–2.2% before it was made compact on phones. `scripts/scroll-audit.ts` allows 2.5% on the phone viewport and keeps 2% on desktop. Say so if phones should hold 2% too; the fix would be an outline (secondary) style for one of the two buttons.
 3. **Print.** "One race report per page break" is implemented as "a race report never splits across pages" (`break-inside: avoid`). A forced break after every report gave 28 mostly empty pages.
 4. **Upstream states.** Wireshark MR 11008 and Pumpkin PR 3145 show "Closed", because that is what the hosts' APIs return. Nothing on the site says "merged".
-5. **Checkpoint approvals still open:** the signature variant (`public/img/signature-full.svg`, `-srini.svg`, `-srinivasan.svg`); the Livery Wall order (repo2graph, self-healing-deployment, doc2md-action, cairn, pennywright, tokenmiser, authormark-watch, multi-cloud-free-tier-platform, vfactor-solutions, pdf-tools, minecraft-server-setup, brainrot-study, multi-ai-toolkit, azure-pipeline-trigger); the `/calendar/` rounds (`lib/data/timeline.ts`); the image captions (`lib/data/images.ts`).
+5. **Checkpoint approvals still open:** the signature variant (`public/img/signature-full.svg`, `-srini.svg`, `-srinivasan.svg`); the Livery Wall order (repo2graph, self-healing-deployment, doc2md-action, cairn, pennywright, tokenmiser, authormark-watch, multi-cloud-free-tier-platform, vfactor-solutions, pdf-tools, minecraft-server-setup, brainrot-study, multi-ai-toolkit, azure-pipeline-trigger); the `/season/` rounds (`lib/data/timeline.ts`); the image captions (`lib/data/images.ts`).
 
 ### Actuals: what to supply from the main PC
 
@@ -396,7 +397,7 @@ Each item is a visible `TODO(srini): …` on the site, or a placeholder asset, u
 | C8 | Five screenshot tiles that read `TODO(srini): screenshot of …`: self-healing-dashboard, pdf-tools-app, doc2md-site, vfactor-site (desktop), pdf-tools-phone (phone); the three menu images come from the same set | Real screenshots as AVIF and WebP | `npx tsx scripts/shoot-tools.ts`, then `npx tsx scripts/prep-images.ts`; clear `pending` in `lib/data/images.ts` |
 | C9 | `public/og.png`, a typeset card | A helmet render per page | After C2; `scripts/icons.ts` writes the current one |
 | C10 | The signature path from `lib/signature.ts` | The Hershey single-line version of the approved variant | `scripts/assets.ts` |
-| C11 | Track outlines on `/calendar/` (invented shapes, not real circuits) and the gravel scene on the 404 | Final drawings, or approve these as they are | `components/rive/TrackGlyph.tsx`, `app/not-found.tsx` |
+| C11 | Track outlines on `/season/` (invented shapes, not real circuits) and the gravel scene on the 404 | Final drawings, or approve these as they are | `components/rive/TrackGlyph.tsx`, `app/not-found.tsx` |
 
 ### Not done in Part A, by design or by limit
 
@@ -431,7 +432,7 @@ Brief: `PROMPT.md` **v13** (from the bundle; v8 was in the repo). v13 replaces t
 - **Cel look:** `lib/hero/celMaterial.ts`. MeshToonMaterial with a 3-band hard ramp; inverted-hull ink outline in view space, width 0.278% of the head frame's height (2.78 px at 1,000 px, measured on the hold frame). Visor, livery and crown stripe are drawn in the shader from helmet-space position (UVs not used): a rounded visor with one hard highlight, the side-view livery projected planar from both sides (right side mirrored with "78" redrawn so it reads), the blue stripe over the crown.
 - **Fit:** `lib/hero/helmetFit.ts` (position −0.01, −0.06, 0; scale 1.35; pivot space). Checked with the full reveal at 1440×900 and 1920×1080: the shell covers the hair, the chin bar closes under the jaw, the visor sits on the eyes.
 - **2D helmet (C3):** `scripts/helmet-svg.ts` traces the hold frame's silhouette → `lib/hero/helmet2d.ts`, `public/img/helmets/s78-front.svg`, `s78-34.svg`. Cel fills, two shade bands, ink 2.6 px at 900 px. Used by `Hero2D`. Fit check: 0 head pixels outside the shell.
-- **Renders (C5, C9):** `scripts/render-helmets.ts` (esbuild harness + Playwright, same lib/hero modules). `public/img/head/helmet-over.*` for section 5 (the crossfade now fades only the helmet in), `public/og.png` and `public/img/og/{on-track,off-track,calendar,partners,pit-wall}.png`, wired through `pageMetadata` by canonical path.
+- **Renders (C5, C9):** `scripts/render-helmets.ts` (esbuild harness + Playwright, same lib/hero modules). `public/img/head/helmet-over.*` for section 5 (the crossfade now fades only the helmet in), `public/og.png` and `public/img/og/{work,garage,season,crew,pit-wall}.png`, wired through `pageMetadata` by canonical path.
 - **Screenshots (C8):** all five tiles captured and prepared, none pending. `shoot-tools.ts` now declines consent banners (vfactor showed one).
 - Deleted: `components/gl/PlaceholderBust.tsx`, `PlaceholderHelmet.tsx`.
 
@@ -455,7 +456,7 @@ Srinivasan asked whether the site is similar to landonorris.com and to make it s
 - **Full check:** typecheck, lint, audit (0 tells), links (1,462, none broken), pit wall (home 432.8 KB of 450), scroll audit (721 steps), Playwright on Chromium and WebKit, and a sweep of 38 routes at 1440×900 and 390×844 (console, failed or third-party requests, broken images, alt, sideways scroll, CLS, h1).
   - WebKit failed 17 tests: the CSP's `upgrade-insecure-requests` makes WebKit rewrite `http://127.0.0.1` to https (Chromium exempts localhost), so nothing loaded. `scripts/lib/serve.ts` drops that directive from HTML on the local HTTP server only; production is unchanged. This also affected CI's WebKit job.
   - One test read `overscrollBehaviorY`, which WebKit doesn't expose; now `getPropertyValue`, guarded by `CSS.supports`.
-  - The sweep caught a transient sideways overflow on `/partners/` mid-animation; `body` now has `overflow-x: clip`.
+  - The sweep caught a transient sideways overflow on `/crew/` mid-animation; `body` now has `overflow-x: clip`.
 
 ### Asked of Srinivasan (reference pass)
 - Real photographs of him (5–10, his own or with rights), each with place and year, for the horizontal strip: the reference's strongest detail is real photography, and the design rules rank real photos above renders.
@@ -497,6 +498,7 @@ Owner decisions are in the top block of `PROMPT.md` (v14). Work landed on the la
 - **Circuit-board textures** replace the survey contours: `scripts/pcb-traces.ts` writes `public/img/pcb/{statement,pit,partners,footer}.svg`, a different seed per section.
 - **Season circuits:** every round has a different real circuit (`scripts/circuits.ts`, `data/circuits.geojson` from bacinger/f1-circuits, MIT), drawn on in CSS; credited in `CREDITS.md` and `REUSE.toml`.
 - **Reference pass:** ghost helmet outline and a reshaped reveal; red visor page wipe and page-head entrances; head at about 58% of viewport height; display-size Statement; real diagram on livery card hover with a red trace; helmet art in inner page heads (1024 px and up); 404 kerb; footer link hover.
+- **Routes renamed:** `/work/` (Work), `/garage/` (Garage), `/season/` (Season), `/crew/` (Crew); `/pit-wall/` and `/projects/<slug>/` unchanged. The home split reads THE DAY JOB / THE GARAGE ("See the work", "Open the garage"). The old names are `noindex` redirect stubs that keep an incoming `#anchor`; `/projects/`, `/certifications/` and `/hobby/` go straight to the new paths. OG cards renamed and re-titled (`public/img/og/{work,garage,season,crew}.png`).
 - **Photo strip (ready, empty):** greyscale at rest, full colour near the viewport centre, small parallax, caption "PLACE, YEAR". With no photos the track is unchanged.
 
 ### Photos (Srinivasan supplies them on the main PC)

@@ -1,0 +1,233 @@
+/* ---------------------------------------------------------------
+   /projects/<slug>: the spec sheet (screen). Print is app/print.css.
+   Tokens only. The page frame, head and steps are app/pages.css; this
+   adds the article numbers, the spec table, the FIG. plates and the
+   README terminal panel.
+   --------------------------------------------------------------- */
+
+/* "Spec sheet 06 / 23": the page's place in the catalogue. */
+.spec-kicker {
+  display: flex;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.spec-kicker__no {
+  color: var(--text);
+}
+
+/* Article heads: the number on a hairline, then the title. More space
+   above a head than below it comes from the section padding. */
+.spec-art__head {
+  display: grid;
+  gap: var(--s-2);
+}
+.spec-art__no {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.spec-art__no::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* The spec table: label column at its natural width, values beside it,
+   hairlines between rows, tabular figures throughout. */
+.spec-table {
+  width: 100%;
+  max-width: 44rem;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.spec-table tr {
+  border-top: 1px solid var(--line);
+}
+.spec-table tr:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.spec-table th,
+.spec-table td {
+  padding: var(--s-3) 0;
+  text-align: left;
+  vertical-align: top;
+}
+.spec-table th {
+  width: 9rem;
+  padding-right: var(--s-6);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.spec-table__link {
+  gap: var(--s-1);
+  margin-block: calc((var(--hit) - 1lh) / -2);
+  overflow-wrap: anywhere;
+}
+.spec-table__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spec-table__stack li + li::before {
+  content: "·";
+  margin-right: var(--s-2);
+  color: var(--text-muted);
+}
+
+/* Wide: the overview reads down the left, the table sits beside it. */
+@media (min-width: 1280px) {
+  .spec-overview.section.band {
+    grid-template-columns: minmax(0, 50ch) minmax(0, 1fr);
+    column-gap: var(--s-16);
+  }
+  .spec-overview > .spec-art__head {
+    grid-column: 1 / -1;
+  }
+  .spec-overview .spec-table {
+    align-self: start;
+  }
+}
+
+/* FIG. plates. Each figure is one region: a caption rule above the
+   drawing (number, step range, sheet count) and the drawing in a hairline
+   frame. The SVG never grows past its drawn size and scales down to fit. */
+.spec-figs {
+  display: grid;
+  gap: var(--s-8);
+  min-width: 0;
+}
+.spec-fig {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  min-width: 0;
+}
+.spec-fig__cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.spec-fig__no {
+  font-weight: 600;
+  color: var(--text);
+}
+.spec-fig__sheet {
+  margin-left: auto;
+}
+.spec-fig__plate {
+  color: var(--text);
+}
+.spec-fig__plate svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.spec-fig__plate--wide {
+  display: none;
+}
+@media (min-width: 640px) {
+  .spec-fig__plate--wide {
+    display: block;
+  }
+  .spec-fig__plate--narrow {
+    display: none;
+  }
+}
+
+/* Usage: the README's commands in a terminal panel. One raised surface,
+   a bar with the source and the two actions, then the blocks. Two faces
+   only, so the commands are Mona Sans at a narrower width, not a mono. */
+.spec-usage__note {
+  max-width: 50ch;
+}
+.term {
+  max-width: 56rem;
+  margin: 0;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.term__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-4);
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.term__src {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.term__file {
+  font-weight: 600;
+}
+.term__path {
+  color: var(--text-muted);
+}
+.term__actions {
+  display: flex;
+  gap: var(--s-4);
+}
+.term__copy,
+.term__readme {
+  gap: var(--s-1);
+  font-size: var(--fs-sm);
+}
+.term__body {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  overflow-x: auto;
+}
+.term__block {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-stretch: 87.5%;
+  line-height: 1.7;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.term__block code {
+  font: inherit;
+}
+.term__heading,
+.term__comment,
+.term__prompt {
+  color: var(--text-muted);
+}
+.term__heading,
+.term__line {
+  display: block;
+}
+.term__prompt {
+  display: inline-block;
+  width: 1.5ch;
+  user-select: none;
+}
+.term__more {
+  padding: 0 var(--s-4) var(--s-4);
+}

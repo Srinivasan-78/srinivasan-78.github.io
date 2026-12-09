@@ -6,15 +6,26 @@ import { expect, type Page, test } from "@playwright/test";
    phone platform rules hold, lite mode works and the reaction test opens
    and closes. Runs against out/ (see playwright.config.ts). */
 
-const ROUTES = ["/", "/on-track/", "/off-track/", "/calendar/", "/partners/", "/pit-wall/", "/privacy/", "/terms/", "/thank-you/"];
+const ROUTES = ["/", "/work/", "/garage/", "/season/", "/crew/", "/pit-wall/", "/privacy/", "/terms/", "/thank-you/"];
 const PROJECTS = readdirSync("out/projects", { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(`out/projects/${d.name}/index.html`))
   .map((d) => `/projects/${d.name}/`);
 const STUBS: [string, string][] = [
-  ["/projects/", "/off-track/"],
-  ["/certifications/", "/on-track/#certifications"],
-  ["/hobby/", "/off-track/#hobbies"],
+  ["/projects/", "/garage/"],
+  ["/certifications/", "/work/#certifications"],
+  ["/hobby/", "/garage/#hobbies"],
   ["/contact/", "/#contact"],
+  /* v14 renames: the F1-reference route names still land. */
+  ["/on-track/", "/work/"],
+  ["/off-track/", "/garage/"],
+  ["/calendar/", "/season/"],
+  ["/partners/", "/crew/"],
+];
+/* An old link with an anchor keeps it across the move. */
+const ANCHORED: [string, string][] = [
+  ["/on-track/#certifications", "/work/#certifications"],
+  ["/off-track/#hobbies", "/garage/#hobbies"],
+  ["/certifications/#certifications", "/work/#certifications"],
 ];
 
 async function ready(page: Page, path: string) {
@@ -52,7 +63,7 @@ test("every project page renders with its title and a way back", async ({ reques
     expect(response.status(), path).toBe(200);
     const html = await response.text();
     expect(html, path).toMatch(/<h1[^>]*class="project-head__title"/);
-    expect(html, path).toContain('href="/off-track/"');
+    expect(html, path).toContain('href="/garage/"');
   }
 });
 
@@ -66,6 +77,13 @@ for (const [from, to] of STUBS) {
     expect(html).toContain(`content="0; url=${to}"`);
     expect(html).toMatch(/<link rel="canonical"/);
     expect(html).toMatch(/<meta name="robots" content="noindex/);
+  });
+}
+
+for (const [from, to] of ANCHORED) {
+  test(`${from} keeps its anchor on ${to}`, async ({ page }) => {
+    await page.goto(from);
+    await page.waitForURL((url) => url.pathname + url.hash === to, { timeout: 15_000 });
   });
 }
 
@@ -122,7 +140,7 @@ test("lite mode keeps the page and drops the 3D canvas", async ({ page }) => {
 test("the page works with JavaScript off", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/on-track/");
+  await page.goto("/work/");
   await expect(page.locator("h1")).toBeVisible();
   await expect(page.locator(".report").first()).toBeVisible();
   await expect(page.locator("#certifications .cert").first()).toBeVisible();
@@ -131,7 +149,7 @@ test("the page works with JavaScript off", async ({ browser }) => {
 
 test("the reaction test opens on boxbox and closes with Escape", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "keyboard trigger");
-  await ready(page, "/partners/");
+  await ready(page, "/crew/");
   await page.waitForTimeout(500);
   await page.keyboard.type("boxbox");
   const game = page.getByRole("dialog", { name: "Reaction test." });
@@ -142,7 +160,7 @@ test("the reaction test opens on boxbox and closes with Escape", async ({ page }
   await expect(game.locator(".egg__status")).toHaveText("Jump start. Drive-through penalty.");
   await page.keyboard.press("Escape");
   await expect(game).toHaveCount(0);
-  expect(new URL(page.url()).pathname).toBe("/partners/");
+  expect(new URL(page.url()).pathname).toBe("/crew/");
 });
 
 test("only the five storage keys are ever written", async ({ page }) => {

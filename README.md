@@ -27,17 +27,18 @@ placeholder, is `BUILD_STATE.md`.
 
 | Route | What is on it |
 | --- | --- |
-| `/` | Hero, the horizontal track, On/Off split, helmet deep dive, season, livery wall, pit stop, resume, partners, contact |
-| `/on-track/` | Race reports (work), education, languages, certifications, the recommendation, work authorization, telemetry charts. Has a print stylesheet |
-| `/off-track/` | Every project as a helmet, grouped; hobbies and the game library |
+| `/` | Hero, the horizontal track, the day job / garage split, helmet deep dive, season, livery wall, pit stop, resume, partners, contact |
+| `/work/` | Race reports (work), education, languages, certifications, the recommendation, work authorization, telemetry charts. Has a print stylesheet |
+| `/garage/` | Every project as a helmet, grouped; hobbies and the game library |
 | `/projects/<slug>/` | One page per project: overview, stack, diagram, steps |
-| `/calendar/` | The career as rounds of a season |
-| `/partners/` | Teams worked for, and changes sent upstream to other projects |
+| `/season/` | The career as rounds of a season |
+| `/crew/` | Teams worked for, and changes sent upstream to other projects |
 | `/pit-wall/` | This build's script sizes against their budgets, Lighthouse scores and audit results |
 | `/privacy/`, `/terms/`, `/thank-you/` | As named |
 
-The old URLs still work: `/projects/`, `/certifications/`, `/hobby/` and
-`/contact/` are small pages that send the visitor on to the new place.
+The old URLs still work: `/projects/`, `/certifications/`, `/hobby/`,
+`/contact/` and the v14 renames (`/work/`, `/garage/`, `/season/`,
+`/crew/`) are small pages that send the visitor on to the new place.
 `/devshed/` is served by a different repository and is never created here.
 
 ## How it is put together

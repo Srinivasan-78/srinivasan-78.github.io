@@ -50,6 +50,7 @@
     "eslint-config-next": "^16.4.6",
     "meshoptimizer": "^1.3.0",
     "postcss": "^8.5.33",
+    "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",

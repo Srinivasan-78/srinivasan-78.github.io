@@ -36,7 +36,8 @@ function Spark({ id, label, points }: { id: string; label: string; points: { sha
       <p className="monitor__status">
         {points.length} builds · {change === 0 ? "no change" : `${change > 0 ? "+" : "−"}${size(Math.abs(change))}`} since {first.sha.slice(0, 7)} · low {size(lo)}, high {size(hi)}
       </p>
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>{label} per build</caption>
         <thead>
           <tr>
@@ -55,6 +56,7 @@ function Spark({ id, label, points }: { id: string; label: string; points: { sha
           ))}
         </tbody>
       </table>
+      </div>
     </li>
   );
 }

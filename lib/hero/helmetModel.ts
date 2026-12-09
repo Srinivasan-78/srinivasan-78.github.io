@@ -172,16 +172,6 @@ async function liveryTextures(project: LiveryProject = BRAND, nudge = 0) {
   return { right: texture(right.c), left: texture(left.c) };
 }
 
-/** One project's livery as the two side textures, drawn the same way as the
-    brand helmet's (the site's helmet always wears the brand livery; this
-    is for the offline renders in scripts/render-helmets.ts). `nudge` moves
-    the "78" toward the visor, in side-view units, on both cheeks: in a
-    three-quarter view the back of the cheek turns away and the shader
-    fades the livery there, which would eat the start of the "7". */
-export function liveryTexturesFor(project: LiveryProject, nudge = 0) {
-  return liveryTextures(project, nudge);
-}
-
 export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsset> {
   asset ??= (async () => {
     const [buffer, livery] = await Promise.all([fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)), liveryTextures()]);

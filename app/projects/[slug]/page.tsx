@@ -1,22 +1,37 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Icon from "@/components/primitives/Icon";
+import { PrintSheetFoot, PrintSheetHead } from "@/components/project/PrintSheet";
+import { readmeCommands } from "@/components/project/readme";
+import SpecFigure from "@/components/project/SpecFigure";
+import SpecTable from "@/components/project/SpecTable";
+import Terminal from "@/components/project/Terminal";
 import HelmetArt from "@/components/ui/HelmetArt";
+import { NAV_ITEMS } from "@/lib/nav";
 import { PROJECTS, projectBySlug } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
 import { tidy } from "@/lib/text";
 import { wallProjects } from "@/lib/wall";
+import "@/components/project/project.css";
+import "../../print.css";
 
-/* /projects/<slug>/: the project drawer's content as a full page (rule 7).
-   It is the deep-link and search target for each helmet, statically
-   generated for every project.
+/* /projects/<slug>/: the project drawer's content as a full page (rule 7),
+   set as an engineering spec sheet. It is the deep-link and search target
+   for each helmet, statically generated for every project.
+
+   Articles in order: overview, the spec table, the architecture as FIG.
+   plates with callouts, usage commands lifted from the README at build
+   time (only when there are some), and the notes. Printed, it becomes a
+   classification sheet with a QR code to the live page (app/print.css).
 
    The helmet carries the same view-transition-name as the drawer's
    thumbnail, so "Open full page" morphs one into the other where the
    browser supports it. Private projects show a badge in place of links and
    GitHub stats (rule 10). */
 export const dynamicParams = false;
+
+const GARAGE = NAV_ITEMS.find((n) => n.label === "Garage")!;
 
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
@@ -29,6 +44,30 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({ title: p.title, description: tidy(p.teaser), path: `/projects/${p.slug}/` });
 }
 
+/** The folder a project occupies in a shared repository, from its source link. */
+function folderOf(repo: string | undefined, links: { url: string }[]): string | null {
+  if (!repo) return null;
+  const prefix = `https://github.com/${repo}/tree/`;
+  const rest = links.find((l) => l.url.startsWith(prefix))?.url.slice(prefix.length).split("/").slice(1).join("/");
+  return rest ? rest.replace(/\/$/, "") : null;
+}
+
+function Article({ no, id, title, children, className = "" }: { no: number; id: string; title: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`section project-body spec-art band ${className}`} data-theme="dark" aria-labelledby={`${id}-title`}>
+      <header className="spec-art__head">
+        <p className="spec-art__no" aria-hidden="true">
+          {String(no).padStart(2, "0")}
+        </p>
+        <h2 className="h-section" id={`${id}-title`} data-reveal>
+          {title}
+        </h2>
+      </header>
+      {children}
+    </section>
+  );
+}
+
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const source = projectBySlug(slug);
@@ -39,18 +78,28 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const prev = PROJECTS[at - 1];
   const next = PROJECTS[at + 1];
   const extra = source.links.filter((l) => l.url !== p.repo?.href && l.url !== source.demo);
+  const usage = source.private ? null : readmeCommands(source.slug);
+  const folder = folderOf(source.repo, source.links);
+  let no = 0;
 
   return (
     <main id="main" tabIndex={-1} className="page page--project" data-theme="dark">
+      <PrintSheetHead path={`/projects/${p.slug}/`} index={at + 1} total={PROJECTS.length} />
       <article>
         <header className="section project-head band" data-theme="dark">
-          <p>
-            <Link className="link" href="/garage/">
-              <Icon name="arrowLeft" size={16} /> Garage
+          <p className="project-head__back">
+            <Link className="link" href={GARAGE.href}>
+              <Icon name="arrowLeft" size={16} /> {GARAGE.label}
             </Link>
           </p>
           <div className="project-head__grid">
             <div className="project-head__text">
+              <p className="spec-kicker">
+                <span>Spec sheet</span>
+                <span className="spec-kicker__no">
+                  {String(at + 1).padStart(2, "0")} / {PROJECTS.length}
+                </span>
+              </p>
               <h1 className="project-head__title" data-reveal>
                 {p.title}
               </h1>
@@ -58,20 +107,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 {p.group} · {p.year}
               </p>
               <p className="project-head__teaser">{p.teaser}</p>
-              {p.private ? (
-                <p className="badge">Private repository</p>
-              ) : p.stats ? (
-                <ul className="tags" aria-label="Repository">
-                  <li className="tag">
-                    <Icon name="star" size={16} /> {p.stats.stars}
-                    <span className="sr-only"> stars</span>
-                  </li>
-                  {p.stats.language ? <li className="tag">{p.stats.language}</li> : null}
-                  <li className="tag">
-                    Updated <time dateTime={p.stats.pushedISO}>{p.stats.pushed}</time>
-                  </li>
-                </ul>
-              ) : null}
+              {p.private ? <p className="badge">Private repository</p> : null}
               <ul className="project-head__links">
                 {p.demo ? (
                   <li>
@@ -117,35 +153,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <section className="section project-body project-overview band" data-theme="dark" aria-labelledby="overview-title">
-          <h2 className="h-sub" id="overview-title">
-            Overview
-          </h2>
+        <Article no={++no} id="overview" title="Overview" className="spec-overview">
           <p className="project-body__overview">{p.overview}</p>
-          <ul className="tags project-overview__stack" aria-label="Stack">
-            {p.stack.map((s) => (
-              <li key={s} className="tag">
-                {s}
-              </li>
-            ))}
-          </ul>
-        </section>
+          <SpecTable project={source} folder={folder} />
+        </Article>
 
-        <section className="section project-body band" data-theme="dark" aria-labelledby="built-title">
-          <h2 className="h-section" id="built-title" data-reveal>
-            How it is built
-          </h2>
-          {/* Narrow: the diagram, then the steps. Wide (app/pages.css): the
-              steps read down the left at a prose measure while the diagram
-              holds still in the right column. */}
+        <Article no={++no} id="built" title="How it is built">
           <div className="project-built">
-            {p.diagrams.length ? (
-              <div className="project-built__figs">
-                {p.diagrams.map((svg, i) => (
-                  <div key={i} className="diagram" dangerouslySetInnerHTML={{ __html: svg }} />
-                ))}
-              </div>
-            ) : null}
+            <SpecFigure project={source} />
             <ol className="steps project-built__steps">
               {p.steps.map((s) => (
                 <li key={s.label}>
@@ -155,19 +170,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ))}
             </ol>
           </div>
-        </section>
+        </Article>
+
+        {usage ? (
+          <Article no={++no} id="usage" title="Usage" className="spec-usage">
+            <p className="meta spec-usage__note">From the project’s README, as published.</p>
+            <Terminal entry={usage} />
+          </Article>
+        ) : null}
 
         {source.highlights.length ? (
-          <section className="section project-body band" data-theme="dark" aria-labelledby="notes-title">
-            <h2 className="h-section" id="notes-title" data-reveal>
-              Worth knowing
-            </h2>
+          <Article no={++no} id="notes" title="Worth knowing">
             <ul className="notes">
               {source.highlights.map((h) => (
                 <li key={h}>{tidy(h)}</li>
               ))}
             </ul>
-          </section>
+          </Article>
         ) : null}
       </article>
 
@@ -191,6 +210,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Link>
         ) : null}
       </nav>
+      <PrintSheetFoot />
     </main>
   );
 }

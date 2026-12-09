@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { overlayDepth } from "@/lib/shell/overlay";
 import { getShell } from "@/lib/shell/store";
@@ -13,16 +13,28 @@ import { getShell } from "@/lib/shell/store";
      link's click and the long-press menu, so the test opens and nothing
      navigates.
 
-   The game is its own chunk, fetched on the first trigger. */
+   The same listener opens the team radio (Terminal.tsx): the ` key, or
+   typing "radio". Each egg is its own chunk, fetched on its first trigger. */
 const ReactionTest = dynamic(() => import("./ReactionTest"), { ssr: false });
+const Terminal = dynamic(() => import("./Terminal"), { ssr: false });
 
 const WORD = "boxbox";
+const RADIO = "radio";
+type Egg = "reaction" | "radio" | null;
 const HOLD_MS = 1000;
 const SLOP_PX = 10;
 
 export default function EggTrigger() {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [open, setOpen] = useState<Egg>(null);
+  /* The radio's boxbox closes the radio, then opens the test. */
+  const after = useRef<Egg>(null);
+  const close = useCallback(() => {
+    setOpen(after.current);
+    after.current = null;
+  }, []);
+  const radioToTest = useCallback(() => {
+    after.current = "reaction";
+  }, []);
 
   useEffect(() => {
     const free = () => {
@@ -38,10 +50,18 @@ export default function EggTrigger() {
         typed = "";
         return;
       }
-      typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
-      if (typed === WORD && free()) {
+      if (e.key === "`" && free()) {
+        e.preventDefault();
         typed = "";
-        setOpen(true);
+        setOpen("radio");
+        return;
+      }
+      typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
+      const egg = typed === WORD ? "reaction" : typed.endsWith(RADIO) ? "radio" : null;
+      if (egg && free()) {
+        typed = "";
+        if (egg === "radio") e.preventDefault();
+        setOpen(egg);
       }
     };
 
@@ -60,7 +80,7 @@ export default function EggTrigger() {
       timer = window.setTimeout(() => {
         if (!free()) return;
         fired = true;
-        setOpen(true);
+        setOpen("reaction");
       }, HOLD_MS);
     };
     const onMove = (e: PointerEvent) => {
@@ -99,5 +119,6 @@ export default function EggTrigger() {
     };
   }, []);
 
-  return open ? <ReactionTest onClose={close} /> : null;
+  if (open === "radio") return <Terminal onClose={close} onBoxbox={radioToTest} />;
+  return open === "reaction" ? <ReactionTest onClose={close} /> : null;
 }
