@@ -97,8 +97,8 @@ export default function Home() {
             Livery wall
           </h2>
           <p className="wall__sub">
-            Every project gets its own helmet. <span className="wall__hint-hover">Hover to see how it’s built.</span>
-            <span className="wall__hint-touch">Tap a helmet to see how it’s built. Tap again to open it.</span>
+            Every project gets its own helmet. <span className="wall__hint-hover">Hover or drag one to turn it.</span>
+            <span className="wall__hint-touch">Swipe a helmet to turn it. Tap to open it.</span>
           </p>
         </header>
         <LiveryWall projects={wallProjects(featuredProjects())} phoneLimit={6} />

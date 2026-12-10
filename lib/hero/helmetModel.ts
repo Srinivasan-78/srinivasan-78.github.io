@@ -231,9 +231,7 @@ export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsse
       meshopt(),
     ]);
     const model = readGlb(buffer, decoder);
-    const t0 = performance.now();
     ease(model);
-    console.error("ease ms", performance.now() - t0);
     return { model, livery };
   })();
   asset.catch(() => {

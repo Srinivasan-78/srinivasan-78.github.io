@@ -860,10 +860,9 @@ html.path-3d .swagger__slot {
 html.path-3d .dive__svg {
   visibility: hidden;
 }
-.dive__hint {
-  left: 50%;
-  bottom: var(--s-24);
-  translate: -50% 0;
+/* The 2D path's hold hint: the pointer finds the livery by itself in 3D. */
+html.path-3d .dive__hint {
+  display: none;
 }
 .dive__spots {
   position: absolute;
@@ -1235,16 +1234,10 @@ html:not(.path-3d) .dive__helmet {
     gap: var(--s-12) var(--s-32);
   }
 }
-/* Sticky stage and the visor zoom (not under reduced motion). --dive (0 to
-   1, tweened on the HUD by DeepDive) is not inherited, so its frames
-   restyle the HUD alone, not every element under it. */
-@property --dive {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
+/* Sticky stage and the visor dive (not under reduced motion): DeepDive
+   sets the HUD's opacity and the wheel's transform from the scroll. */
 .dive.is-live {
-  height: 260svh;
+  height: 380svh;
 }
 .dive.is-live .dive__sticky {
   position: sticky;
@@ -1261,9 +1254,12 @@ html:not(.path-3d) .dive__helmet {
   inset: 0;
   display: grid;
   place-items: center;
-  opacity: calc(var(--dive, 0) * 20);
-  clip-path: ellipse(calc(8% + var(--dive, 0) * 110%) calc(4% + var(--dive, 0) * 110%) at 50% 46%);
+  opacity: 0;
   pointer-events: none;
+}
+/* The canvas draws the cockpit round the wheel. */
+html.path-3d .dive.is-live .dive__hud {
+  background: none;
 }
 .dive.is-live[data-dived] .dive__hud {
   pointer-events: auto;

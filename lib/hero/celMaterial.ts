@@ -296,7 +296,7 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
           float bright = max(col.r, max(col.g, col.b));
           float rim = 1.0 - clamp(dot(eye, N), 0.0, 1.0);
           col *= g.g * 2.0;
-          col += shell * uFlip * uSheen * (smoothstep(0.25, 1.0, rim) * 0.5 + g.b * 0.5) * (1.0 - bright);
+          col += shell * uFlip * uSheen * (smoothstep(0.25, 1.0, rim) * 0.5 + g.b * 0.5) * (1.0 - bright) * mix(0.35, 1.0, smoothstep(0.0, 0.12, bright));
 
           /* The visor: the opening below the strip, with a dark seam. */
           vec2 q = vec2((vHelm.x - ${f(V.x)}) / ${f(V.rx)}, (vHelm.y - ${f(V.y)}) / ${f(V.ry)});
@@ -309,9 +309,9 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
           /* It reflects the view, so its horizon and glints slide over it
              as the helmet turns. */
           vec2 sky = vec2(dot(gx, H), dot(gy, H));
-          vec3 glass = mix(uVisor, uVisor2, 0.5 * smoothstep(0.35, -0.75, sky.y));
-          glass = mix(glass, uVisor2, 0.55 * s78edge(-0.02 - 0.22 * sky.x * sky.x - sky.y) * smoothstep(-0.75, 0.0, sky.y));
-          glass += uVisor2 * smoothstep(0.6, 1.0, length(sky)) * 0.6;
+          vec3 glass = mix(uVisor, uVisor2, 0.16 * smoothstep(0.35, -0.75, sky.y));
+          glass = mix(glass, uVisor2, 0.26 * s78edge(-0.02 - 0.22 * sky.x * sky.x - sky.y) * smoothstep(-0.85, 0.0, sky.y));
+          glass += uVisor2 * smoothstep(0.62, 1.0, length(sky)) * 0.35;
           float slash = sky.x - sky.y * 0.55;
           glass += vec3(0.75, 0.88, 1.0) * (s78edge(0.085 - abs(slash + 0.36)) + s78edge(0.018 - abs(slash + 0.21))) * (0.08 + 0.16 * smoothstep(-0.5, 0.5, sky.y));
           col = mix(col, glass, inside * (1.0 - strip));

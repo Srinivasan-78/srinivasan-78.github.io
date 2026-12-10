@@ -37,7 +37,7 @@ const num = (b: Brush, t: number, f: number, size: number, fill: string, edges: 
     with the number between them. */
 const sign = (b: Brush, name: string, fill: string, o: Opts & { size?: number; mid?: string } = {}) => {
   const { size = 5.4, mid = fill, ...rest } = o;
-  b.text(name, -37, 16.2, size, fill, { max: 34, ...rest });
+  b.text(name, -34.5, 17.6, size, fill, { max: 31, ...rest });
   if (mid) b.text("78", 0, 18.4, 6.4, mid, { slant: 10 });
 };
 
@@ -82,7 +82,7 @@ const repo2graph: Art = {
     b.base({ v: [[-50, "#01171c"], [-12, "#04363f"], [40, "#0a5f68"], [90, "#053d46"]] });
     const n: Pt[] = [[-190, 42], [-158, 46], [-124, 40], [-92, 34], [-170, 16], [-140, 20], [-108, 14], [-78, 12], [-186, -10], [-152, -8], [-122, -12], [-90, -8], [-66, -14], [-166, -32], [-134, -34], [-104, -32], [-74, -32], [-50, -26], [-30, -30]];
     const tri = [[0, 1, 4], [1, 5, 4], [1, 2, 5], [2, 6, 5], [2, 3, 6], [3, 7, 6], [4, 9, 8], [4, 5, 9], [5, 10, 9], [5, 6, 10], [6, 11, 10], [6, 7, 11], [7, 12, 11], [8, 9, 13], [9, 14, 13], [9, 10, 14], [10, 15, 14], [10, 11, 15], [11, 16, 15], [11, 12, 16], [12, 17, 16]];
-    const tone = ["#0d7079", "#074a53", "#0b818a", "#053a43", "#0a5d66", "#10929a", "#063f48"];
+    const tone = ["#12838c", "#053b44", "#0e9aa3", "#032a31", "#0a5f68", "#16b0b3", "#064c55"];
     tri.forEach((t, i) => b.area(t.map((j) => n[j]), tone[(i * 5 + 2) % 7]));
     const seen = new Set<string>();
     for (const t of [...tri, [17, 18]])
@@ -94,7 +94,7 @@ const repo2graph: Art = {
       });
     n.slice(1).forEach((p, i) => b.area(disc(p, i % 3 ? 1.9 : 2.8, 20), "#ffc48a", [[K, 0.5]]));
     /* The copper keel. */
-    b.area("0,-33 -30,-36 -62,-38 -100,-35 -140,-24 -186,-17 | -186,-60 0,-60", { h: [[0, "#ffbe85"], [45, "#e08a44"], [100, "#a4551f"], [150, "#d07a36"], [180, "#8a4418"]] }, [[CREAM, 1.5], [K, 0.7]], "whole");
+    b.area("0,-33 -30,-36 -62,-38 -100,-35 -140,-24 -186,-17 | -186,-60 0,-60", { h: [[0, "#ffd2a0"], [60, "#ee9c55"], [110, "#b5622a"], [150, "#ee9c55"], [180, "#a4551f"]] }, [[CREAM, 1.5], [K, 0.7]], "whole");
     num(b, -106, -6, 27, CREAM, [["#02191e", 2.6], ["#e8954f", 1.1]]);
     b.crown("0,56 | 14,30 18,0 13,-30 8,-56 | -8,-56 -13,-30 -18,0 -14,30 0,56", "#03272e", [["#e8954f", 1.2]]);
     for (const [x, y] of [[0, 40], [-11, 12], [11, 12], [-7, -22], [7, -22]]) b.crown([[0, -2], [0.7, -2], [x + 0.5, y], [x - 0.5, y]], "#e8954f");
@@ -109,58 +109,56 @@ const repo2graph: Art = {
 
 /* Emerald: a heartbeat splits the shell, and the loop that restarts it. */
 const selfHealing: Art = {
-  paint: { visor: ["#040806", "#0e6b48"], flip: "#b4ffd8", sheen: 0.4, strip: 0.45 },
+  paint: { visor: ["#040806", "#19e093"], flip: "#3dffb0", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-20, "#00a763"], [10, "#12cf82"], [50, "#19e093"], [90, "#08b06b"]] });
-    const beat: Pt[] = [[-186, 2], [-152, 2], [-147, 8], [-142, 2], [-136, 2], [-131, -12], [-120, 36], [-108, -34], [-100, 12], [-95, 2], [-82, 2], [-77, 8], [-72, 2], [-40, 2]];
+    const beat: Pt[] = [[-186, 2], [-166, 2], [-160, 9], [-154, 2], [-147, 2], [-142, -12], [-131, 38], [-118, -36], [-110, 13], [-104, 2], [-90, 2], [-84, 9], [-78, 2], [-40, 2]];
     b.area([...beat, [-40, -70], [-186, -70]], { v: [[-45, "#001b11"], [-10, "#00422a"], [30, "#00573a"]] });
-    b.area("0,-24 -34,-26 -66,-34 -96,-47 | -96,-60 0,-60", WHITE, [["#19e093", 1.4], [K, 0.7]], "whole");
+    b.area("0,-24 -34,-26 -66,-36 -92,-50 | -92,-60 0,-60", WHITE, [["#19e093", 1.4], [K, 0.7]], "whole");
     b.line(beat, "#001b11", 5);
     b.line(beat, WHITE, 3);
-    b.area(wedge([-108, 2], 19, 24, 0, 300), "rgb(255 255 255 / 0.16)");
-    num(b, -152, -19, 19, WHITE, [["#001b11", 1.6]], { slant: 0, ...mona(900) });
+    num(b, -86, -17, 25, WHITE, [["#001b11", 1.8], ["#19e093", 0.9]]);
+    b.text("self-healing", -92, 21, 5.4, "#00432b", mona(850));
     for (const r of [10, 18, 26]) b.crown(Array.from({ length: 64 }, (_, i): Pt => [r * Math.sin(i * 0.0785 - 2.2), r * Math.cos(i * 0.0785 - 2.2)]).concat(Array.from({ length: 64 }, (_, i): Pt => [(r - 4) * Math.sin(2.75 - i * 0.0785), (r - 4) * Math.cos(2.75 - i * 0.0785)])), WHITE);
-    b.crown("-29,12 -13,12 -21,24", WHITE);
+    b.crown("-29,12 | -13,12 | -21,24", WHITE);
     b.strip(WHITE, [["#001b11", 0.7]]);
     sign(b, "SELF-HEALING", "#006b42", { size: 4.4 });
     b.mark(0, -34, 12, MARK.loop("#00a763"));
-    b.text("ROLLBACK READY", -36, -37, 2.6, "#006b42", { track: 0.06 });
-    b.mark(180, 6, 22, MARK.loop(WHITE));
-    b.text("SELF-HEALING", 180, -18, 4, WHITE);
-    b.text("DEPLOYMENT", 180, -24.5, 3.2, "#19e093", { track: 0.14 });
+    b.text("ROLLBACK READY", -34, -38, 2.6, "#006b42", { track: 0.06, turn: 8 });
+    b.mark(180, 14, 24, MARK.loop(WHITE));
+    b.text("SELF-HEALING", 180, -14, 4, WHITE);
+    b.text("DEPLOYMENT", 180, -20.5, 3.2, "#19e093", { track: 0.14 });
   },
 };
 
 /* Pearl, cobalt and highlighter: a page being turned. */
 const doc2md: Art = {
-  paint: { visor: ["#05070f", "#1b3fd6"], flip: "#8fb0ff", sheen: 0.3, strip: 0.45 },
+  paint: { visor: ["#05070f", "#3f63ff"], flip: "#5f86ff", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#d9dde6"], [0, "#f6f7f9"], [90, "#ffffff"]] });
     /* The lines of the page. */
     const r = dice(41);
-    for (let f = 36; f > -42; f -= 6.4) {
-      let t = -34 - r() * 6;
-      while (t > -124) {
-        const w = 5 + r() * 13;
-        b.area([[t, f], [t, f - 2.3], [t - w, f - 2.3], [t - w, f]], "#b9c2d4");
+    for (let f = 40; f > -42; f -= 7) {
+      let t = -30 - r() * 6;
+      while (t > -120) {
+        const w = 6 + r() * 12;
+        b.area([[t, f], [t, f - 2.2], [t - w, f - 2.2], [t - w, f]], "#c3cbdb");
         t -= w + 2.6;
       }
     }
-    b.area("-40,-12.5 -76,-12 | -76,-19.5 -40,-20", "#ffd21f");
-    b.area("-40,-25.3 -88,-25 | -88,-32.5 -40,-33", "#ffd21f");
-    /* The page turned: cobalt behind it, its corner folded over. */
-    b.area("-96,92 -104,60 -108,34 | -126,14 | -126,-62 -190,-62 -190,92", { h: [[90, "#2f55ff"], [130, "#1a36e0"], [180, "#0b1a8f"]] }, [[K, 1.2]]);
-    b.area("-108,34 -114,22 -126,14 | -101,8 -97,20 -108,34", "#dfe5f2", [[K, 1]]);
-    b.area("-112,27 -116,21 -126,14 | -110,11 -112,27", "#9fb0cf");
-    num(b, -151, -4, 34, WHITE, [["#0b1a8f", 1.4]], { slant: 0, ...mona(900) });
-    b.text("#", -86, -2, 22, "#1a36e0", { ...mona(900), slant: 6 });
-    b.crown("-52,-6 -20,8 0,10 | 20,8 52,-6 | 52,-60 -52,-60", { v: [[40, "#2f55ff"], [90, "#1a36e0"]] }, [[K, 1]]);
-    b.mark(0, 63, 22, MARK.hash("#1a36e0"));
+    b.area([[-30, -15], [-74, -15], [-74, -20.6], [-30, -20.6]], "#ffd21f");
+    b.area([[-30, -29], [-62, -29], [-62, -34.6], [-30, -34.6]], "#ffd21f");
+    /* The page turned: cobalt behind it, its edge curling over. */
+    b.area("-72,90 -82,62 -94,34 -101,6 -105,-22 -104,-62 | -181,-62 | -181,90", { h: [[70, "#3d63ff"], [125, "#1c3cf0"], [180, "#0b1a8f"]] });
+    b.area("-66,74 -82,58 -96,30 -103,2 -106,-26 -104,-54 | -97,-30 -92,0 -82,32 -66,74", { h: [[66, "#eef2fb"], [94, "#b8c4dc"], [106, "#f4f6fb"]] }, [[K, 0.9]]);
+    num(b, -135, 2, 34, WHITE, [["#0b1a8f", 2], ["#ffd21f", 1]]);
+    b.text("#", -78, 0, 21, "#1c3cf0", { ...mona(900), slant: 6 });
+    b.mark(0, 58, 24, MARK.hash("#1c3cf0"));
     b.strip("#ffd21f", [[K, 0.7]]);
     sign(b, "DOC2MD", "#0b1238");
-    b.area("0,-27 -26,-28 -44,-33 | -52,-60 0,-60", "#1a36e0", [["#ffd21f", 1.6], [K, 0.6]], "whole");
+    b.area("0,-27 -26,-28 -44,-35 | -50,-60 0,-60", "#1a36e0", [["#ffd21f", 1.6], [K, 0.6]], "whole");
     b.text("*doc*2md", 0, -37, 5, WHITE, { ...mona(800), alt: "#ffd21f" });
-    b.text("# ## ###", 180, -24, 4.4, "#8fb0ff", mona(800));
+    b.text("# ## ###", 180, -20, 4.4, "#9fb6ff", mona(800));
     b.mark(180, 14, 26, MARK.hash("#ffd21f"));
   },
 };
@@ -202,13 +200,13 @@ const star5 = ([x, y]: Pt, r: number): Pt[] => Array.from({ length: 8 }, (_, i):
 
 /* Black and gold: the engraved rosette of a banknote, and a struck coin. */
 const pennywright: Art = {
-  paint: { visor: ["#0a0805", "#c79432"], flip: "#e9b64c", sheen: 0.32, strip: 0.45 },
+  paint: { visor: ["#0a0805", "#c79432"], flip: "#e9a83c", sheen: 0.32, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#020202"], [10, "#121110"], [60, "#1d1a15"], [90, "#0c0b0a"]] });
     const gold = { v: [[-50, "#7a4e10"], [-22, "#f9dd86"], [-8, "#b37d22"], [14, "#ffe9a6"], [34, "#a06c18"], [60, "#f5cf6b"], [90, "#9c6a1a"]] as [number, string][] };
     const c: Pt = [-106, -3];
     for (let j = 0; j < 7; j++)
-      b.line(Array.from({ length: 361 }, (_, i) => polar(c, 29 - j * 2.4 + (6 - j * 0.4) * Math.sin((i * 12 + j * 26) * 0.017453), i)), j % 2 ? "#8a6420" : "#e2b552", 0.42);
+      b.line(Array.from({ length: 361 }, (_, i) => polar(c, 29 - j * 2.4 + (6 - j * 0.4) * Math.sin((i * 12 + j * 26) * 0.017453), i)), j % 2 ? "#b98a2a" : "#f5cf6b", 0.62);
     b.area(ring(c, 38.5, 40), gold);
     b.area(Array.from({ length: 60 }, (_, i) => disc(polar(c, 36.8, i * 6), 0.7, 8)), gold);
     num(b, -106, -3, 25, "#ffe08a", [[K, 2.6], ["#c08a2c", 1]]);
@@ -232,7 +230,7 @@ const pennywright: Art = {
 
 /* Gunmetal and lime: the bill, falling bar by bar. */
 const tokenmiser: Art = {
-  paint: { visor: ["#060805", "#7da312"], flip: "#d4ff4a", sheen: 0.3, strip: 0.45 },
+  paint: { visor: ["#060805", "#7da312"], flip: "#b8f000", sheen: 0.3, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#14181c"], [-4, "#39424a"], [34, "#69757f"], [60, "#39424a"], [90, "#20262b"]] });
     const r = dice(5);
@@ -243,9 +241,8 @@ const tokenmiser: Art = {
       b.area([[t + 1.1, top - 1.2], [t + 2.2, top - 1.2], [t + 2.2, -62], [t + 1.1, -62]], "rgb(255 255 255 / 0.5)");
       for (let j = 1; j < 5; j++) if (r() < 0.85 - j * 0.16) b.area(box(t + 1.6 + r() * 5, top + j * 4.6, 3.2 - j * 0.4, 3.2 - j * 0.4), "#d8ff3a");
     }
-    b.line("-182,48 -150,34 -110,12 -70,-14 -40,-34", WHITE, 1.1);
-    num(b, -82, -22, 25, "#0a0d08", [[WHITE, 2], ["#b8f000", 1.1]]);
-    for (const [y, h] of [[36, 1.5], [29, 2.2], [21, 3.2], [11, 4.4], [-2, 5.8], [-18, 7.4], [-38, 9]]) b.crown([[-60, y], [60, y], [60, y - h], [-60, y - h]], "#b8f000");
+    num(b, -93, 14, 27, WHITE, [[K, 2.6], ["#b8f000", 1.2]]);
+    for (const [y, h] of [[36, 1.5], [29, 2.2], [21, 3.2], [11, 4.4], [-2, 5.8], [-18, 7.4], [-38, 9]]) b.crown([[-46, y], [46, y], [46, y - h], [-46, y - h]], "#b8f000");
     b.crown("-7,60 7,60 7,-60 -7,-60", "#14181c", [[K, 0.6]]);
     b.strip("#0c0f0a", [["#b8f000", 1]]);
     sign(b, "TOKENMISER", "#c8ff1e", { size: 4.8 });
@@ -258,7 +255,7 @@ const tokenmiser: Art = {
 
 /* Rust and verdigris: the eye that never shuts. */
 const authormark: Art = {
-  paint: { visor: ["#070505", "#1f8f7c"], flip: "#ffb07a", sheen: 0.42, strip: 0.45 },
+  paint: { visor: ["#070505", "#1f8f7c"], flip: "#ff7a3c", sheen: 0.42, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#300d04"], [-8, "#8f3310"], [34, "#cf5a22"], [64, "#a23e14"], [90, "#5a1f0a"]] });
     const c: Pt = [-106, -2];
@@ -290,7 +287,7 @@ const authormark: Art = {
 
 /* Ice: four clouds, four blues, banked like weather. */
 const multiCloud: Art = {
-  paint: { visor: ["#060a14", "#2d86e8"], flip: "#b9e4ff", sheen: 0.35, strip: 0.45 },
+  paint: { visor: ["#060a14", "#2d86e8"], flip: "#4fb4ff", sheen: 0.35, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-10, "#7cc4f4"], [24, "#b6e2fc"], [60, "#d3effe"], [90, "#a9dafa"]] });
     const bank = (f0: number, slope: number, w: number, c: string, shift: number) => {
@@ -324,15 +321,15 @@ const multiCloud: Art = {
 
 /* Ultraviolet: nested chevrons in chrome and coral, all pointing on. */
 const vfactor: Art = {
-  paint: { visor: ["#08050f", "#b23ac0"], flip: "#ff6fd8", sheen: 0.5, strip: 0.45 },
+  paint: { visor: ["#08050f", "#b23ac0"], flip: "#ff3fd0", sheen: 0.5, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#14042f"], [-6, "#3d0f9c"], [36, "#7a2cf5"], [66, "#4d16b8"], [90, "#26086b"]] });
     const chrome = { v: [[-50, "#6b7280"], [-26, "#f4f6fb"], [-12, "#9aa3b2"], [0, "#39404d"], [3, "#eef2f9"], [22, "#ffffff"], [40, "#a7b0bf"], [90, "#e6eaf2"]] as [number, string][] };
     const vee = (tip: number, w: number, p: Parameters<Brush["area"]>[1], e: Edges) => b.area([[tip - 66, 64], [tip, 1], [tip - 58, -58], [tip - 58 - w, -58], [tip - w, 1], [tip - 66 - w, 64]].map(([t, f]): Pt => [t, f]), p, e);
-    vee(-58, 15, chrome, [[K, 1]]);
-    vee(-80, 8, "#ff5a4e", [[K, 0.8]]);
-    vee(-95, 3.5, chrome, [[K, 0.6]]);
-    num(b, -137, 1, 27, WHITE, [["#14042f", 2], ["#ff5a4e", 1]]);
+    vee(-56, 14, chrome, [[K, 1]]);
+    vee(-75, 7.5, "#ff5a4e", [[K, 0.8]]);
+    vee(-88, 3.4, chrome, [[K, 0.6]]);
+    num(b, -125, 1, 26, WHITE, [["#14042f", 2.2], ["#ff5a4e", 1.1]]);
     b.crown("0,52 | 26,8 52,-30 | 52,-50 26,-14 0,28 -26,-14 -52,-50 | -52,-30 -26,8", "#eef2f9", [[K, 1]]);
     b.crown("0,20 | 20,-10 46,-46 | 46,-60 20,-24 0,6 -20,-24 -46,-60 | -46,-46 -20,-10", "#ff5a4e", [[K, 0.8]]);
     b.strip(chrome, [[K, 0.7]]);
@@ -346,25 +343,32 @@ const vfactor: Art = {
 
 /* Oxblood and cream: pages fanned from the chin. */
 const pdfTools: Art = {
-  paint: { visor: ["#0a0506", "#7d1c2c"], flip: "#ff9c86", sheen: 0.38, strip: 0.45 },
+  paint: { visor: ["#0a0506", "#e0455c"], flip: "#ff5f6e", sheen: 0.42, strip: 0.45 },
   draw(b) {
-    b.base("#4a0a14");
-    const c: Pt = [-14, -50];
-    const n = 20;
-    for (let i = 0; i < n; i++) {
-      const a = -94 + i * 7.4;
-      const page = i === 5 || i === 10 || i === 11 || i === 16;
-      b.area(wedge(c, 4, 175, a, a + 7.5), page ? CREAM : i % 2 ? "#7e1422" : "#5c0d19");
-      b.line([polar(c, 4, a), polar(c, 60, a), polar(c, 110, a), polar(c, 160, a)], page ? "#c9b697" : "#2c050b", 0.6);
-    }
-    b.area("-186,62 -140,58 -104,64 | -104,92 -186,92", "#4a0a14");
-    num(b, -128, 4, 40, CREAM, [["#2c050b", 2.6], ["#a81c2f", 1.2]], { slant: 12 });
+    b.base({ v: [[-50, "#2a0309"], [-8, "#6e0f1c"], [40, "#97182a"], [90, "#5c0d19"]] });
+    /* A hand of pages, fanned. */
+    const c: Pt = [-110, -46];
+    const page = (a: number, fill: string) => {
+      const s = Math.sin(a * 0.017453);
+      const k = Math.cos(a * 0.017453);
+      const p = ([x, y]: Pt): Pt => [x * k + y * s, y * k - x * s];
+      b.area(flat(c, ([[-15, 10], [15, 10], [15, 52], [6, 61], [-15, 61]] as Pt[]).map(p)), fill, [["#2a0309", 1]]);
+      b.area(flat(c, ([[6, 61], [6, 52], [15, 52]] as Pt[]).map(p)), "#c9a98a", [["#2a0309", 0.6]]);
+      for (const y of [48, 42.5, 37]) b.area(flat(c, ([[-11, y], [y > 45 ? 2 : 11, y], [y > 45 ? 2 : 11, y - 1.8], [-11, y - 1.8]] as Pt[]).map(p)), "rgb(42 3 9 / 0.28)");
+    };
+    page(-74, "#a81c2f");
+    page(-50, "#c9655f");
+    page(-26, "#e8c3a6");
+    page(46, "#a81c2f");
+    page(23, "#e8c3a6");
+    page(-2, CREAM);
+    num(b, -110.5, -21, 21, "#97182a", [], { slant: 6, turn: -2 });
     b.crown("0,58 | 22,40 30,6 24,-34 10,-58 | -10,-58 -24,-34 -30,6 -22,40 0,58", CREAM, [["#2c050b", 1.2]]);
     for (const x of [-18, -9, 0, 9, 18]) b.crown([[x * 0.6, 50], [x * 0.6 + 1, 50], [x + 1, 6], [x * 0.8 + 1, -50], [x * 0.8, -50], [x, 6]], "#d8c5a6");
     b.mark(0, 60, 14, MARK.pages("#7e1422"));
     b.strip(CREAM, [["#2c050b", 0.8]]);
     sign(b, "PDF TOOLS", "#7e1422", { size: 5.2 });
-    b.area("0,-28 -20,-29 -40,-34 | -46,-60 0,-60", CREAM, [["#2c050b", 1]], "whole");
+    b.area("0,-28 -20,-29 -38,-35 | -44,-60 0,-60", CREAM, [["#2c050b", 1]], "whole");
     b.text("PDF Tools", 0, -38, 4.6, "#7e1422", mona(800));
     b.mark(180, 12, 24, MARK.pages(CREAM));
     b.text("NOTHING UPLOADED", 180, -18, 3, CREAM, { track: 0.1 });
@@ -373,7 +377,7 @@ const pdfTools: Art = {
 
 /* Voxel camouflage: a landscape kept in blocks, one commit at a time. */
 const gitops: Art = {
-  paint: { visor: ["#060806", "#e0741c"], flip: "#d7ff8a", sheen: 0.3, strip: 0.45 },
+  paint: { visor: ["#060806", "#e0741c"], flip: "#9dff3c", sheen: 0.3, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#0b1a0c"], [90, "#12300f"]] });
     const r = dice(23);
@@ -410,7 +414,7 @@ const gitops: Art = {
 
 /* Hot pink, acid yellow: a study guide, melting. */
 const brainrot: Art = {
-  paint: { visor: ["#0b0312", "#16c8d8"], flip: "#7df4ff", sheen: 0.4, strip: 0.45 },
+  paint: { visor: ["#0b0312", "#16c8d8"], flip: "#3fe6ff", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#5c0050"], [-12, "#d3007f"], [40, "#ff2fa8"], [90, "#ff5cbb"]] });
     const c: Pt = [-150, -14];
@@ -449,7 +453,7 @@ const brainrot: Art = {
 /* Black, five lines: one request, sent five ways. */
 const FIVE = ["#ff4d5e", "#ffb020", "#2fd27a", "#22b8ff", "#a06bff"];
 const multiAi: Art = {
-  paint: { visor: ["#050507", "#4a56d8"], flip: "#8a93ff", sheen: 0.3, strip: 0.45 },
+  paint: { visor: ["#050507", "#4a56d8"], flip: "#6a74ff", sheen: 0.3, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#020203"], [20, "#131318"], [70, "#202028"], [90, "#101014"]] });
     FIVE.forEach((c, i) => {
@@ -481,14 +485,14 @@ const multiAi: Art = {
 
 /* Electric cobalt: the bolt. */
 const azureTrigger: Art = {
-  paint: { visor: ["#05060c", "#ffc21a"], flip: "#5fd8ff", sheen: 0.5, strip: 0.45 },
+  paint: { visor: ["#05060c", "#ffc21a"], flip: "#3fc4ff", sheen: 0.5, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#02062e"], [-10, "#0a22c8"], [36, "#1f4dff"], [70, "#0a22c8"], [90, "#071583"]] });
     for (let i = 0; i < 9; i++) b.sweep(`-186,${40 - i * 9} -130,${30 - i * 8} -70,${8 - i * 5}`, [0.4, 1.1, 0.1], "rgb(95 216 255 / 0.35)");
     const bolt = "-176,66 -136,60 | -120,26 | -100,30 | -84,0 | -70,2 | -44,-42 | -88,-9 | -104,-13 | -124,11 | -146,5 | -176,66";
     b.area(bolt, "#ffd21f", [["#02062e", 3], ["#5fd8ff", 1.9], [K, 1]]);
     b.area("-166,64 -145,60 | -126,19 | -104,24 | -90,-5 | -76,-2 | -56,-28 | -88,-3.5 | -106,-7 | -126,17 | -148,12 | -166,64", "#fff2a8");
-    num(b, -127, -19, 25, WHITE, [["#02062e", 1.8]], { slant: 14 });
+    num(b, -116, -25, 23, WHITE, [["#02062e", 1.8]], { slant: 14 });
     b.crown("-4,56 | 16,18 | 4,18 | 14,-24 | -14,16 | -2,16 | -16,56", "#ffd21f", [["#02062e", 1.4], ["#5fd8ff", 0.8]]);
     b.strip("#ffd21f", [["#02062e", 0.8]]);
     sign(b, "TRIGGER", "#02062e", { size: 5.8 });
@@ -501,7 +505,7 @@ const azureTrigger: Art = {
 
 /* British racing green: a shelf of everything, no signal needed. */
 const offlineRag: Art = {
-  paint: { visor: ["#050806", "#8a6a24"], flip: "#e6c568", sheen: 0.35, strip: 0.45 },
+  paint: { visor: ["#050806", "#8a6a24"], flip: "#e6b848", sheen: 0.35, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#04150d"], [10, "#0b3d27"], [50, "#14573a"], [90, "#0a3322"]] });
     const r = dice(1907);
@@ -520,7 +524,7 @@ const offlineRag: Art = {
     }
     b.line("-190,26 -140,24 -100,25 -62,27", "#c9a24a", 0.9);
     b.line("-190,50 -140,51 -100,50 -50,44", "#c9a24a", 0.9);
-    num(b, -108, 37.4, 17, "#e6c568", [["#04150d", 1.2]], { slant: 0, ...mona(800), track: 0.06 });
+    num(b, -104, 37.6, 18, "#e6c568", [["#04150d", 1.2]], { slant: 0, ...mona(850), track: 0.06 });
     b.mark(-146, 38, 14, MARK.book("#e6c568"));
     const o = (q: number) => Array.from({ length: 64 }, (_, j): Pt => [q * Math.sin(j * 0.09817), q * Math.cos(j * 0.09817)]);
     b.crown(o(26), "#c9a24a");
@@ -537,14 +541,13 @@ const offlineRag: Art = {
 
 /* Sunflower and black: press play. */
 const simpleActions: Art = {
-  paint: { visor: ["#0a0903", "#9a7400"], flip: "#fff2b0", sheen: 0.3, strip: 0.45 },
+  paint: { visor: ["#0a0903", "#9a7400"], flip: "#ffb300", sheen: 0.3, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#c07f00"], [-14, "#f5b400"], [34, "#ffcc14"], [90, "#ffdc55"]] });
     const go = (t: number, w: number, h: number): Loop => [[t, h], [t + w, 0], [t, -h]];
     for (const [t, w, h] of [[-188, 46, 48], [-178, 46, 48]]) b.line([[t, h], [t + w, 0], [t, -h]], K, 3.2);
-    b.area(go(-158, 90, 44), K, [[WHITE, 2.4], [K, 1.2]]);
-    num(b, -134, 0, 23, "#ffcc14", [], { slant: 10 });
-    b.area(go(-92, 16, 8), "#ffcc14");
+    b.area(go(-152, 90, 48), K, [[WHITE, 2.4], [K, 1.2]]);
+    num(b, -123, 0, 29, "#ffcc14", [], { slant: 10 });
     for (let y = -42; y < 40; y += 14) for (let x = -35 + (Math.round((y + 42) / 14) % 2) * 7; x < 36; x += 14) if (Math.hypot(x, y) < 40) b.crown([[x - 4.6, y - 4], [x + 4.6, y - 4], [x, y + 5]], K);
     b.strip(K, [[WHITE, 0.9]]);
     sign(b, "ACTIONS", "#ffcc14", { size: 5.8 });
@@ -557,7 +560,7 @@ const simpleActions: Art = {
 
 /* Bronze: crates, stacked square. */
 const wix: Art = {
-  paint: { visor: ["#080504", "#14a3a0"], flip: "#ffcf94", sheen: 0.5, strip: 0.45 },
+  paint: { visor: ["#080504", "#14a3a0"], flip: "#ffac5a", sheen: 0.5, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#1f0d04"], [-14, "#6e3814"], [20, "#b87236"], [48, "#e2a765"], [70, "#8c4f20"], [90, "#5a2d10"]] });
     const crate = (c: Pt, u: number, k: [string, string, string], e: Edges) => {
@@ -570,6 +573,10 @@ const wix: Art = {
     const warm: [string, string, string] = ["#f0c084", "#9a5a26", "#5a2d10"];
     const cool: [string, string, string] = ["#7ff0e6", "#1fb3ac", "#0c6a6b"];
     for (const [x, y, k] of [[-178, -24, warm], [-178, 14, warm], [-161, -6, cool], [-161, 34, warm], [-150, -34, warm], [-144, 14, warm]] as [number, number, typeof warm][]) crate([x, y], 11.6, k, [[K, 0.6]]);
+    /* A run of tape. */
+    const tape = pts("-188,-34 -140,-30 -100,-10 -70,20 -50,52");
+    b.sweep(tape, [12, 12, 12, 12], "#1fb3ac", [["#7ff0e6", 1], [K, 0.6]]);
+    for (let i = 3; i < tape.length - 4; i += 5) b.mark(tape[i][0], tape[i][1], 7, MARK.play("#0c4d4d"), { turn: -(Math.atan2(tape[i + 1][1] - tape[i - 1][1], tape[i + 1][0] - tape[i - 1][0]) * 180) / Math.PI });
     crate([-106, -4], 31, warm, [[K, 1]]);
     b.area(flat([-106, -4], [[-26.8, 15.5], [0, 0], [0, -2.4], [-26.8, 13.1]]), "rgb(255 235 205 / 0.5)");
     b.text("78", -119.5, -11.5, 19, CREAM, { turn: 28, slant: -2, wide: 0.82, side: "near" });
@@ -590,7 +597,7 @@ const wix: Art = {
 
 /* Raspberry: drupelets below, the leaf on top. */
 const piTools: Art = {
-  paint: { visor: ["#0a0406", "#2f8f3f"], flip: "#ffb3cd", sheen: 0.45, strip: 0.45 },
+  paint: { visor: ["#0a0406", "#2f8f3f"], flip: "#ff5a96", sheen: 0.45, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#3d0418"], [-10, "#a90c43"], [36, "#e8245f"], [90, "#c3134f"]] });
     for (let j = 0; j < 8; j++)
@@ -606,7 +613,7 @@ const piTools: Art = {
     num(b, -92, 6, 32, WHITE, [["#3d0418", 2.6], ["#3fae3f", 1.4]]);
     for (let i = 0; i < 5; i++) {
       const a = i * 1.2566 + 0.628;
-      const leaf = pts("0,2 13,20 12,36 0,56 | 0,56 -12,36 -13,20 0,2").map(([x, y]): Pt => [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]);
+      const leaf = pts("0,2 14,22 13,42 0,66 | 0,66 -13,42 -14,22 0,2").map(([x, y]): Pt => [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]);
       b.crown(leaf, i % 2 ? "#2f9a3a" : "#3fb54a", [["#0d3a14", 1.1]]);
       const vein = [[-0.5, 4], [0.5, 4], [0.3, 46], [-0.3, 46]].map(([x, y]): Pt => [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]);
       b.crown(vein, "#0d3a14");
@@ -615,7 +622,6 @@ const piTools: Art = {
     b.strip("#2f9a3a", [[WHITE, 0.9]]);
     sign(b, "PI IMAGE TOOLS", WHITE, { size: 4.2 });
     b.mark(0, -35, 15, MARK.card(WHITE));
-    b.text("Pi Image Tools", -56, -40, 3.4, WHITE, mona(800));
     b.mark(180, 14, 24, MARK.card(WHITE));
     b.text("PI IMAGE TOOLS", 180, -14, 3.6, WHITE);
   },
@@ -623,7 +629,7 @@ const piTools: Art = {
 
 /* Chrome: a flask, half full. The number is half under. */
 const matterLab: Art = {
-  paint: { visor: ["#060607", "#ff7a2a"], flip: "#dff0ff", sheen: 0.25, strip: 0.45 },
+  paint: { visor: ["#060607", "#ff7a2a"], flip: "#7fc4ff", sheen: 0.25, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-44, "#2f363d"], [-16, "#b7c1ca"], [6, "#eef3f7"], [9, "#56616c"], [26, "#aab5bf"], [48, "#f3f7fa"], [66, "#8c98a4"], [90, "#e6ecf1"]] });
     num(b, -108, 2, 38, "#1d2329", [], { slant: 8 });
@@ -633,7 +639,7 @@ const matterLab: Art = {
     b.line(wave.map(([t, f]): Pt => [t, f - 1.6]), "#ffd98a", 1.2, "near");
     /* The number again, only below the surface. */
     const r = dice(3);
-    num(b, -108, 2, 38, "rgb(255 255 255 / 0.94)", [], { slant: 8, under: wave } as Opts);
+    num(b, -108, 2, 38, "rgb(255 255 255 / 0.94)", [], { slant: 8, clip: [...wave, [190, -66], [-190, -66]] });
     for (let i = 0; i < 34; i++) b.area(disc([-176 + 150 * r(), -44 + 34 * r()], 0.7 + 1.9 * r(), 18), "rgb(255 235 190 / 0.65)");
     for (let i = 0; i < 8; i++) b.area([[-176, 8 + i * 5], [-176 + (i % 2 ? 6 : 10), 8 + i * 5], [-176 + (i % 2 ? 6 : 10), 8.9 + i * 5], [-176, 8.9 + i * 5]], "#1d2329");
     const hex = (x: number, y: number) => Array.from({ length: 6 }, (_, i): Pt => [x + 11 * Math.sin(i * 1.0472), y + 11 * Math.cos(i * 1.0472)]);
@@ -651,7 +657,7 @@ const matterLab: Art = {
 
 /* Tangerine: switched off, switched on, carrying on. */
 const imgAuto: Art = {
-  paint: { visor: ["#080504", "#f07818"], flip: "#ffd9a0", sheen: 0.4, strip: 0.45 },
+  paint: { visor: ["#080504", "#f07818"], flip: "#ff9a2a", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#7a2200"], [-10, "#f05a00"], [36, "#ff8a1f"], [90, "#ff7a0a"]] });
     [[22, 64], [8, 78], [-6, 70], [-20, 52]].forEach(([f, len], i) => {
@@ -675,7 +681,7 @@ const imgAuto: Art = {
 
 /* Mint and aubergine: everything, squeezed to the middle. */
 const piShrink: Art = {
-  paint: { visor: ["#0a0510", "#3fc7a4"], flip: "#d9fff2", sheen: 0.35, strip: 0.45 },
+  paint: { visor: ["#0a0510", "#3fc7a4"], flip: "#3fffc8", sheen: 0.35, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#136b5b"], [0, "#3fcfae"], [50, "#8df0d6"], [90, "#5fe0c2"]] });
     const c: Pt = [-106, -1];
@@ -698,7 +704,7 @@ const piShrink: Art = {
 
 /* Sunset in a lens: eight blades and a strip of film. */
 const photoBrowser: Art = {
-  paint: { visor: ["#0c0510", "#ff6f61"], flip: "#ff9ad0", sheen: 0.4, strip: 0.45 },
+  paint: { visor: ["#0c0510", "#ff6f61"], flip: "#ff5ab0", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ h: [[0, "#ffb35a"], [40, "#ff7b5c"], [76, "#e0386f"], [112, "#8f1f7d"], [150, "#3e1260"], [180, "#1f0a3d"]] });
     const c: Pt = [-106, -1];
@@ -728,34 +734,36 @@ const photoBrowser: Art = {
 
 /* Electric cyan: the sweep from 512 B to 64 MB, and the red line. */
 const ddBench: Art = {
-  paint: { visor: ["#04070a", "#19b9df"], flip: "#eafcff", sheen: 0.35, strip: 0.45 },
+  paint: { visor: ["#04070a", "#22d6ff"], flip: "#4fe6ff", sheen: 0.4, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#013a52"], [-8, "#00a5d4"], [36, "#22d6ff"], [90, "#00b4e2"]] });
-    const c: Pt = [-118, -22];
-    b.area(wedge(c, 0, 74, -100, 100), "#06090c", [[WHITE, 1.2], [K, 0.8]]);
-    for (let i = 0; i < 18; i++) {
-      const a = -84 + i * 9.4;
-      b.area(wedge(c, 30, 36 + i * 1.9, a, a + 6.4), i > 13 ? "#ff2c3f" : i > 11 ? "#ffd21f" : "#22d6ff");
+    const c: Pt = [-106, -12];
+    b.area(disc(c, 42), "#06090c", [[WHITE, 1.6], [K, 0.8]]);
+    for (let i = 0; i < 17; i++) {
+      const a = -126 + i * 13.6;
+      b.area(wedge(c, 25.5, 28.5 + i * 0.66, a, a + 9.6), i > 13 ? "#ff2c3f" : i > 11 ? "#ffd21f" : "#22d6ff");
     }
-    b.area([polar(c, 4, -50), polar(c, 66, 41), polar(c, 4, 130)], WHITE, [[K, 0.6]]);
-    b.area(disc(c, 6), WHITE, [[K, 0.8]]);
+    b.area([polar(c, 6, -44), polar(c, 34, 52), polar(c, 6, 148)], WHITE, [[K, 0.6]]);
+    b.area(disc(c, 7), WHITE, [[K, 0.8]]);
+    b.area(disc(c, 3), "#ff2c3f");
     /* The number, on a segment display. */
     const seg = (t: number, f: number, on: string) => {
-      const v = (x: number, y: number): Loop => [[0, 0], [1.5, -1.3], [1.5, -6.7], [0, -8], [-1.5, -6.7], [-1.5, -1.3]].map(([p, q]): Pt => [t + x + p - (y + q) * -0.16, f + y + q]);
-      const h = (x: number, y: number): Loop => [[0, 0], [1.4, 1.5], [6.6, 1.5], [8, 0], [6.6, -1.5], [1.4, -1.5]].map(([p, q]): Pt => [t + x + p - (y + q) * -0.16, f + y + q]);
+      const v = (x: number, y: number): Loop => [[0, 0], [1.7, -1.3], [1.7, -6.7], [0, -8], [-1.7, -6.7], [-1.7, -1.3]].map(([p, q]): Pt => [t + x + p - (y + q) * -0.16, f + y + q]);
+      const h = (x: number, y: number): Loop => [[0, 0], [1.6, 1.7], [6.4, 1.7], [8, 0], [6.4, -1.7], [1.6, -1.7]].map(([p, q]): Pt => [t + x + p - (y + q) * -0.16, f + y + q]);
       const all: Record<string, Loop> = { a: h(0, 8.8), b: v(8.6, 8.4), c: v(8.6, -0.4), d: h(0, -8.8), e: v(-0.6, -0.4), f: v(-0.6, 8.4), g: h(0, 0) };
-      for (const [k, l] of Object.entries(all)) b.area(l, on.includes(k) ? "#22d6ff" : "#0f1a20");
+      for (const [k, l] of Object.entries(all)) b.area(l, on.includes(k) ? "#8ff0ff" : "#12222a");
     };
-    b.area("-74,-13 -47,-13 | -44,-38 -74,-38", "#06090c", [[WHITE, 0.9]]);
-    seg(-72, -25.5, "abc");
-    seg(-58.5, -25.5, "abcdefg");
-    let y = -50;
-    for (let s = 2; y < 46; s *= 1.32) {
-      for (let x = 0; x < 60; x += s * 2) {
+    b.area("-121,-22 -91,-22 | -91,-46 -121,-46", "#0b1318", [["#22d6ff", 0.9]]);
+    seg(-118.5, -34, "abc");
+    seg(-104, -34, "abcdefg");
+    /* Blocks, twice the size each row. */
+    let y = -46;
+    for (let s = 2.2; y < 40; s *= 1.42) {
+      for (let x = 0; x < 30; x += s * 2) {
         b.crown([[x, y], [x + s, y], [x + s, y + s], [x, y + s]], "#06090c");
-        b.crown([[-x, y], [-x - s, y], [-x - s, y + s], [-x, y + s]].map(([p, q]): Pt => [p - s, q]), "#06090c");
+        b.crown([[-x - 2 * s, y], [-x - s, y], [-x - s, y + s], [-x - 2 * s, y + s]], "#06090c");
       }
-      y += s * 1.18;
+      y += s * 1.16;
     }
     b.strip("#06090c", [[WHITE, 0.9]]);
     sign(b, "DD BENCH", "#22d6ff", { size: 5.4 });

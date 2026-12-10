@@ -56,6 +56,8 @@ export type TextStyle = {
   max?: number;
   icon?: Ink[];
   plate?: [string, number, number, number];
+  /** Only inside this shape (never mirrored). */
+  clip?: Loop;
 };
 
 /* ------------------------------------------------------------- geometry */
@@ -248,6 +250,14 @@ export function canvasChart(kind: "wall" | "cap", k: number): Chart & { canvas: 
     ctx.scale((m.size / 100) * m.wide, m.size / 100);
   };
   const seen = (f: number, size: number) => (kind === "wall" ? f - size < WALL.top : f + size > 90 - CAP);
+  const shape = (loops: Loop[]) => {
+    const p = new Path2D();
+    for (const loop of loops) {
+      loop.forEach(([t, f], i) => (i ? p.lineTo(...to(t, f)) : p.moveTo(...to(t, f))));
+      p.closePath();
+    }
+    return p;
+  };
   const ink = (inks: Ink[]) => {
     for (const i of inks) {
       const p = new Path2D(i.d);
@@ -299,11 +309,7 @@ export function canvasChart(kind: "wall" | "cap", k: number): Chart & { canvas: 
     cap: kind === "cap",
     fill(loops, paint, edges = []) {
       for (const [c, w] of edges) for (const loop of loops) pen(loop, c, 2 * w);
-      const p = new Path2D();
-      for (const loop of loops) {
-        loop.forEach(([t, f], i) => (i ? p.lineTo(...to(t, f)) : p.moveTo(...to(t, f))));
-        p.closePath();
-      }
+      const p = shape(loops);
       each(() => {
         ctx.fillStyle = tone(paint);
         ctx.fill(p, "evenodd");
@@ -326,6 +332,7 @@ export function canvasChart(kind: "wall" | "cap", k: number): Chart & { canvas: 
       const parts = text.split("*");
       each(() => {
         ctx.save();
+        if (o.clip) ctx.clip(shape([o.clip]));
         frame(m);
         /* Set by cap height: both faces' capitals are about 0.7 em. */
         const px = 100 / 0.7;
@@ -435,7 +442,7 @@ export class Brush {
   }
   /** The strip across the top of the visor (HelmetPaint.strip cuts it). */
   strip(p: Paint, edges?: Edges) {
-    this.area("0,25.8 -25,23.5 -49,21.8 -61,17.2 | -68,6 -40,6 0,6", p, edges, "whole");
+    this.area("0,26 -22,26 -34.5,24.9 -45.4,22.7 -53.6,20 -60,16.6 | -63,12.6 -61,8 -40,7 0,7", p, edges, "whole");
   }
   /** The visor's pivot: a machined disc where it meets the shell. */
   pivot(t = -70, f = 1, rim = "#b9bec6", hub = "#24262b") {

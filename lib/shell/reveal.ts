@@ -18,9 +18,6 @@ export const REVEAL = {
       chin still opens the visor and the shell's curve above it. */
   visorPull: 0.5,
   visorY: 0.39,
-  /** The ink outline outside the circle: a faint ghost of the helmet, so
-      the head reads as wearing one before the pointer finds it. */
-  ghost: 0.08,
   edge: 24,
   /** Fraction of the remaining distance covered per frame. */
   damping: 0.15,

@@ -59,7 +59,9 @@ const faceZ = (x: number, y: number) => {
 /* ------------------------------------------------------------- noise */
 
 /** Red: dust. Green: hairline scratches. Blue: cloud. Alpha: static. */
+let noise: DataTexture | null = null;
 function noiseTexture() {
+  if (noise) return noise;
   const S = 256;
   let seed = 78;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -120,7 +122,7 @@ function noiseTexture() {
   t.minFilter = LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.needsUpdate = true;
-  return t;
+  return (noise = t);
 }
 
 /* ------------------------------------------------------------ uniforms */
@@ -256,6 +258,9 @@ vec3 film(float t) {
 const GLASS = /* glsl */ `
 uniform vec4 uBox;
 uniform float uSweep;
+float keyAt() {
+  return (gl_FragCoord.x - uBox.x) / uBox.z + 0.22 * ((gl_FragCoord.y - uBox.y) / uBox.w - 0.5) - uSweep;
+}
 vec3 glass(vec3 P, vec3 N, vec3 E, vec3 env) {
   float nv = clamp(dot(N, E), 0.0, 1.0);
   float edge = pow(1.0 - nv, 3.0);
@@ -266,7 +271,7 @@ vec3 glass(vec3 P, vec3 N, vec3 E, vec3 env) {
   float brow = smoothstep(-0.10, 0.16, P.y - ${f(VISOR_AIM)});
   c += ir * (0.016 + 0.30 * edge + 0.085 * brow * brow);
   /* The key light crossing: a tall softbox with a hard leading edge. */
-  float x = (gl_FragCoord.x - uBox.x) / uBox.z + 0.22 * ((gl_FragCoord.y - uBox.y) / uBox.w - 0.5) + N.x * 0.07 - uSweep;
+  float x = keyAt() + N.x * 0.07;
   float key = smoothstep(-0.085, -0.03, x) * (1.0 - smoothstep(0.0, 0.006, x)) + 0.4 * exp(-pow((x + 0.15) / 0.02, 2.0));
   c += vec3(0.9, 0.93, 1.0) * key * 0.55;
   /* Dust and wipe marks, where there is light to show them. */
@@ -475,7 +480,7 @@ void main() {
       c += exp(-at3 * at3) * vec3(0.55, 0.6, 0.66) * above * uClear / (1.0 + plate.y * 7.0);
     }
     float w = fwidth(r) + 0.001;
-    inside = t0 < 0.0 ? 0.0 : t0 > 0.0 ? (1.0 - smoothstep(0.95 - w, 0.95 + w, r)) * (1.0 - smoothstep(-0.05, -0.03, top)) : 1.0;
+    inside = t0 < 0.0 ? 0.0 : t0 > 0.0 ? (1.0 - smoothstep(0.985 - w, 0.985 + w, r)) * (1.0 - smoothstep(-0.035, -0.03, top)) : 1.0;
     inside *= smoothstep(0.0, 0.12, uClear);
   }
 
@@ -491,8 +496,8 @@ void main() {
   /* The cockpit: the halo out of focus overhead, then the wheel. */
   if (uCockpit > 0.002) {
     vec2 h = vec2(p.x, p.y + 0.30 * (1.0 - uLand) - 0.5 * (1.0 - uCockpit));
-    float arch = abs(length(vec2(h.x / 2.3, (h.y - 0.10) / 0.70)) - 1.0) * 0.70 - 0.040;
-    float post = box(h - vec2(0.0, 0.42), vec2(0.020 + 0.016 * clamp(0.8 - h.y, 0.0, 1.0), 0.36), 0.02);
+    float arch = abs(length(vec2(h.x / 2.3, (h.y - 0.10) / 0.70)) - 1.0) * 0.70 - 0.040 + 2.0 * smoothstep(0.3, -0.1, h.y);
+    float post = box(h - vec2(0.0, 0.0), vec2(0.020 + 0.022 * clamp(0.8 - h.y, 0.0, 1.6), 0.78), 0.02);
     float halo = meld(arch, post, 0.06);
     float ha = (1.0 - smoothstep(-0.016, 0.020, halo)) * uCockpit;
     float lit = smoothstep(-0.040, 0.0, arch) * smoothstep(0.30, 0.75, h.y);
@@ -577,7 +582,8 @@ function patchGeometry() {
     for (let i = 0; i <= X; i++) {
       const x = V.x + half * ((2 * i) / X - 1);
       const y = V.y + v * V.ry;
-      pos.push(x, y, faceZ(x, y) + 0.014);
+      const r = Math.cbrt((Math.abs(x - V.x) / V.rx) ** 3 + Math.abs(v) ** 3);
+      pos.push(x, y, faceZ(x, y) + 0.014 - 0.01 * r ** 6);
       if (i < X && j < Y) {
         const a = j * (X + 1) + i;
         index.push(a, a + 1, a + X + 2, a, a + X + 2, a + X + 1);
@@ -609,10 +615,10 @@ export function buildVisor(uniforms: VisorUniforms) {
 }
 export type Visor = ReturnType<typeof buildVisor>;
 
-export function disposeVisor(v: Visor, uniforms: VisorUniforms) {
+/** The noise stays: the next rig (a change of 3D tier) uses it again. */
+export function disposeVisor(v: Visor) {
   for (const m of [v.glass, v.quad]) {
     m.geometry.dispose();
     m.material.dispose();
   }
-  uniforms.uNoise.value.dispose();
 }

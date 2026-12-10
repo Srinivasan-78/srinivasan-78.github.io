@@ -6,14 +6,14 @@
    red marks, so the lights are off-white when lit and a charcoal tint of
    the same colour when dark.
 
-   Motion: one event, CSS only. The lights come on left to right as the
-   dive scrolls on past the visor (the pinned section's own view timeline,
+   Motion: the camera lands on this (DeepDive moves .wheel up into place as
+   the visor dive ends), a scan line draws the display on, then the lights
+   come on left to right as the section scrolls on (its own view timeline,
    --dive-run), the sector minis light with each group of five, and the
    DRS tag opens once the bar is full. Every animation holds the dark
    state and lets go at its point in the scroll, so the resting style is
    the final one: reduced motion, no scroll timelines and no JavaScript
-   all show the bar lit and DRS open. The odometer roll and the --dive
-   reveal on .dive__hud are untouched. */
+   all show the display on, the bar lit and DRS open. */
 
 .wheel {
   display: grid;
@@ -22,10 +22,39 @@
   max-width: 100%;
   margin-inline: auto;
   padding: var(--s-6) var(--s-8) var(--s-8);
+  position: relative;
   border-radius: var(--r-panel);
-  background: color-mix(in oklch, var(--text) 3%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
+  /* A display, not a card: near black, with the sky on its glass. */
+  background:
+    linear-gradient(115deg, rgb(245 245 244 / 0.07), transparent 34%),
+    var(--graphite-deep);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 var(--s-6) var(--s-16) rgb(var(--shadow) / 0.6);
   font-variant-numeric: tabular-nums;
+}
+/* The boot: a cover in the display's own black, lifted by the scan line. */
+.wheel__boot {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.wheel__cover,
+.wheel__scan {
+  position: absolute;
+  inset: 0;
+}
+.wheel__cover {
+  background: var(--graphite-deep);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+.wheel__scan {
+  border-top: 2px solid var(--text);
+  background: linear-gradient(rgb(245 245 244 / 0.16), transparent 22%);
+  opacity: 0;
 }
 @supports (corner-shape: squircle) {
   .wheel {
@@ -158,12 +187,10 @@
     margin-inline-end: var(--s-1);
   }
 }
-/* The pinned HUD (home.css .dive.is-live .dive__hud) keeps the section's
-   tall --section-y padding; with the bezel that pushes the second row of
-   figures off a 900 px screen. Clear the nav, then a step under. Higher
-   specificity than the home.css rule, which stays as it is. */
+/* The pinned HUD stands low in the frame, as a wheel does: the road and
+   the halo are above it. Higher specificity than the home.css rule. */
 section.dive.is-live .dive__hud {
-  padding-block: calc(var(--nav-h) + var(--s-4)) var(--s-12);
+  padding-block: calc(var(--nav-h) + 13svh) var(--s-12);
 }
 
 /* --- Scroll-linked lighting --- */
@@ -205,10 +232,10 @@ section.dive.is-live .dive__hud {
       animation-name: hud-shut;
       animation-range: entry 0% cover 45%;
     }
-    /* Pinned: the visor opens at 52% of the section's scroll (DeepDive),
-       the lights run from 56% to 77%, a sector per five, and DRS opens
-       at 80%. contain 0% to 100% is DeepDive's own trigger, top top to
-       bottom bottom. */
+    /* Pinned: the display is on by 89% of the section's scroll
+       (lib/hero/visorTrack.ts), the lights run from 84% to 94%, a sector
+       per five, and DRS opens at 95%. contain 0% to 100% is DeepDive's
+       own trigger, top top to bottom bottom. */
     .dive.is-live {
       view-timeline: --dive-run block;
     }
@@ -218,13 +245,13 @@ section.dive.is-live .dive__hud {
       animation-timeline: --dive-run;
     }
     .dive.is-live .wheel__led {
-      animation-range: contain 0% contain calc(56% + var(--i) * 1.5%);
+      animation-range: contain 0% contain calc(84% + var(--i) * 0.7%);
     }
     .dive.is-live .wheel__sector::after {
-      animation-range: contain 0% contain calc(62% + var(--s) * 7.5%);
+      animation-range: contain 0% contain calc(86.8% + var(--s) * 3.5%);
     }
     .dive.is-live .wheel__drs::before {
-      animation-range: contain 0% contain 80%;
+      animation-range: contain 0% contain 95%;
     }
   }
 }

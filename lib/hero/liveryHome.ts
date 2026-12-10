@@ -25,7 +25,7 @@ const PAGE: Ink[] = [{ d: "M-36-50H14L38-24V50H-36ZM-18-4H20V6H-18ZM-18 18H20V28
 const CLOUD: Ink[] = [{ d: "M-30 34a28 28 0 0 1-2-56a36 36 0 0 1 68 2a27 27 0 0 1-2 54Z", fill: WHITE }];
 
 export const HOME_LIVERY: Art = {
-  paint: { visor: ["#06080c", "#1b4266"], flip: "#2f86d8", sheen: 0.55, strip: 0.45 },
+  paint: { visor: ["#05070b", "#3f9fe6"], flip: "#2f86d8", sheen: 1, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#04070e"], [-18, "#0a1830"], [30, "#12294f"], [90, "#0d1f40"]] });
     b.area(rays([0, 4], 30, 160, 26, 0.5, 3), "rgb(60 130 210 / 0.1)", [], "near");

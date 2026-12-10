@@ -47,15 +47,19 @@ export const SPOTS_OUT = { off: 0.365, on: 0.35 } as const;
 /** Where the display is far enough up for the figures to roll. */
 export const FIGURES = { on: 0.8, off: 0.6 } as const;
 
+/** The key light's place across the helmet's box, 0 to 1 edge to edge:
+    nowhere near it, and wholly past it. */
+export const SWEEP = { off: -0.35, past: 1.25 } as const;
+
 const CUES = {
-  /** The key light's place across the helmet, −0.2 (off left) → 1.4 (past it). */
-  sweep: [[0.385, -0.35], [0.545, 1.45]],
+  /** The key light crossing. */
+  sweep: [[0.385, SWEEP.off], [0.53, 1.3], [0.6, 3.2]],
   /** Start lights showing in the reflection, 0 → 5. */
   lamps: [[0.41, 0], [0.53, 5]],
   /** The tinted glass clears. */
   clear: [[0.545, 0], [0.625, 1]],
   /** The reflection comes into focus. */
-  focus: [[0.4, 0], [0.56, 1]],
+  focus: [[0.36, 0.3], [0.56, 1]],
   /** Metres run down the straight: creeps in the reflection, then runs. */
   travel: [[0, 0], [0.36, 5], [0.56, 11], [0.72, 48], [0.84, 60], [1, 66]],
   /** Lamps smear into lines, and the edges stretch. */
@@ -76,14 +80,24 @@ const CUES = {
 type Cue = keyof typeof CUES;
 const tracks = Object.entries(CUES).map(([k, p]) => [k as Cue, spline(p)] as const);
 
-export type VisorPose = Record<Cue, number> & { at: number; live: boolean };
+/** Every cue, and the two camera moves the helmet's own pose (lib/shell/
+    head.ts) does not carry: the nod and the dolly (theatre.ts). */
+export type VisorPose = Record<Cue, number> & { at: number; live: boolean; pitch: number; reach: number };
 
 /** The dive now. `live` is false until the section drives it (reduced
     motion, or no script yet), when the visor is glass and nothing moves. */
-export const visorPose: VisorPose = { ...(Object.fromEntries(tracks.map(([k, f]) => [k, f(0)])) as Record<Cue, number>), at: 0, live: false };
+export const visorPose: VisorPose = {
+  ...(Object.fromEntries(tracks.map(([k, f]) => [k, f(0)])) as Record<Cue, number>),
+  at: 0,
+  live: false,
+  pitch: 0,
+  reach: 0,
+};
 
-export function setVisor(at: number, live = true) {
+export function setVisor(at: number, camera: { pitch: number; reach: number }, live = true) {
   visorPose.at = at;
   visorPose.live = live;
+  visorPose.pitch = camera.pitch;
+  visorPose.reach = camera.reach;
   for (const [k, f] of tracks) visorPose[k] = f(at);
 }

@@ -4,9 +4,10 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, us
 import Link from "next/link";
 import Icon from "@/components/primitives/Icon";
 import Odometer from "@/components/ui/Odometer";
-import { D, gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
+import { gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { HELMET_34 } from "@/lib/hero/helmet34";
-import { DIVE_LENGTH, diveCameraAt, onDiveCameraEdit } from "@/lib/hero/theatre";
+import { type DiveCamera, DIVE_LENGTH, diveCameraAt, onDiveCameraEdit } from "@/lib/hero/theatre";
+import { FIGURES, setVisor, SPOTS_OUT, visorPose } from "@/lib/hero/visorTrack";
 import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from "@/lib/shell/head";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { getLenis } from "@/lib/shell/scroll";
@@ -20,15 +21,18 @@ import "./hud.css";
       the reveal circle it is a dark silhouette; inside, the livery shows
       (the same persistent reveal as the hero). Seven hotspots, one per
       skill domain, sit above it.
-   2. The visor dive: the view goes through the visor into a HUD whose four
-      stats roll into place.
+   2. The visor dive: the helmet swings to face us as the key light paints
+      its livery in, five red lights come on in the visor, go out, and the
+      camera goes through the glass, past the eye port, and down onto the
+      steering wheel, whose display boots with the four figures on it. All
+      of it is scrubbed: the scroll is the clock, both ways.
 
    3D path: the canvas helmet follows #helmet-anchor (HeadRig, helmet
-   mode); this component drives helmetPose. 2D path: the cel three-quarter
-   view from scripts/helmet-svg.ts (a dark silhouette, the livery inside
-   the press-and-hold circle). The 3D path's camera moves come from the
-   Theatre keyframes (lib/hero/theatre.ts); the 2D path zooms the visor
-   shape over 900 ms.
+   mode); this component drives helmetPose and the visor's cues
+   (lib/hero/visorTrack.ts), and moves the wheel, which the canvas draws
+   itself round. 2D path: the cel three-quarter view from
+   scripts/helmet-svg.ts, then the same beats in layers (DivePort).
+   The camera moves come from the Theatre keyframes (lib/hero/theatre.ts).
 
    Without JavaScript the hotspot cards are native <details>, the HUD is a
    plain block under the helmet, and nothing is sticky. */
@@ -63,6 +67,34 @@ function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt) {
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
+/* The dive's DOM layers, set from the visor's cues each scroll: transforms
+   and opacity only. The wheel rises into the camera and its display boots
+   behind a cover that lifts with the scan line. */
+function diveLayers(el: HTMLElement) {
+  const get = (s: string) => el.querySelector<HTMLElement>(s);
+  const hud = get(".dive__hud");
+  const wheel = get(".wheel");
+  const cover = get(".wheel__cover");
+  const scan = get(".wheel__scan");
+  const all = [hud, wheel, cover, scan];
+  return {
+    show() {
+      const { land, boot } = visorPose;
+      const away = 1 - land;
+      if (hud) hud.style.opacity = Math.min(1, land * 6).toFixed(3);
+      if (wheel) wheel.style.transform = `translate3d(0, ${(away * 46).toFixed(2)}svh, 0) scale(${(1 - 0.54 * away).toFixed(4)})`;
+      if (cover) cover.style.transform = `scaleY(${(1 - boot).toFixed(4)})`;
+      if (scan) {
+        scan.style.transform = `translate3d(0, ${(boot * 100).toFixed(2)}%, 0)`;
+        scan.style.opacity = boot > 0 && boot < 1 ? "1" : "0";
+      }
+    },
+    clear() {
+      for (const l of all) l?.removeAttribute("style");
+    },
+  };
+}
+
 export default function DeepDive({ domains, stats }: Props) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -95,12 +127,14 @@ export default function DeepDive({ domains, stats }: Props) {
       el.classList.add("is-live");
       let dived = false;
       /* The hotspots belong to the resting helmet: once the dive starts
-         (the pull-back before the dolly) they fade out, leave the tab
-         order and close any open card; scrolling back brings them back. */
+         (the wind-up before the swing) they fade out, leave the tab order
+         and close any open card, and the livery's circle goes with them;
+         scrolling back brings them back. */
       let spotsOff = false;
       const toggleSpots = (next: boolean) => {
         if (next === spotsOff) return;
         spotsOff = next;
+        helmetPose.reveal = !next;
         el.toggleAttribute("data-spots-off", next);
         el.querySelectorAll<HTMLElement>(".dive__spots, .dive__chips").forEach((list) => {
           list.inert = next;
@@ -128,61 +162,49 @@ export default function DeepDive({ domains, stats }: Props) {
           setActive(null);
         }
       };
-      /* --dive is tweened on the HUD, its only reader, and registered as
-         non-inherited (home.css): on the section it was inherited by every
-         descendant, so each frame of the 0.9 s dive restyled the whole
-         section (209 elements, 36 ms a frame on the reference phone). */
-      const hud = el.querySelector<HTMLElement>(".dive__hud");
+      /* The display is up: its figures roll, once each time it is reached. */
       const dive = (next: boolean) => {
         if (next === dived) return;
         dived = next;
-        helmetPose.reveal = !next;
         el.toggleAttribute("data-dived", next);
-        /* Any open card was closed by toggleSpots, which always runs first:
-           closing it here too would step history back twice. */
-        if (!hud) return;
-        gsap.killTweensOf(hud);
-        if (next) {
-          gsap.to(hud, {
-            "--dive": 1,
-            duration: D.cineLong,
-            delay: 0.12,
-            ease: "brand-in-out",
-            onComplete: () => {
-              el.dataset.odo = "rolled";
-            },
-          });
-        } else {
-          gsap.to(hud, { "--dive": 0, duration: D.cine, ease: "brand-out" });
-        }
+        if (next) el.dataset.odo = "rolled";
+        else delete el.dataset.odo;
+      };
+      const layers = diveLayers(el);
+      const camera = (c: DiveCamera) => {
+        helmetPose.yaw = c.yaw;
+        helmetPose.zoom = c.zoom;
+        helmetPose.lift = c.lift;
+        setVisor(visorPose.at, c);
+        touchHeadPose();
       };
       const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
         end: "bottom bottom",
         scrub: true,
-        onUpdate: (self) => {
-          /* The camera: scroll → sequence position, linear; the turn, the
-             3% pull-back and the dolly are Theatre keyframes. Then the 2D
-             dive, with a little hysteresis. */
-          Object.assign(helmetPose, diveCameraAt(self.progress * DIVE_LENGTH));
-          touchHeadPose();
-          if (self.progress > 0.505) toggleSpots(true);
-          else if (self.progress < 0.49) toggleSpots(false);
-          if (self.progress > 0.52) dive(true);
-          else if (self.progress < 0.46) dive(false);
-        },
+        onUpdate: (self) => show(self.progress),
+        onRefresh: (self) => show(self.progress),
       });
+      /* Scroll → sequence position, linear: the easing is in the camera's
+         keyframes and the visor's cues. */
+      function show(p: number) {
+        visorPose.at = p;
+        camera(diveCameraAt(p * DIVE_LENGTH));
+        layers.show();
+        if (p > SPOTS_OUT.off) toggleSpots(true);
+        else if (p < SPOTS_OUT.on) toggleSpots(false);
+        if (p > FIGURES.on) dive(true);
+        else if (p < FIGURES.off) dive(false);
+      }
       /* Development: live edits from the Theatre studio. */
-      onDiveCameraEdit((v) => {
-        Object.assign(helmetPose, v);
-        touchHeadPose();
-      });
+      onDiveCameraEdit(camera);
       return () => {
         onDiveCameraEdit(null);
         st.kill();
-        if (hud) gsap.killTweensOf(hud);
+        layers.clear();
         Object.assign(helmetPose, { yaw: 0, zoom: 1, lift: 0, reveal: true });
+        setVisor(0, { pitch: 0, reach: 0 }, false);
         el.classList.remove("is-live");
         el.removeAttribute("data-dived");
         el.removeAttribute("data-spots-off");
@@ -190,7 +212,6 @@ export default function DeepDive({ domains, stats }: Props) {
           list.inert = false;
         });
         delete el.dataset.odo;
-        hud?.style.removeProperty("--dive");
       };
     });
     return () => {
@@ -629,7 +650,7 @@ export default function DeepDive({ domains, stats }: Props) {
               a 15-light rev bar and three sector minis that light in turn
               as the dive runs on (CSS scroll timeline), and a DRS tag that
               opens once the bar is full. Decoration only: the figures are
-              the content. */}
+              the content. The cover and the scan line are its boot. */}
           <div className="wheel">
             <div className="wheel__bar" aria-hidden="true">
               <span className="wheel__sectors">
@@ -661,6 +682,10 @@ export default function DeepDive({ domains, stats }: Props) {
                 </div>
               ))}
             </dl>
+            <div className="wheel__boot" aria-hidden="true">
+              <span className="wheel__cover" />
+              <span className="wheel__scan" />
+            </div>
           </div>
         </div>
       </div>
