@@ -28,13 +28,7 @@ export default function Page() {
   return (
     <main id="main" tabIndex={-1} className="page page--pit-wall" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="Pit wall" lede="The numbers that cleared this build for release." />
-      </section>
-      <section className="section band pitwall-wrap" data-theme="dark" aria-label="Build telemetry">
-        <PitWall />
-        <noscript>
-          <p className="lede">The monitors need JavaScript. The raw numbers are in <a className="link link--inline" href="/pit-wall.json">pit-wall.json</a>.</p>
-        </noscript>
+        <PageHead title="Pit wall" lede="Every deploy as a lap, and the numbers that cleared this build for release." />
       </section>
       <section className="section band pitwall-laps" data-theme="dark" aria-labelledby="laps-h">
         <h2 className="h-sub" id="laps-h">
@@ -51,6 +45,15 @@ export default function Page() {
         <LapKey />
         <PitWallHistory history={data.history} />
         <p className="pitwall__note">Health checks run after every deploy, and any failure rolls back automatically.</p>
+      </section>
+      {/* The live monitors read /pit-wall.json after load (it is written
+          after the build), so they come after the build-time laps: when
+          they fill in, nothing on screen above them moves (CLS). */}
+      <section className="section band pitwall-wrap" data-theme="dark" aria-label="Build telemetry">
+        <PitWall />
+        <noscript>
+          <p className="lede">The monitors need JavaScript. The raw numbers are in <a className="link link--inline" href="/pit-wall.json">pit-wall.json</a>.</p>
+        </noscript>
       </section>
     </main>
   );
