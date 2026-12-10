@@ -17,5 +17,27 @@
       }
     },
     "lighthouse": null
+  },
+  {
+    "sha": "9eb4b5d0d5446568b58c78548b4d7a40e4d447a1",
+    "builtAt": "2026-12-10T07:35:59.730Z",
+    "ref": "pr-91",
+    "homeJsBytes": 452356,
+    "pageWeightBytes": 4380103,
+    "audits": {
+      "tells": {
+        "ok": true,
+        "detail": "0 tells in 44 pages and 13 stylesheets."
+      },
+      "scroll": {
+        "ok": true,
+        "detail": "639 steps on 22 page walks, no dead scroll, dim text, excess red or text under AA contrast (10288 text samples)."
+      },
+      "links": {
+        "ok": true,
+        "detail": "1960 internal and 63 external links, none broken; 1 sites refused the check."
+      }
+    },
+    "lighthouse": null
   }
 ]
