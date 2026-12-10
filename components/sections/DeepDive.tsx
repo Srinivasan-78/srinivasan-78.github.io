@@ -120,16 +120,19 @@ export default function DeepDive({ domains, stats }: Props) {
         /* Close a hover card; a pinned one closes through its history entry.
            Going back restores the scroll position the card was opened at,
            which would pull the page up out of the dive: put it back where
-           it was when the entry popped. */
+           it is now. (Read here: the browser may restore before the entry
+           pops, or some way after it. Scrolling on down is left alone.) */
         if (live.current.pinned) {
+          const y = window.scrollY;
+          const back = () => {
+            if (window.scrollY > y - 2) return;
+            const lenis = getLenis();
+            if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+            else window.scrollTo(0, y);
+          };
           const keep = () => {
-            const y = window.scrollY;
-            requestAnimationFrame(() => {
-              if (Math.abs(window.scrollY - y) < 2) return;
-              const lenis = getLenis();
-              if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
-              else window.scrollTo(0, y);
-            });
+            requestAnimationFrame(back);
+            window.setTimeout(back, 80);
           };
           window.addEventListener("popstate", keep, { once: true });
           dismissOverlay(OVERLAY);
