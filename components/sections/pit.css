@@ -119,10 +119,12 @@
 }
 
 /* --- Scroll-linked states --- */
+/* Dimmed, still AA: off-white at 0.5 over graphite is about 5:1 (0.45
+   measured 4.24:1 in the scroll audit, phone). */
 @keyframes pit-pending {
   from,
   to {
-    opacity: 0.45;
+    opacity: 0.5;
   }
 }
 @keyframes pit-unticked {

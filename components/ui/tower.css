@@ -65,11 +65,14 @@
   height: 100%;
   object-fit: contain;
 }
+/* Block, not flex: text-overflow has no effect on a flex container's
+   anonymous text, so a long repo name was cut off with no ellipsis. The
+   line height keeps the 44 px hit area and centres the one line. */
 .tower__name {
   overflow: hidden;
-  min-height: var(--hit);
-  display: flex;
-  align-items: center;
+  display: block;
+  min-width: 0;
+  line-height: var(--hit);
   font-weight: 600;
   color: var(--text);
   text-overflow: ellipsis;
