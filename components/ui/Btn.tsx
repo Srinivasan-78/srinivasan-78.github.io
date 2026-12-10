@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/primitives/Icon";
 import { ArrowGlyph } from "@/components/rive/UiGlyphs";
-import Roll from "./Roll";
 
 type Props = {
   href: string;
@@ -14,7 +13,7 @@ type Props = {
   external?: boolean;
 };
 
-/** The pill button, as a link. The label rolls on hover; only the label moves. */
+/** The pill button, as a link. On hover its fill lifts and its arrow leans; the label stays still. */
 export default function Btn({ href, children, variant = "secondary", download, external }: Props) {
   const className = `btn btn--${variant}`;
   const mark = variant === "primary" ? { "data-primary": "" } : {};
@@ -23,7 +22,7 @@ export default function Btn({ href, children, variant = "secondary", download, e
   const leaves = Boolean(download || external || /^https?:/.test(href));
   const inner = (
     <span className="btn__inner">
-      <Roll>{children}</Roll>
+      {children}
       {leaves ? <ArrowGlyph /> : <Icon name="arrowRight" size={16} />}
     </span>
   );

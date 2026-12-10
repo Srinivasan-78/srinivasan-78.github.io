@@ -1,5 +1,5 @@
 /* Section 3 (§10): the valley of the page (intensity 3). One line at
-   display size in Titillium, full measure, with the keywords carried by
+   a comfortable reading size, with the keywords carried by
    full white against muted text, never by red. The helmet glyph is the SVG placeholder for
    helmet-icon.riv (input `color`). */
 export default function Statement() {

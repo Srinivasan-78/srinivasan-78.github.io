@@ -1,16 +1,15 @@
+import Link from "next/link";
 import PrintOpen from "@/components/pages/PrintOpen";
 import Telemetry from "@/components/sections/Telemetry";
 import Btn from "@/components/ui/Btn";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
 import SectionHead from "@/components/ui/SectionHead";
-import TimingTower from "@/components/ui/TimingTower";
 import { CERTS } from "@/lib/certs";
 import { CLEARANCE_DATA } from "@/lib/data/authorization";
 import { DEGREE, LANGUAGES, UNIVERSITY_PROJECTS } from "@/lib/data/education";
-import { formatDuration, INITIATIVES, monthsBetween, ROLE_HISTORY } from "@/lib/data/experience";
-import { HOME_COPY, PROFILE } from "@/lib/data/profile";
-import { RECOMMENDATION } from "@/lib/data/recommendation";
+import { type ExperienceCompany, formatDuration, INITIATIVES, monthsBetween, ROLE_HISTORY } from "@/lib/data/experience";
+import { PROFILE } from "@/lib/data/profile";
 import { GITHUB } from "@/lib/github";
 import { RESUME_HREF, SITE_URL } from "@/lib/nav";
 import { pageMetadata } from "@/lib/seo";
@@ -19,15 +18,17 @@ import { rangeLabel, tidy } from "@/lib/text";
 /* /work: work and experience (PROMPT.md §11).
 
    Race reports (all initiatives, grouped by company under the role
-   history), then education, languages, certifications, the recommendation,
-   work authorization and the telemetry charts. Everything is rendered from
+   history), then education, languages, certifications, work
+   authorization and the telemetry charts. One home per fact (v15): the
+   recommendation and the upstream changes are on /crew, the timing tower
+   on /garage. Everything is rendered from
    the typed content modules; the only figures are dates, durations computed
    at build, and counts of public things (rule 2).
 
    The page prints (recruiters print): see the print block in pages.css. */
 export const metadata = pageMetadata({
   title: "Work",
-  description: "Work and experience: Thomson Reuters, Granite River Labs, and the systems behind them.",
+  description: "Site reliability and AI engineering at Thomson Reuters and Granite River Labs, with education, certifications and work authorization.",
   path: "/work/",
 });
 
@@ -58,15 +59,26 @@ const SECTIONS = [
   { anchor: "race-reports", id: "reports-title", title: "Race reports" },
   { anchor: "education", id: "school-title", title: "Education" },
   { anchor: "certifications", id: "certs-title", title: `${CERTS.length} certifications`, short: "Certifications" },
-  { anchor: "recommendation", id: "rec-title", title: "Recommendation" },
   { anchor: "authorization", id: "auth-title", title: "Work authorization", short: "Authorization" },
   { anchor: "telemetry", id: "telemetry-title", title: "Telemetry" },
 ] as const;
 
-function Head({ at, quiet }: { at: number; quiet?: boolean }) {
+function Head({ at }: { at: number }) {
   const s = SECTIONS[at];
-  return <SectionHead {...s} n={at + 1} total={SECTIONS.length} quiet={quiet} />;
+  return <SectionHead {...s} n={at + 1} total={SECTIONS.length} />;
 }
+
+/* Said once: the role history under the name has the titles and the dates. */
+const LEDE =
+  "I own end-to-end CI/CD, configuration management and disaster-recovery automation for production microservices across AWS and Azure: GitHub Actions automation, automated rollback and recovery pipelines, and Datadog dashboards and alerting built into the pipelines.";
+
+/* What a past job was, where the race reports do not say it. */
+const JOB_NOTE: Partial<Record<ExperienceCompany, string>> = {
+  "Granite River Labs": "CI/CD and deployment tooling built from scratch across Linux, Windows and cloud.",
+};
+
+/* The Wireshark installer was sent upstream, so its report is on /crew. */
+const ON_CREW = "grl-wireshark";
 
 const slug = (company: string) => company.replace(/\W+/g, "-").toLowerCase();
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -76,7 +88,7 @@ export default function Work() {
   return (
     <main id="main" tabIndex={-1} className="page page--work" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="Work" lede={tidy(HOME_COPY.bio)} art={<HelmetArt slug="self-healing-deployment" className="page-head__helmet" />}>
+        <PageHead title="Work" lede={LEDE} art={<HelmetArt slug="self-healing-deployment" className="page-head__helmet" />}>
           <p className="page-head__actions">
             <Btn href={RESUME_HREF} variant="primary" download>
               Download resume
@@ -102,7 +114,8 @@ export default function Work() {
       <section className="section reports band" id="race-reports" data-theme="dark" aria-labelledby="reports-title">
         <Head at={0} />
         {ROLE_HISTORY.map((job) => {
-          const items = INITIATIVES.filter((i) => i.company === job.company);
+          const items = INITIATIVES.filter((i) => i.company === job.company && i.id !== ON_CREW);
+          const note = [JOB_NOTE[job.company], job.recognition ? `${job.recognition[0].toUpperCase()}${job.recognition.slice(1)}.` : null].filter(Boolean).join(" ");
           return (
             <section key={job.company} className="company" aria-labelledby={`company-${slug(job.company)}`}>
               <header className="company__head">
@@ -125,7 +138,7 @@ export default function Work() {
                     </li>
                   ))}
                 </ul>
-                {job.recognition ? <p className="company__note">{job.recognition[0].toUpperCase() + job.recognition.slice(1)}.</p> : null}
+                {note ? <p className="company__note">{note}</p> : null}
               </header>
               <ol className="reports__list">
                 {items.map((item, i) => (
@@ -175,6 +188,15 @@ export default function Work() {
                   </li>
                 ))}
               </ol>
+              {INITIATIVES.some((i) => i.company === job.company && i.id === ON_CREW) ? (
+                <p className="company__note">
+                  The Wireshark installer I sent upstream is on{" "}
+                  <Link className="link link--inline" href="/crew/#wireshark">
+                    Crew
+                  </Link>
+                  .
+                </p>
+              ) : null}
             </section>
           );
         })}
@@ -219,7 +241,7 @@ export default function Work() {
 
       <section className="section certs band" id="certifications" data-theme="dark" aria-labelledby="certs-title">
         <Head at={2} />
-        <p className="lede">All issued by LinkedIn Learning. Every one has a permanent link you can check.</p>
+        <p className="lede">All issued by LinkedIn Learning.</p>
         {years.map((year) => (
           <section key={year} className="certs__year" aria-labelledby={`certs-${year}`}>
             <h3 className="certs__label" id={`certs-${year}`}>
@@ -240,25 +262,8 @@ export default function Work() {
         ))}
       </section>
 
-      <section className="section rec band" id="recommendation" data-theme="dark" aria-labelledby="rec-title">
-        <Head at={3} quiet />
-        <figure className="rec__figure">
-          {/* A quotation: never tidied, never edited (rule 1, §3). */}
-          <blockquote className="rec__quote">
-            <p>“{RECOMMENDATION.excerpt}”</p>
-          </blockquote>
-          <figcaption className="meta">{RECOMMENDATION.attribution}</figcaption>
-        </figure>
-        <details className="more rec__more">
-          <summary className="more__summary">Read the full recommendation</summary>
-          <blockquote className="more__body rec__full">
-            <p>{RECOMMENDATION.text}</p>
-          </blockquote>
-        </details>
-      </section>
-
       <section className="section auth band" id="authorization" data-theme="dark" aria-labelledby="auth-title">
-        <Head at={4} />
+        <Head at={3} />
         <ul className="auth__grid">
           {CLEARANCE_DATA.map((region) => (
             <li key={region.id} className="auth__region">
@@ -280,12 +285,11 @@ export default function Work() {
       </section>
 
       <section className="section telemetry band" id="telemetry" data-theme="dark" aria-labelledby="telemetry-title">
-        <Head at={5} />
+        <Head at={4} />
         <p className="lede">Public GitHub activity only. Work in private repositories is not counted.</p>
         <Telemetry weeks={GITHUB.contributions} stints={stints()} sectors={SECTORS} />
       </section>
 
-      <TimingTower />
       <PrintOpen />
       {/* Print only: where to find the rest. */}
       <footer className="print-foot">

@@ -10,7 +10,6 @@ import Loader from "@/components/loader/Loader";
 import Footer from "@/components/shell/Footer";
 import LapProgress from "@/components/shell/LapProgress";
 import Shell from "@/components/shell/Shell";
-import { imagesFor } from "@/lib/data/images";
 import { HOME_COPY, PROFILE } from "@/lib/data/profile";
 import { SITE_URL, SOCIALS } from "@/lib/nav";
 import { SITE_NAME, SITE_ROLE } from "@/lib/seo";
@@ -22,7 +21,7 @@ import { HEAD_FRAMES } from "@/lib/hero/headFrames";
    app/fonts (OFL-1.1; see REUSE.toml). */
 const titillium = Titillium_Web({
   subsets: ["latin"],
-  weight: ["700", "900"],
+  weight: "900",
   display: "swap",
   variable: "--font-titillium",
 });
@@ -111,20 +110,6 @@ const jsonLd = {
   ],
 };
 
-/* The menu's three image columns (§8, §13), resolved here so the image
-   data stays out of the client bundle. A screenshot that has not been
-   captured yet is a labelled placeholder column. */
-const MENU_IMAGES = imagesFor("menu")
-  /* Three real screenshots, so the column reads as one set. */
-  .filter((image) => image.kind === "screenshot" && !image.pending)
-  .slice(0, 3)
-  .map((image) => ({
-    id: image.id,
-    caption: image.caption,
-    src: image.pending ? null : image.kind === "generated" ? image.file : `${image.file}-${Math.max(...(image.widths ?? [1280]))}.webp`,
-    contain: image.kind === "generated",
-  }));
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     /* BootScript adds classes to <html> before first paint (the render path,
@@ -140,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Loader />
         <LapProgress />
-        <Shell menuImages={MENU_IMAGES}>
+        <Shell>
           {children}
           <Footer />
         </Shell>

@@ -1,11 +1,19 @@
-/* Project liveries (v14). Script-only: imported by scripts/assets.ts and
-   the render harness (lib/hero/liveryTexture.ts, bundled into
-   .cache/render), never by client code, so the project list and this
-   generator stay out of the site's bundle. The pages show the generated
-   files (public/img/helmets/<slug>.svg and the renders). */
+/* Project liveries (v14; being replaced in round 2). Imported by
+   scripts/assets.ts, the render harness and lib/hero/liveryTexture.ts,
+   never by the home page's own chunks. */
 
 import { HELMET_SHELL, HELMET_VIEW, HELMET_VISOR, RED, rng } from "../livery";
-import { PROJECTS, type Project } from "../projects";
+import type { Project } from "../projects";
+
+/* Interim (round 2): the slugs in lib/projects.ts order, so this file no
+   longer imports the 90 KB project list and can load in a client chunk. */
+const PROJECTS = [
+  "self-healing-deployment", "pdf-tools", "vfactor-solutions", "multi-cloud-free-tier-platform", "multi-ai-toolkit",
+  "repo2graph", "tokenmiser", "pennywright", "authormark-watch", "cairn", "zim-assistant", "simple-actions",
+  "doc2md-action", "wix-installer-template", "brainrot-study", "minecraft-server-setup", "pi-image-tools",
+  "matter-test-harness-image-builder", "imgautomation", "azure-pipeline-trigger", "pi-image-shrink",
+  "local-photo-browser", "speedtestdd",
+].map((slug) => ({ slug, livery: { seed: slug, palette: 0 } }));
 
 
 /* v14 (PROMPT.md top block): every project helmet has its own livery and

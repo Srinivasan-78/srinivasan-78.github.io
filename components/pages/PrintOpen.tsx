@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-/* Printing /work opens every disclosure (the race reports in full, the
-   whole recommendation) and closes again the ones that were closed (§11). */
+/* Printing /work or /crew opens every disclosure (the race reports in
+   full, the whole recommendation) and closes again the ones that were closed (§11). */
 export default function PrintOpen() {
   useEffect(() => {
     let closed: HTMLDetailsElement[] = [];

@@ -70,11 +70,9 @@
     background: var(--lap-disc);
     color: var(--lap-ink);
     box-shadow: 0 2px 6px rgb(var(--shadow) / 0.4);
-    font-family: var(--font-display);
     font-size: var(--fs-xs);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: var(--track-display);
     font-variant-numeric: tabular-nums;
     offset-path: var(--lap-path);
     offset-anchor: center;

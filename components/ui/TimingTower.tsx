@@ -2,7 +2,7 @@ import { GITHUB } from "@/lib/github";
 import { PROJECTS, type Project } from "@/lib/projects";
 import "./tower.css";
 
-/* Timing tower (Work and Garage): his public repositories ordered by their
+/* Timing tower (Garage): his public repositories ordered by their
    last push, like the classification column on a race broadcast. P1 is the
    most recent push; every other row shows its gap to the leader. All of it
    is computed here, at build time, from the committed snapshot

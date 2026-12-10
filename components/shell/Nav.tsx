@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Icon from "@/components/primitives/Icon";
 import { ArrowGlyph, HamburgerGlyph } from "@/components/rive/UiGlyphs";
-import Roll from "@/components/ui/Roll";
 import { RESUME_HREF } from "@/lib/nav";
 import { SOUNDS } from "@/lib/shell/audio";
 import { safeStorage, setShell, STORAGE, useShell } from "@/lib/shell/store";
@@ -37,7 +36,7 @@ export default function Nav({ onMenu }: { onMenu: () => void }) {
       ) : null}
       <a href={RESUME_HREF} className="btn btn--primary" download>
         <span className="btn__inner">
-          <Roll>Resume</Roll>
+          Resume
           <ArrowGlyph />
         </span>
       </a>

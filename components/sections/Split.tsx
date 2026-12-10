@@ -1,7 +1,7 @@
 import Btn from "@/components/ui/Btn";
 import { HEAD_FRAMES } from "@/lib/hero/headFrames";
 
-/* Section 5 (§10): the choice. THE DAY JOB and THE GARAGE slide in from
+/* Section 5 (§10): the choice. The day job and the garage slide in from
    opposite sides (HomeMotion); behind them the hold frame of his head
    crossfades to the cel-shaded #78 helmet fitted over it once the art
    reaches the middle of the screen (a timed crossfade, HomeMotion).
@@ -40,14 +40,14 @@ export default function Split() {
       </div>
       <div className="split__half split__half--on">
         <h3 className="split__title">
-          <span>The</span> <span className="split__display">Day job</span>
+          The day job
         </h3>
         <p className="split__body">Work and experience: Thomson Reuters, Granite River Labs, and the systems behind them.</p>
         <Btn href="/work/">See the work</Btn>
       </div>
       <div className="split__half split__half--off">
         <h3 className="split__title">
-          <span>The</span> <span className="split__display">Garage</span>
+          The garage
         </h3>
         <p className="split__body">Side projects, homelab, sim racing and the rest.</p>
         <Btn href="/garage/">Open the garage</Btn>

@@ -32,7 +32,7 @@ placeholder, is `BUILD_STATE.md`.
 | `/garage/` | Every project as a helmet, grouped; hobbies and the game library |
 | `/projects/<slug>/` | One page per project: overview, stack, diagram, steps |
 | `/season/` | The career as rounds of a season |
-| `/crew/` | Teams worked for, and changes sent upstream to other projects |
+| `/crew/` | The recommendation, and changes sent upstream to other projects |
 | `/pit-wall/` | This build's script sizes against their budgets, Lighthouse scores and audit results |
 | `/privacy/`, `/terms/`, `/thank-you/` | As named |
 

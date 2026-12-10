@@ -26,9 +26,9 @@
   --led-red-dim: #3a0b0a;
   --shadow: 8 8 8; /* rgb triplet of --graphite-deep, for rgb(var(--shadow) / a) */
 
-  /* Type: two families. Titillium Web 700/900 for display lockups only;
-     Mona Sans for everything else (and every number: Titillium has no
-     tabular figures). */
+  /* Type: two families. Titillium Web 900 capitals for the S78 mark and
+     the hero name only; Mona Sans in sentence case for everything else
+     (v15: the large black capitals read as threatening). */
   --font-display: var(--font-titillium), var(--font-mona), system-ui, sans-serif;
   --font-sans: var(--font-mona), system-ui, sans-serif;
 
@@ -37,28 +37,34 @@
   --fs-sm: 0.875rem; /* 14 */
   --fs-base: 1rem; /* 16 */
   --fs-md: 1.125rem; /* 18 */
-  --fs-lg: clamp(1.25rem, 1.15rem + 0.4vw, 1.375rem); /* 20 → 22 */
-  --fs-xl: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem); /* 24 → 28 */
-  --fs-2xl: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); /* 28 → 36 */
-  --fs-3xl: clamp(2rem, 1rem + 4vw, 3rem); /* 32 → 48 */
-  --fs-4xl: clamp(2.5rem, 1rem + 6vw, 4.5rem); /* 40 → 72 */
-  /* The statement, set full measure in Titillium: 40 px on phones, 111 px at 1440, 136 px cap. */
-  --fs-statement: clamp(2.5rem, 0.5rem + 6.6vw, 8.5rem);
-  --fs-display: clamp(3.25rem, 0.5rem + 13.2vw, 13rem); /* fit-to-width lockup, 100 px+ on desktop */
+  --fs-lg: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem); /* 18 → 20 */
+  --fs-xl: clamp(1.25rem, 1.18rem + 0.36vw, 1.5rem); /* 20 → 24 */
+  --fs-2xl: clamp(1.5rem, 1.36rem + 0.57vw, 1.875rem); /* 24 → 30 */
+  --fs-3xl: clamp(1.75rem, 1.56rem + 0.76vw, 2.25rem); /* 28 → 36 */
+  --fs-4xl: clamp(2rem, 1.72rem + 1.14vw, 2.75rem); /* 32 → 44: section heads */
+  --fs-title: clamp(2.25rem, 1.85rem + 2.1vw, 4rem); /* 38 at 390, 60 at 1440, 64 cap: page titles */
+  --fs-statement: clamp(2rem, 1.45rem + 2.3vw, 3.75rem); /* 32 at 390, 56 at 1440 */
+  --fs-figure: clamp(2.25rem, 2rem + 2vw, 4rem); /* 40 at 390, 61 at 1440: HUD figures */
+  --fs-display: clamp(3rem, 1.55rem + 7.6vw, 8.25rem); /* the hero name only: 54 at 390, 132 at 1440 */
   /* The hero name beside the Latest ship card (≥ 1024 px): the display size,
      or smaller if needed to fit the space left of the card's 20rem column. */
   --fs-lockup-fit: min(var(--fs-display), calc((100cqi - 20rem - var(--s-6)) / 5.6));
   /* The same fit on screens of 1600 px and up, capped by the viewport height so the name and the portrait share the first screen. */
-  --fs-lockup-tall: min(calc((100cqi - 20rem - var(--s-6)) / 5.6), 24svh);
+  --fs-lockup-tall: min(calc((100cqi - 20rem - var(--s-6)) / 5.6), 17svh, 10rem);
 
-  --lh-display: 0.92;
-  --lh-title: 1.15;
+  --lh-display: 0.92; /* the hero name */
+  --lh-head: 1.12;
+  --lh-title: 1.25;
   --lh-body: 1.45;
   --lh-body-dark: 1.5; /* light-on-dark gets +0.05 */
 
-  --track-caps: 0.08em;
-  --track-title: -0.01em;
-  --track-display: -0.02em;
+  --w-head: 550; /* headings; white on graphite already reads a step heavier */
+  --w-figure: 500;
+
+  --track-caps: 0.06em;
+  --track-title: -0.005em;
+  --track-head: -0.015em;
+  --track-display: -0.02em; /* the S78 mark and the hero name */
 
   /* One spacing grid: 4 px base. */
   --s-1: 0.25rem; /* 4 */
@@ -183,7 +189,7 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--w-head);
   line-height: var(--lh-title);
   letter-spacing: var(--track-title);
   text-wrap: balance;
@@ -194,8 +200,16 @@ p {
 }
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color var(--d-press) ease;
+}
+/* Links answer by their underline alone: it comes up to full strength. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 a:active {
   opacity: 0.7;
@@ -330,8 +344,6 @@ html.scroll-locked {
 .eyebrow {
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -355,13 +367,17 @@ html.scroll-locked {
   border: 1px solid transparent;
   font-family: var(--font-sans);
   font-size: var(--fs-base);
-  font-weight: 600;
+  font-weight: 550;
   line-height: 1;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: scale var(--d-ui) var(--ease-out);
+  transition:
+    scale var(--d-ui) var(--ease-out),
+    background-color var(--d-press) ease,
+    border-color var(--d-press) ease;
 }
 /* Press and release: in fast (150 ms), out a touch slower (200 ms) on the
    brand curve's long tail, so the release settles like a spring without
@@ -386,7 +402,7 @@ html.scroll-locked {
   color: var(--offwhite);
 }
 .btn--secondary {
-  border-color: currentColor;
+  border-color: color-mix(in srgb, var(--text) 45%, transparent);
   color: var(--text);
 }
 .btn__inner {
@@ -401,30 +417,29 @@ html.scroll-locked {
   font-size: var(--fs-sm);
 }
 
-/* The label rolls vertically on hover: the hover listener is the static
-   button, and only the inner label moves. */
-.roll {
-  display: inline-flex;
-  overflow: hidden;
-  height: 1.2em;
-  line-height: 1.2;
-}
-.roll__track {
-  /* Two rows tall inside a one-row window: without this the flex parent
-     squeezes the track to 1.2em and -50% moves only half a row. */
-  flex-shrink: 0;
-  display: grid;
-  grid-auto-rows: 1.2em;
-  transition: transform var(--d-ui) var(--ease-out);
-}
-.roll__label {
-  display: block;
-  white-space: nowrap;
+/* Hover: the fill lifts a little and the arrow leans 2 px the way it
+   points. The label never moves. */
+.btn__inner svg {
+  transition: translate var(--d-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover .roll__track,
-  .menu__link:hover .roll__track {
-    transform: translateY(-50%);
+  .btn--primary:hover {
+    background: color-mix(in srgb, var(--red-fill) 93%, var(--offwhite));
+  }
+  .btn--secondary:hover {
+    border-color: var(--text);
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  .icon-btn:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.btn:hover .btn__inner svg {
+    translate: 2px 0;
+  }
+  a.btn:hover .btn__inner svg[data-rive="ui/arrow"] {
+    translate: 1.5px -1.5px;
   }
 }
 
@@ -441,7 +456,9 @@ html.scroll-locked {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: scale var(--d-ui) var(--ease-out);
+  transition:
+    scale var(--d-ui) var(--ease-out),
+    background-color var(--d-press) ease;
 }
 
 /* ---------------------------------------------------------------
@@ -513,8 +530,6 @@ html.js.is-loading .loader {
 .loader__detail {
   min-height: 1.5em;
   font-size: var(--fs-xs);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: rgb(245 245 244 / 0.72);
 }
 .redflag {
@@ -612,130 +627,7 @@ html.js.is-loading .loader {
   user-select: none;
 }
 
-/* ---------------------------------------------------------------
-   6. Menu (fullscreen)
-   --------------------------------------------------------------- */
-.menu {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-menu);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* Phones: the links start under the close button, where the thumb and
-     eye already are; desktop centres them beside the image columns. */
-  align-content: start;
-  height: 100dvh;
-  padding: calc(var(--nav-h) + var(--s-8) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
-    max(var(--s-8), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-  background: var(--graphite);
-  color: var(--offwhite);
-  overscroll-behavior: contain;
-  overflow-y: auto;
-}
-.menu[hidden] {
-  display: none;
-}
-.menu__close {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + (var(--nav-h) - var(--hit)) / 2);
-  right: max(var(--gutter), env(safe-area-inset-right));
-}
-.menu__list {
-  display: grid;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.menu__link {
-  display: inline-flex;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: var(--fs-4xl);
-  line-height: var(--lh-display);
-  letter-spacing: var(--track-display);
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.menu__link[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.12em;
-}
-.menu__socials {
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-6);
-  margin-top: var(--s-12);
-  font-size: var(--fs-md);
-}
-.menu__socials a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--hit);
-}
-.menu__columns {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .menu {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--s-16);
-    align-content: center;
-    align-items: center;
-  }
-  .menu__columns {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-4);
-    height: 70dvh;
-  }
-  /* The tile, then its caption under it: no scrim over a light screenshot. */
-  .menu__column {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: var(--s-3);
-    min-height: 0;
-    clip-path: ellipse(0% 0% at 50% 50%);
-  }
-  .menu__img,
-  .menu__todo {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    border-radius: var(--r-card);
-    background: var(--graphite-raised);
-  }
-  .menu__img {
-    object-fit: cover;
-    /* Desktop screenshots in a tall column: the top, from where the app's
-       centred column and its title start (16% in; "left top" showed only
-       the page's empty margin), never a slice from mid-form. */
-    object-position: 16% 0;
-  }
-  /* A livery fills its column like the screenshots do: a close crop on
-     the shell around the number, not a small helmet on an empty card. */
-  .menu__img--contain {
-    object-position: 34% 50%;
-  }
-  .menu__todo {
-    display: grid;
-    place-items: center;
-    padding: var(--s-4);
-    font-size: var(--fs-md);
-    line-height: var(--lh-body-dark);
-    color: var(--offwhite);
-    text-align: center;
-  }
-  .menu__cap {
-    margin: 0;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--offwhite);
-  }
-}
+/* 6. The menu is components/shell/menu.css. */
 
 /* ---------------------------------------------------------------
    7. Transition overlay (visor wipe); scroll progress is components/shell/lap.css
@@ -1013,8 +905,6 @@ html.js.is-loading .loader {
   box-shadow: 0 0 0 1px var(--line);
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   visibility: hidden;
   pointer-events: none;
 }
@@ -1039,9 +929,6 @@ html.path-3d .hero2d {
   *::after {
     scroll-behavior: auto !important;
   }
-  .roll__track {
-    transition: none;
-  }
   /* Press without movement: the control dims instead of shrinking. */
   .btn:active,
   .icon-btn:active {
@@ -1050,7 +937,7 @@ html.path-3d .hero2d {
   }
   .btn,
   .icon-btn {
-    transition-property: opacity;
+    transition-property: opacity, background-color, border-color;
   }
 }
 
@@ -1094,11 +981,10 @@ html.path-3d .hero2d {
   max-width: var(--measure);
 }
 .stub__title {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: var(--fs-4xl);
-  line-height: var(--lh-display);
-  text-transform: uppercase;
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 
 /* Interim footer (Subagent F replaces it in Phase 2) */

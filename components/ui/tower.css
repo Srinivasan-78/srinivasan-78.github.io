@@ -44,9 +44,8 @@
   height: var(--s-6);
   padding-inline: var(--s-1);
   border-radius: max(var(--r-min), calc(var(--r-card) - var(--tower-pad) - var(--s-2)));
-  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 900;
+  font-weight: 600;
   line-height: 1;
   color: var(--text-muted);
 }

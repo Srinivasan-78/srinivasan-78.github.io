@@ -26,14 +26,14 @@ export default function HelmetArt({
   if (!hasHelmetRender(slug)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- static export; a code-drawn SVG
-      <img className={className} src={`/img/helmets/${slug}.svg`} alt={alt} width={400} height={340} loading={loading} decoding="async" style={style} />
+      <img className={className} src={`/img/helmets/${slug}.svg`} alt={alt} width={400} height={340} loading={loading} draggable={false} decoding="async" style={style} />
     );
   }
   const stem = `/img/helmets/render/${slug}`;
   return (
     <picture style={{ display: "contents" }}>
       <source type="image/avif" srcSet={`${stem}.avif`} />
-      <img className={className} src={`${stem}.webp`} alt={alt} width={800} height={680} loading={loading} decoding="async" style={style} />
+      <img className={className} src={`${stem}.webp`} alt={alt} width={800} height={680} loading={loading} draggable={false} decoding="async" style={style} />
     </picture>
   );
 }

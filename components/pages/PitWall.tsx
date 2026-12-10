@@ -7,7 +7,7 @@ import { dateFormat } from "@/lib/dateFormat";
    same-origin file the build writes after its checks (scripts/pit-wall.ts);
    nothing here is estimated or filled in.
 
-   States are the true ones (§7): reading, no file ("No telemetry for this
+   States are the true ones (§7): reading, no file ("No numbers for this
    build"), a failed read with Retry, or the monitors. Each root carries
    data-state ("loading" | "empty" | "ready"): the wall holds its height
    only while loading (app/pages.css .pitwall-wrap). Status is a label
@@ -55,47 +55,33 @@ function Gauge({ label, note, value, budget }: { label: string; note?: string; v
   );
 }
 
-function Check({ label, audit }: { label: string; audit: Audit }) {
-  return (
-    <li className="monitor" data-within={audit?.ok || undefined}>
-      <h3 className="monitor__label">{label}</h3>
-      <p className="monitor__value monitor__value--word">{audit ? (audit.ok ? "Passed" : "Failed") : "Not run"}</p>
-      <p className="monitor__status">
-        <span className="monitor__dot" aria-hidden="true" />
-        {audit ? audit.detail : "This check did not run for this build."}
-      </p>
-    </li>
-  );
-}
-
-/* Race control: one line per gate, the count read from the check's own
+/* Race control: one line per gate, with the result and the check's own
    detail line (scripts/audit-tells.ts, link-check.ts, scroll-audit.ts). */
-function count(audit: Audit, pattern: RegExp, zero: RegExp) {
-  if (!audit) return null;
-  const n = audit.detail.match(pattern)?.[1];
-  if (n) return Number(n);
-  return zero.test(audit.detail) || audit.ok ? 0 : null;
-}
-
 function RaceControl({ report }: { report: Report }) {
   const over = report.routes.filter((r) => r.gzipBytes > r.budgetBytes).length;
-  const line = (gate: string, audit: Audit, n: number | null, unit: string) =>
-    !audit ? `${gate}: NOT RUN` : n == null ? `${gate}: ${audit.ok ? "PASSED" : "FAILED"}` : `${gate}: ${n} ${unit}`;
+  const gate = (name: string, audit: Audit) => ({
+    name,
+    ok: audit?.ok,
+    result: audit ? (audit.ok ? "Passed" : "Failed") : "Not run",
+    detail: audit?.detail ?? "This check did not run for this build.",
+  });
   const lines = [
-    { key: "tells", ok: report.audits.tells?.ok, text: line("AUDIT", report.audits.tells, count(report.audits.tells, /^(\d+) tells/, /^0 tells/), "tells") },
-    { key: "links", ok: report.audits.links?.ok, text: line("LINK CHECK", report.audits.links, count(report.audits.links, /(\d+) broken/, /none broken/), "broken") },
-    { key: "scroll", ok: report.audits.scroll?.ok, text: line("SCROLL AUDIT", report.audits.scroll, count(report.audits.scroll, /^(\d+) findings/, /no dead scroll/), "findings") },
-    { key: "budgets", ok: over === 0, text: `JS BUDGETS: ${over} of ${report.routes.length} routes over` },
+    gate("Copy and design audit", report.audits.tells),
+    gate("Link check", report.audits.links),
+    gate("Scroll audit", report.audits.scroll),
+    { name: "JS budgets", ok: over === 0, result: over ? "Failed" : "Passed", detail: `${over} of ${report.routes.length} routes over.` },
   ];
   const time = new Date(report.builtAt).toISOString().slice(11, 16);
   return (
     <ol className="racecontrol" aria-label="Race control: this build's gate results">
       {lines.map((l) => (
-        <li key={l.key} className="racecontrol__line" data-within={l.ok || undefined}>
+        <li key={l.name} className="racecontrol__line" data-within={l.ok || undefined}>
           <time className="racecontrol__time" dateTime={report.builtAt}>
             {time}
           </time>
-          <span>{l.text}</span>
+          <span>
+            {l.name}: {l.result} <span className="racecontrol__detail">{l.detail}</span>
+          </span>
         </li>
       ))}
     </ol>
@@ -125,21 +111,21 @@ export default function PitWall() {
   if (state.status === "reading") {
     return (
       <p className="lede" role="status" data-state="loading">
-        Reading this build’s telemetry.
+        Reading this build’s numbers.
       </p>
     );
   }
   if (state.status === "missing") {
     return (
       <p className="lede" role="status" data-state="empty">
-        No telemetry for this build.
+        No numbers for this build.
       </p>
     );
   }
   if (state.status === "failed") {
     return (
       <div role="alert" className="pitwall__failed" data-state="empty">
-        <p className="lede">The telemetry file did not load.</p>
+        <p className="lede">The numbers did not load.</p>
         <button
           type="button"
           className="btn btn--secondary"
@@ -226,13 +212,6 @@ export default function PitWall() {
       ) : (
         <p className="meta">Lighthouse did not run for this build.</p>
       )}
-
-      <h2 className="h-sub">Checks</h2>
-      <ul className="monitors">
-        <Check label="Copy and design audit" audit={report.audits.tells} />
-        <Check label="Scroll audit" audit={report.audits.scroll} />
-        <Check label="Link check" audit={report.audits.links} />
-      </ul>
     </div>
   );
 }

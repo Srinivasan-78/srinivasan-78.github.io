@@ -1,4 +1,6 @@
-/* DRAFT for approval at Checkpoint 2: the /season rounds.
+/* DRAFT for approval at Checkpoint 2: the /season rounds. One home per
+   fact (v15): a round says what happened and links to the page with the
+   detail; it never carries the detail itself.
 
    Every round is a dated fact already in the repo: the degree, each role
    start (build brief §3), certification years (grouped from CERTS),
@@ -25,12 +27,12 @@ export type TimelineKind = "education" | "role" | "certifications" | "upstream" 
 
 export type TimelineRound = {
   round: number;
-  label: string;
+  /** What happened, in one line. The detail lives on the page in `link`. */
+  event: string;
   start: string | TodoSrini;
+  /** The end of a range, or null: a single date, or a role still running. */
   end: string | null;
-  result: string;
-  /** A round made of several things (a year's certifications): listed under the result. */
-  items?: string[];
+  link: { href: string; label: string };
   track: number;
   /** The circuit drawn for the round (data/circuits.json); `debut` when it
       held its first Grand Prix in the round's year. */
@@ -56,11 +58,10 @@ function certificationRounds(): Draft[] {
     const first = months[0];
     const last = months[months.length - 1];
     return {
-      label: `${year} certifications`,
+      event: `${certs.length} ${certs.length === 1 ? "certification" : "certifications"}`,
       start: first,
       end: last === first ? null : last,
-      result: `${certs.length} LinkedIn Learning ${certs.length === 1 ? "certification" : "certifications"}:`,
-      items: certs.map((c) => c.name),
+      link: { href: "/work/#certifications", label: "Work" },
       kind: "certifications" as const,
     };
   });
@@ -82,62 +83,62 @@ function releaseRounds(): Draft[] {
     .map((p) => ({ p, first: repoStats(p.repo)?.firstRelease ?? null }))
     .filter((x) => x.first !== null)
     .map(({ p, first }) => ({
-      label: `${p.title} first release`,
+      event: `First release of ${p.title}, ${first!.tag}`,
       start: first!.publishedAt.slice(0, 10),
       end: null,
-      result: `First public release of ${p.title} (${first!.tag}).`,
+      link: { href: `/projects/${p.slug}/`, label: p.title },
       kind: "release" as const,
     }));
 }
 
 const DRAFTS: Draft[] = [
   {
-    label: "Madras Institute of Technology",
+    event: "B.E. at Madras Institute of Technology",
     start: "2017",
     end: "2021",
-    result: "B.E. Electronics & Communication, Madras Institute of Technology, Anna University.",
+    link: { href: "/work/#education", label: "Work" },
     kind: "education",
   },
   {
-    label: "Granite River Labs",
+    event: "Joined Granite River Labs",
     start: "2021-09",
     end: "2023-06",
-    result: "Joined as DevOps Engineer. Received 2 awards and a promotion at 6 months.",
+    link: { href: "/work/#company-granite-river-labs", label: "Work" },
     kind: "role",
   },
   {
-    label: "Wireshark MR !11008",
+    event: "Sent a change to Wireshark",
     start: upstreamDate("gitlab", "wireshark/wireshark", 11008, "2023-06-12"),
     end: null,
-    result: "Contributed a Windows installer for THREAD protocol inspection, packaged with WiX, to Wireshark.",
+    link: { href: "/crew/#wireshark", label: "Crew" },
     kind: "upstream",
   },
   {
-    label: "Thomson Reuters",
+    event: "Joined Thomson Reuters",
     start: "2023-06",
     end: "2026-07",
-    result: "Joined as DevOps Engineer.",
+    link: { href: "/work/#company-thomson-reuters", label: "Work" },
     kind: "role",
   },
   {
-    label: "Site Reliability & AI Engineer",
+    event: "Became Site Reliability & AI Engineer",
     start: "2026-07",
     end: null,
-    result: "Moved to Site Reliability & AI Engineer at Thomson Reuters.",
+    link: { href: "/work/#company-thomson-reuters", label: "Work" },
     kind: "role",
   },
   {
-    label: "Pumpkin PR #3145",
+    event: "Sent a change to Pumpkin",
     start: upstreamDate("github", "Pumpkin-MC/Pumpkin", 3145, "2026-08-29"),
     end: null,
-    result: "Contributed a fix so vehicle movement honours per-player movement locks in Pumpkin.",
+    link: { href: "/crew/#pumpkin", label: "Crew" },
     kind: "upstream",
   },
   {
-    label: "AITrading PR #15",
+    event: "Sent a change to AITrading",
     start: "TODO(srini): date AITrading PR #15 was opened (upstream is private)",
     end: null,
-    result: "Contributed a reworked market-data caching layer to AITrading.",
+    link: { href: "/crew/#aitrading", label: "Crew" },
     kind: "upstream",
   },
   ...certificationRounds(),

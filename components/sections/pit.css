@@ -101,8 +101,7 @@
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 600;
   font-size: var(--fs-xs);
   line-height: 1;
   letter-spacing: var(--track-caps);

@@ -70,7 +70,7 @@ function dress(model: Object3D, material: Material) {
 window.renderHelmet = async (shot) => {
   const asset = await loadHelmet();
   const { model } = asset;
-  const own = shot.project ? await projectLivery(shot.project) : null;
+  const own = shot.project ? await projectLivery(shot.project.slug) : null;
   const livery = own?.livery ?? asset.livery;
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
@@ -127,10 +127,7 @@ window.renderHelmet = async (shot) => {
 
   gl.render(scene, camera);
   const url = canvas.toDataURL("image/png");
-  if (own) {
-    livery.left.dispose();
-    livery.right.dispose();
-  }
+  own?.dispose();
   paint.dispose();
   gl.dispose();
   canvas.remove();

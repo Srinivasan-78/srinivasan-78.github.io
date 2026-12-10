@@ -1,0 +1,221 @@
+/* The fullscreen menu (Menu.tsx). Two quiet columns: the pages on the left;
+   on wide screens, one preview panel on the right that follows the link
+   under the pointer or the keyboard. Phones get the links alone, near the
+   top, under the close button. */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  height: 100dvh;
+  padding: calc(var(--nav-h) + var(--s-6) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--s-8), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background: var(--graphite);
+  color: var(--offwhite);
+  overscroll-behavior: contain;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+.menu[hidden] {
+  display: none;
+}
+.menu__close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + (var(--nav-h) - var(--hit)) / 2);
+  right: max(var(--gutter), env(safe-area-inset-right));
+}
+.menu__list {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A link: the label, and a marker that hangs in the gutter so every label
+   keeps one left edge. At rest only the current page's marker shows, a red
+   dot. The link under the pointer or the keyboard steps 8 px right, its
+   marker (a short rule) draws in, and the others fall back. The link is
+   the static target: only the spans inside it move. */
+.menu__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-right: var(--s-12);
+  font-size: var(--fs-4xl);
+  font-weight: var(--w-figure);
+  line-height: var(--lh-title);
+  letter-spacing: var(--track-title);
+  text-decoration: none;
+  color: var(--offwhite);
+  transition: color var(--d-press) ease;
+}
+.menu__label {
+  transition: translate var(--d-ui) var(--ease-out);
+}
+.menu__mark {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--s-4));
+  width: var(--s-4);
+  height: 2px;
+  margin-top: -1px;
+  border-radius: var(--r-pill);
+  background: var(--offwhite);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition:
+    transform var(--d-ui) var(--ease-out),
+    opacity var(--d-press) ease;
+}
+.menu__link[aria-current="page"] .menu__mark {
+  width: var(--s-2);
+  height: var(--s-2);
+  margin-top: calc(-1 * var(--s-1));
+  background: var(--red);
+  transform: none;
+  opacity: 1;
+}
+.menu__link:focus-visible .menu__label {
+  translate: var(--s-2) 0;
+}
+.menu__link:focus-visible .menu__mark {
+  transform: none;
+  opacity: 1;
+}
+.menu__list:has(:focus-visible) .menu__link:not(:focus-visible) {
+  color: rgb(245 245 244 / 0.55);
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu__link:hover .menu__label {
+    translate: var(--s-2) 0;
+  }
+  .menu__link:hover .menu__mark {
+    transform: none;
+    opacity: 1;
+  }
+  .menu__list:has(:hover) .menu__link:not(:hover) {
+    color: rgb(245 245 244 / 0.55);
+  }
+  .menu__socials a:hover {
+    color: var(--offwhite);
+  }
+}
+/* Press: a touch dimmer, at once; the label stays put. */
+.menu__link:active {
+  color: rgb(245 245 244 / 0.72);
+  opacity: 1;
+}
+.menu__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+  margin: var(--s-8) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-base);
+}
+.menu__socials a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: rgb(245 245 244 / 0.72);
+  text-decoration: none;
+  transition: color var(--d-press) ease;
+}
+
+.menu__preview {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(36rem, 70dvh));
+    gap: var(--s-16);
+    align-content: center;
+    align-items: center;
+    padding-block: var(--nav-h);
+  }
+  .menu__link {
+    min-height: 4rem;
+  }
+  .menu__preview {
+    display: grid;
+    gap: var(--s-6);
+  }
+  /* Both stacks keep every page in one cell and crossfade, so nothing
+     resizes as the pointer runs down the list. */
+  .menu__stage,
+  .menu__notes {
+    display: grid;
+  }
+  .menu__stage {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    aspect-ratio: 6 / 5;
+    overflow: clip;
+    border-radius: var(--r-panel);
+    background: var(--graphite-raised);
+  }
+  .menu__scene,
+  .menu__note {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition:
+      opacity var(--d-ui) ease,
+      translate var(--d-ui-open) var(--ease-out);
+  }
+  .menu__scene {
+    position: relative;
+    translate: var(--s-3) 0;
+  }
+  .menu__scene[data-on],
+  .menu__note[data-on] {
+    opacity: 1;
+    translate: none;
+  }
+  .menu__note {
+    max-width: 38ch;
+    margin: 0;
+    font-size: var(--fs-lg);
+    line-height: var(--body-lh);
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+  /* The art: placed by hand on the panel, whole, never a cropped page. */
+  .menu__scene > * {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: var(--w, 60%);
+    height: auto;
+    translate: -50% -50%;
+  }
+  .menu__scene .menu__head {
+    top: auto;
+    bottom: 0;
+    translate: -50% 0;
+  }
+  .menu__scene .track-glyph {
+    color: var(--offwhite);
+    --w: 72%;
+    --track-w: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu__label,
+  .menu__mark,
+  .menu__scene,
+  .menu__note {
+    transition-property: opacity;
+  }
+  .menu__link:is(:hover, :focus-visible) .menu__label,
+  .menu__scene {
+    translate: none;
+  }
+  .menu__mark {
+    transform: none;
+  }
+}

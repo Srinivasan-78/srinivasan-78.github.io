@@ -31,13 +31,13 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
   return (
     <div className="charts">
       <figure className="chart">
-        <figcaption className="chart__title">Speed trace: public contributions per week</figcaption>
+        <figcaption className="chart__title">Public contributions per week</figcaption>
         {weeks?.length ? (
           <>
             <div className="chart__frame chart__frame--trace">
               <TraceChart
                 id="trace"
-                title="Speed trace: public GitHub contributions per week"
+                title="Public GitHub contributions per week"
                 desc={`Weekly public GitHub contributions from ${weeks[0].week} to ${weeks[weeks.length - 1].week}, with the career eras (${sectors.map((s) => s.name).join(", ")}) shaded as sectors.`}
                 points={weeks.map((w) => ({ date: w.week, value: w.count }))}
                 bands={sectors}
@@ -71,12 +71,12 @@ export default function Telemetry({ weeks, stints, sectors }: Props) {
         )}
       </figure>
       <figure className="chart">
-        <figcaption className="chart__title">Stints: public code by language, per year</figcaption>
+        <figcaption className="chart__title">Public code by language, per year</figcaption>
         {stints.length ? (
           <>
             <StintBars
               id="stints"
-              title="Stints: public code by language, per year"
+              title="Public code by language, per year"
               desc={`Share of public code by language, one bar per year (${stints.length > 1 ? `${stints[0].year} to ${stints[stints.length - 1].year}` : stints[0].year}): ${stints.map((s) => `${s.year}: ${s.parts.map((p) => `${p.name} ${percent(p.share)}`).join(", ")}`).join("; ")}.`}
               rows={stints.map((s) => ({ label: String(s.year), parts: s.parts }))}
             />

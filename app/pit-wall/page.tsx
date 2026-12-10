@@ -28,14 +28,14 @@ export default function Page() {
   return (
     <main id="main" tabIndex={-1} className="page page--pit-wall" data-theme="dark">
       <section className="section" data-theme="dark">
-        <PageHead title="Pit wall" lede="Every deploy as a lap, and the numbers that cleared this build for release." />
+        <PageHead title="Pit wall" lede="How this site is built, and the numbers that cleared this build for release." />
       </section>
       <section className="section band pitwall-laps" data-theme="dark" aria-labelledby="laps-h">
         <h2 className="h-sub" id="laps-h">
-          Workflow runs as laps
+          GitHub Actions runs as laps
         </h2>
         <p className="meta">
-          Each completed GitHub Actions run is a lap, timed from start to finish, oldest on the left.
+          Timed from start to finish, oldest on the left.
           {data.fetchedAt ? ` Snapshot read from GitHub on ${WHEN.format(new Date(data.fetchedAt))}.` : " No snapshot from GitHub yet."}
         </p>
         <div className="pitwall-laps__grid">
@@ -49,7 +49,7 @@ export default function Page() {
       {/* The live monitors read /pit-wall.json after load (it is written
           after the build), so they come after the build-time laps: when
           they fill in, nothing on screen above them moves (CLS). */}
-      <section className="section band pitwall-wrap" data-theme="dark" aria-label="Build telemetry">
+      <section className="section band pitwall-wrap" data-theme="dark" aria-label="Build numbers">
         <PitWall />
         <noscript>
           <p className="lede">The monitors need JavaScript. The raw numbers are in <a className="link link--inline" href="/pit-wall.json">pit-wall.json</a>.</p>

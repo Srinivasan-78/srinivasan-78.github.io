@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import HeadSpin from "@/components/helmet/HeadSpin";
 
 /* The top of every inner page: one h1 with the highlighter reveal, and one
    line under it. No eyebrow (only three exist on the site, §4).
@@ -27,9 +28,7 @@ export default function PageHead({
       {lede ? <p className="page-head__lede">{lede}</p> : null}
       {children}
       {art ? (
-        <div className="page-head__art" aria-hidden="true">
-          {art}
-        </div>
+        <HeadSpin>{art}</HeadSpin>
       ) : null}
     </header>
   );

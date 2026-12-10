@@ -1,8 +1,11 @@
 import type { CSSProperties } from "react";
 import type { SiteImage } from "@/lib/data/images";
 import { diagramSvg } from "@/lib/diagram";
+import HelmetSpin from "@/components/helmet/HelmetSpin";
+import { helmetInfo } from "@/components/helmet/info";
 import HelmetArt, { hasHelmetRender } from "./HelmetArt";
 import { projectBySlug } from "@/lib/projects";
+import { wallProjects } from "@/lib/wall";
 
 /* One image from the set (§13), with its caption eyebrow ("Cairn, 2026").
    A tile is a real screenshot, a livery or diagram drawn in code and
@@ -73,11 +76,14 @@ export default function ImageTile({ image, scope }: { image: SiteImage; scope: s
   let art;
   if (image.source === "livery") {
     /* The project's livery on the 3D cel helmet (scripts/render-helmets.ts),
-       as on the Livery Wall; the project's own flat livery SVG (written by
+       as on the Livery Wall, and like there it turns in 3D under
+       a mouse (components/helmet); the project's own flat livery SVG (written by
        scripts/assets.ts) only for a project not rendered yet. */
     art = hasHelmetRender(project.slug) ? (
       <div className="tile__art tile__art--render">
-        <HelmetArt slug={project.slug} className="tile__render" alt={image.alt} />
+        <HelmetSpin info={helmetInfo(wallProjects([project], { featureFirst: false })[0])} kind="tile" className="tile__spin">
+          <HelmetArt slug={project.slug} className="tile__render" alt={image.alt} />
+        </HelmetSpin>
       </div>
     ) : (
       <div className="tile__art">

@@ -10,7 +10,7 @@ import { D, gsap, prefersReducedMotion, ScrollTrigger, setupGsap } from "@/lib/s
 import { dropOverlays, overlayDepth, popOverlay } from "@/lib/shell/overlay";
 import { getLenis, lockScroll, setLenis, unlockScroll } from "@/lib/shell/scroll";
 import { getShell, setShell, useShell } from "@/lib/shell/store";
-import Menu, { type MenuImage } from "./Menu";
+import Menu from "./Menu";
 import Nav from "./Nav";
 import Reveals from "./Reveals";
 import { enterPage } from "@/lib/shell/enter";
@@ -84,7 +84,7 @@ function unclipped(el: HTMLElement) {
   return r.height > 0 && r.top >= top - 1 && r.bottom <= bottom + 1;
 }
 
-export default function Shell({ children, menuImages }: { children: React.ReactNode; menuImages: MenuImage[] }) {
+export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const path = useShell((s) => s.path);
@@ -562,7 +562,7 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
   return (
     <>
       <Nav onMenu={toggleMenu} />
-      <Menu open={menuOpen} onClose={closeMenu} images={menuImages} />
+      <Menu open={menuOpen} onClose={closeMenu} />
       {mounted && path === "3d" ? (
         <Suspense fallback={null}>
           <Stage />

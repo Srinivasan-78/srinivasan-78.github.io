@@ -1,18 +1,36 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { liveryPaint, liverySides } from "@/lib/hero/liveryProjects";
-import type { Project } from "@/lib/projects";
 
-/* A project's livery for the 3D helmet (v14: each project its own).
-   The side view from lib/hero/liveryProjects.ts, drawn on two canvases the cel shader
-   projects onto the cheeks (celHelmet in celMaterial.ts):
-   - left: the side view as drawn (seen from −X, the front is on the
-     viewer's right, as in the SVG);
-   - right: the paint mirrored, with the "78" and the glyph redrawn at the
-     mirrored spot so they read the right way from +X (liverySides does it,
-     since only the generator knows where its number sits).
-   Plus the shader's paint options: base tone, visor tint, crown stripes.
-   Used by scripts/render-helmets.ts; the site's own helmet keeps the brand
-   livery (helmetModel.ts). */
+/* RUNTIME API: paint the 3D helmet in a project's livery.
+
+   Import this file from a lazy client chunk only (it must never reach the
+   home page's first load). It imports nothing from lib/projects.ts.
+
+     import { celHelmet, celOutline, outlineUniform } from "@/lib/hero/celMaterial";
+     import { projectLivery } from "@/lib/hero/liveryTexture";
+     import { loadHelmet } from "@/lib/hero/helmetModel";
+
+     const { model } = await loadHelmet();            // cached: one GLB fetch per page
+     const own = await projectLivery("repo2graph");   // any slug in lib/projects.ts
+     const paint = celHelmet(own.livery, own.paint);  // ONE material for both meshes (shell, visor)
+     const ink = celOutline();                        // the ink hull: the same model drawn again
+     // per frame, before rendering: outlineUniform.value = line width in view units
+     // (INK.ofFrameHeight × 2 × the helmet's world height is a good line)
+     // on unmount:
+     paint.dispose(); ink.dispose(); own.dispose();
+
+   What you get back ({ livery, paint, dispose }) is opaque: pass livery and
+   paint straight to celHelmet. The whole shell is painted (both cheeks,
+   crown, chin and rear), so the helmet can turn all the way round, and
+   lettering reads the right way on every side. No lights are needed for
+   the paint: the cel shading is in the shader. Painting takes one or two
+   frames on the main thread (two canvases), so call it on hover intent or
+   idle, not inside a pointermove handler. It needs the DOM (a 2D canvas).
+
+   Turning: the model is 1 unit tall, origin at the chin bottom, the visor
+   facing +Z. rotation.y = 1.4 rad is the pose of the still renders
+   (public/img/helmets/render/<slug>), so start the turn there and the
+   still and the live helmet line up. */
 
 const svgImage = async (svg: string) => {
   const img = new Image();
@@ -34,8 +52,19 @@ function texture(img: HTMLImageElement) {
   return t;
 }
 
-export async function projectLivery(project: Pick<Project, "slug" | "livery">) {
+/** Everything needed to paint the 3D helmet for one project (see the top of
+    this file). Takes the slug. */
+export async function projectLivery(slug: string) {
+  const project = { slug, livery: { seed: slug, palette: 0 } };
   const sides = liverySides(project);
   const [left, right] = await Promise.all([svgImage(sides.left), svgImage(sides.right)]);
-  return { livery: { left: texture(left), right: texture(right) }, paint: liveryPaint(project) };
+  const livery = { left: texture(left), right: texture(right) };
+  return {
+    livery,
+    paint: liveryPaint(project),
+    dispose() {
+      livery.left.dispose();
+      livery.right.dispose();
+    },
+  };
 }

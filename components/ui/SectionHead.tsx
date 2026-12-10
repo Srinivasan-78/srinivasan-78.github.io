@@ -2,7 +2,7 @@ import SectionLink from "@/components/ui/SectionLink";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/* A numbered section heading on the long inner pages (Work, Crew): the
+/* A section heading on the inner pages (Work numbers its sections): the
    section's place in the page ("02"), the heading, and a deep link to it.
 
    `rail`: on wide screens a vertical "02 / 06  Education" sits in the left
@@ -29,15 +29,16 @@ export default function SectionHead({
   anchor: string;
   /** A shorter name for the rail, when the heading is long. */
   short?: string;
-  n: number;
-  total: number;
+  /** Left out on a page too short to number. */
+  n?: number;
+  total?: number;
   title: string;
   rail?: boolean;
   quiet?: boolean;
 }) {
   return (
     <>
-      {rail ? (
+      {rail && n !== undefined && total !== undefined ? (
         <p className="sec-rail" aria-hidden="true">
           <span className="sec-rail__label">
             <span className="sec-rail__n">
@@ -53,9 +54,11 @@ export default function SectionHead({
         </h2>
       ) : (
         <header className="sec-head">
-          <span className="sec-head__n" aria-hidden="true">
-            {pad(n)}
-          </span>
+          {n === undefined ? null : (
+            <span className="sec-head__n" aria-hidden="true">
+              {pad(n)}
+            </span>
+          )}
           <h2 className="h-section sec-head__title" id={id} data-reveal>
             {title}
           </h2>

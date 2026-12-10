@@ -70,8 +70,7 @@
   min-width: var(--s-8);
   padding: var(--s-1) var(--s-2);
   border-radius: var(--r-control);
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-xs);
   line-height: 1;
   letter-spacing: var(--track-caps);
@@ -119,7 +118,7 @@
 }
 /* The figures fit the pinned screen with the bezel round them. */
 .wheel .hud__value {
-  font-size: min(var(--fs-display), 19svh);
+  font-size: min(var(--fs-figure), 12svh);
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 1024px) {

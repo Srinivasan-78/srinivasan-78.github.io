@@ -1,11 +1,9 @@
-import Link from "next/link";
 import GameLibrary from "@/components/pages/GameLibrary";
 import LiveryWall from "@/components/sections/LiveryWall";
 import HelmetArt from "@/components/ui/HelmetArt";
 import PageHead from "@/components/ui/PageHead";
 import TimingTower from "@/components/ui/TimingTower";
 import { BY_GENRE, FAVOURITES, GAME_COUNT, PURSUITS } from "@/lib/data/gaming";
-import { HOME_COPY } from "@/lib/data/profile";
 import { PROJECT_GROUPS, PROJECTS } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
 /* The classification-sheet print styles (also used by project pages). */
@@ -18,33 +16,23 @@ import { wallProjects } from "@/lib/wall";
    The full catalogue in its four groups, with the same helmet cards,
    diagrams and drawer as the home wall; every project appears once. Then
    #hobbies, which is what /hobby used to be: favourites (iRacing first),
-   sim racing, the other pursuits and the game library as a type-only list. */
+   the other pursuits and the game library as a type-only list. The timing tower
+   closes the projects, and is only here (v15). */
 export const metadata = pageMetadata({
   title: "Garage",
-  description: "Side projects, homelab, sim racing and the rest.",
+  description: "Every side project, which repository moved last, and the games, art and puzzles outside work.",
   path: "/garage/",
 });
 
-const SIM_RACING = ["iRacing", "F1 25", "Assetto Corsa", "Assetto Corsa Competizione"];
 const slug = (text: string) => text.replace(/\W+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 
 export default function Garage() {
-  const racing = BY_GENRE.flatMap((g) => g.titles).filter((t) => SIM_RACING.includes(t));
-  const { before, link, after } = HOME_COPY.bioSecondary;
   return (
     <main id="main" tabIndex={-1} className="page page--garage" data-theme="dark">
       <section className="section" data-theme="dark">
         <PageHead
           title="Garage"
-          lede={
-            <>
-              Side projects, homelab, sim racing and the rest. {before}
-              <Link className="link link--inline" href={`${link.href}/`}>
-                {link.label}
-              </Link>
-              {tidy(after)}
-            </>
-          }
+          lede="Side projects, homelab, sim racing and the rest."
           art={<HelmetArt slug="repo2graph" className="page-head__helmet" />}
         />
       </section>
@@ -67,6 +55,8 @@ export default function Garage() {
         );
       })}
 
+      <TimingTower />
+
       <section className="section hobbies band" id="hobbies" data-theme="dark" aria-labelledby="hobbies-title">
         <h2 className="h-section" id="hobbies-title" data-reveal>
           Hobbies
@@ -80,17 +70,6 @@ export default function Garage() {
             <li key={f.id} className="fav">
               <span className="fav__title">{tidy(f.title)}</span>
               <span className="meta">{f.kind}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 className="h-sub" id="racing-title">
-          Sim racing
-        </h3>
-        <ul className="favs" aria-labelledby="racing-title">
-          {racing.map((title) => (
-            <li key={title} className="fav">
-              <span className="fav__title">{tidy(title)}</span>
             </li>
           ))}
         </ul>
@@ -110,7 +89,6 @@ export default function Garage() {
         <h3 className="h-sub">Game library</h3>
         <GameLibrary genres={BY_GENRE} total={GAME_COUNT} />
       </section>
-      <TimingTower />
     </main>
   );
 }

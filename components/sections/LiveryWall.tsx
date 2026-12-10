@@ -6,7 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Flip as FlipPlugin } from "gsap/Flip";
 import Icon from "@/components/primitives/Icon";
-import HelmetArt, { hasHelmetRender } from "@/components/ui/HelmetArt";
+import HelmetSpin from "@/components/helmet/HelmetSpin";
+import { helmetInfo } from "@/components/helmet/info";
+import { watchHelmets } from "@/components/helmet/watch";
+import HelmetArt from "@/components/ui/HelmetArt";
 import { hiss } from "@/lib/shell/audio";
 import { D, gsap, prefersReducedMotion, setupGsap } from "@/lib/shell/gsap";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
@@ -15,11 +18,9 @@ import { useModal } from "@/lib/shell/useModal";
 /* Section 7 (§10): the Livery Wall. Every project gets its own helmet.
 
    - Not a uniform grid: the spans come from the server (see wallLayout).
-   - Hover (fine pointer): the card's inner layer tilts up to 6°, a 1 px
-     red line traces its edge, and the livery pixel-dissolves into the
-     project's architecture diagram (its numbered steps when it has none).
-     The diagram's markup goes in on the first hover, not with the page.
-     Touch: the first tap shows the diagram, the second opens the drawer.
+   - Hover, drag, touch or the arrow keys turn the helmet itself in 3D,
+     with the project's details on it (components/helmet, which loads on
+     the first of those). A 1 px red line traces the hovered card's edge.
    - Select: a drawer (a bottom sheet on phones) with the explanation,
      stack, stats, links and the full diagram. It owns one history entry.
    - The helmet flies from the card to the drawer header on an arc.
@@ -46,23 +47,12 @@ export type WallProject = {
   steps: { label: string; body: string }[];
   /** One inline SVG per diagram part (lib/diagram.ts). */
   diagrams: string[];
-  /** The card's hover diagram (part 1, two columns), or "" for none. */
-  chart: string;
   span: number;
   featured: boolean;
   offset: boolean;
 };
 
 const OVERLAY = "drawer";
-const CELLS = { cols: 12, rows: 10 };
-
-/* The hover tilt and dissolve are for a fine pointer that can hover. A
-   touch screen that also reports mouse-type pointer events (an emulated
-   phone, a stylus) ran the 120-cell dissolve for every card that slid
-   under a resting pointer while scrolling: 50 frames over 20 ms on the
-   reference phone profile. Touch keeps its tap-to-show behaviour. */
-const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
 /* Flip (the filter) and MotionPath (the drawer flight) are only needed
    once the wall is on screen, so they load as the grid nears the viewport
    instead of with home's first paint (~9 KB gzip, PROMPT.md §15). */
@@ -118,7 +108,6 @@ export default function LiveryWall({
   const panel = useRef<HTMLDivElement>(null);
   const flip = useRef<ReturnType<typeof FlipPlugin.getState> | null>(null);
   const flight = useRef<DOMRect | null>(null);
-  const tapped = useRef<string | null>(null);
   const [year, setYear] = useState<number | "all">("all");
   const [slug, setSlug] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
@@ -179,46 +168,20 @@ export default function LiveryWall({
     });
   }, [year]);
 
-  /* --- Hover: tilt and the pixel dissolve --- */
-  const face = useCallback((card: HTMLElement, next: "livery" | "diagram", chart?: string) => {
-    if (card.dataset.face === next) return;
-    const slot = card.querySelector<HTMLElement>(".lcard__chart");
-    if (next === "diagram" && chart && slot && !slot.childElementCount) slot.innerHTML = chart;
-    const host = card.querySelector<HTMLElement>(".lcard__pixels");
-    if (!host) return;
-    if (prefersReducedMotion()) {
-      card.dataset.face = next;
-      return;
-    }
-    if (!host.childElementCount) {
-      host.append(...Array.from({ length: CELLS.cols * CELLS.rows }, () => document.createElement("i")));
-    }
-    const cells = host.children;
-    gsap.killTweensOf(cells);
-    gsap
-      .timeline()
-      .to(cells, { opacity: 1, duration: 0.01, stagger: { amount: 0.14, from: "random" } })
-      .add(() => {
-        card.dataset.face = next;
-      })
-      .to(cells, { opacity: 0, duration: 0.01, stagger: { amount: 0.14, from: "random" } });
-  }, []);
-
-  const onMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse" || prefersReducedMotion() || !canHover()) return;
-    const inner = e.currentTarget.querySelector<HTMLElement>(".lcard__inner");
-    if (!inner) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
-    gsap.to(inner, { rotationY: nx * 12, rotationX: -ny * 12, duration: D.uiOpen, ease: "brand-out", overwrite: "auto" });
-  };
-  const onLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const inner = e.currentTarget.querySelector<HTMLElement>(".lcard__inner");
-    if (inner) gsap.to(inner, { rotationY: 0, rotationX: 0, duration: D.uiOpen, ease: "brand-out", overwrite: "auto" });
-    face(e.currentTarget.closest<HTMLElement>(".lcard")!, "livery");
-  };
+  /* --- The helmets turn in 3D (components/helmet/watch). A drag ends
+     without a click, so a click is always a choice. --- */
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    return watchHelmets(el, {
+      kind: "wall",
+      hosts: ".lcard__btn",
+      info: (host) => {
+        const p = projects.find((x) => x.slug === host.closest<HTMLElement>(".lcard")?.dataset.flipId);
+        return p ? helmetInfo(p) : null;
+      },
+    });
+  }, [projects]);
 
   /* --- Drawer --- */
   const open = (next: string, from: HTMLElement) => {
@@ -340,12 +303,17 @@ export default function LiveryWall({
     const fromHandle = !!(e.target as Element).closest(".drawer__handle");
     if (!fromHandle && (!scroller || scroller.scrollTop > 0)) return;
     drag.current = { y: e.clientY, t: e.timeStamp, last: e.clientY, v: 0, on: fromHandle };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    /* A press on the helmet stays the helmet's: sideways turns it. */
+    if (!(e.target as Element).closest("[data-h3d-host]")) e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const onDragMove = (e: React.PointerEvent) => {
     const d = drag.current;
     const el = panel.current;
     if (!d || !el) return;
+    if ((e.target as Element).closest("[data-turning]")) {
+      drag.current = null;
+      return;
+    }
     const dy = e.clientY - d.y;
     if (!d.on) {
       if (dy < 8) return; // not a downward drag yet: let the content scroll
@@ -424,54 +392,21 @@ export default function LiveryWall({
             data-offset={p.offset || undefined}
             data-more={(phoneLimit !== undefined && visible.indexOf(p) >= phoneLimit) || undefined}
             data-coda={p.slug === tabletCoda || undefined}
-            data-face="livery"
             style={{ "--span": layout.get(p.slug)?.span ?? p.span, "--start": layout.get(p.slug)?.start, display: year === "all" || p.year === year ? undefined : "none" } as CSSProperties}
           >
             <button
               type="button"
               className="lcard__btn"
               aria-haspopup="dialog"
-              onPointerEnter={(e) => e.pointerType === "mouse" && canHover() && face(e.currentTarget.closest<HTMLElement>(".lcard")!, "diagram", p.chart)}
-              onPointerMove={onMove}
-              onPointerLeave={onLeave}
-              onPointerDown={(e) => {
-                /* Touch: the first tap shows the diagram, the second opens. */
-                if (e.pointerType === "mouse") tapped.current = p.slug;
-              }}
-              onClick={(e) => {
-                const card = e.currentTarget.closest<HTMLElement>(".lcard")!;
-                const keyboard = e.detail === 0;
-                if (!keyboard && tapped.current !== p.slug) {
-                  grid.current?.querySelectorAll<HTMLElement>('.lcard[data-face="diagram"]').forEach((c) => face(c, "livery"));
-                  tapped.current = p.slug;
-                  face(card, "diagram", p.chart);
-                  return;
-                }
-                open(p.slug, card);
-              }}
+              aria-keyshortcuts="ArrowLeft ArrowRight"
+              data-h3d-host
+              onClick={(e) => open(p.slug, e.currentTarget.closest<HTMLElement>(".lcard")!)}
             >
-              <span className="lcard__inner">
-                <span className={hasHelmetRender(p.slug) ? "lcard__art lcard__art--render" : "lcard__art"}>
+              <span className="lcard__inner" data-h3d-plate>
+                <span className="lcard__art" data-h3d-art>
                   {/* The first row loads at once; the title is the card's text. */}
                   <HelmetArt slug={p.slug} className="lcard__livery" lazy={i >= 2} />
-                  <span className="lcard__diagram" aria-hidden="true" />
-                  <span className="lcard__pixels" aria-hidden="true" />
                 </span>
-                {/* The diagram (or, without one, the steps) sits over the
-                    art, not inside its mask, so the helmet's curve never
-                    cuts a line of text. */}
-                {p.chart ? (
-                  <span className="lcard__chart" aria-hidden="true" />
-                ) : (
-                  <span className="lcard__steps" aria-hidden="true">
-                    {p.steps.slice(0, 6).map((s, i) => (
-                      <span key={s.label}>
-                        <b>{String(i + 1).padStart(2, "0")}</b>
-                        <span>{s.label}</span>
-                      </span>
-                    ))}
-                  </span>
-                )}
                 {/* The hover trace: a 1 px red line drawn round the card. */}
                 <svg className="lcard__trace" aria-hidden="true">
                   <rect pathLength="1" />
@@ -485,6 +420,10 @@ export default function LiveryWall({
                 {p.private ? <span className="badge">Private repository</span> : null}
               </span>
             </button>
+            {/* What the callouts on the turning helmet say, as plain text. */}
+            <p className="sr-only">
+              {p.teaser} Stack: {p.stack.join(", ")}. {helmetInfo(p).status.join(", ")}.
+            </p>
           </li>
         ))}
       </ul>
@@ -520,13 +459,15 @@ export default function LiveryWall({
                 </div>
                 <div className="drawer__scroll">
                   <div className="drawer__content">
-                    <HelmetArt
-                      slug={project.slug}
-                      className="drawer__thumb"
-                      alt={`${project.title}: helmet livery`}
-                      lazy={false}
-                      style={{ viewTransitionName: `helmet-${project.slug}` }}
-                    />
+                    <HelmetSpin key={project.slug} info={helmetInfo(project)} kind="stage">
+                      <HelmetArt
+                        slug={project.slug}
+                        className="drawer__thumb"
+                        alt={`${project.title}: helmet livery`}
+                        lazy={false}
+                        style={{ viewTransitionName: `helmet-${project.slug}` }}
+                      />
+                    </HelmetSpin>
                     <h3 className="drawer__title" id="drawer-title">
                       {project.title}
                     </h3>

@@ -13,9 +13,7 @@
 }
 .uptime dt {
   font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--text-muted);
 }
 .uptime dd {

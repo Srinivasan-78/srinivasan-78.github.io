@@ -29,32 +29,14 @@
   padding-top: calc(var(--nav-h) + var(--page-top));
   padding-bottom: var(--s-16);
 }
-/* Words never split and punctuation never sits alone: at the 52 px floor
-   "UPSTREAM." (Crew) is wider than a 320 px column, so the size also
-   follows the viewport below about 390 px (15.5vw fits the longest title
-   word with room to spare). break-word only breaks a word that still
-   cannot fit on a line of its own. */
+/* break-word only breaks a word that cannot fit on a line of its own. */
 .page-head__title {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: min(var(--fs-display), 15.5vw);
-  line-height: var(--lh-display);
-  letter-spacing: var(--track-display);
-  text-transform: uppercase;
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
   overflow-wrap: break-word;
   text-wrap: balance;
-}
-/* Two-face titles (the home Split's pairing): a word in Mona Sans beside
-   Titillium 900. Unused by the v14 page heads (Work, Garage), kept for
-   PageHead titles that mix the faces. */
-.page-head__sans {
-  font-family: var(--font-sans);
-  font-weight: 600;
-}
-/* Titillium's capitals are shorter than Mona's at the same size: the first
-   word steps up so both words share a cap height and a top line. */
-.page-head__display {
-  font-size: 1.07em; /* cap height 0.69em vs Mona's 0.74em, measured */
 }
 /* The art beside the title (PageHead `art`): wide screens only, at the
    right edge of the measure, level with the title and behind it where a
@@ -143,8 +125,9 @@
 }
 .h-section {
   font-size: var(--fs-4xl);
-  line-height: 1.05;
-  letter-spacing: var(--track-display);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
 }
 .h-sub {
   padding-top: var(--s-8);
@@ -189,9 +172,8 @@
 }
 .sec-head__n {
   flex: none;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-lg);
+  font-weight: 500;
+  font-size: var(--fs-base);
   line-height: 1;
   color: var(--text-muted);
 }
@@ -231,7 +213,7 @@
   .sec-link {
     opacity: 0;
   }
-  :is(.sec-head, .round__title):hover .sec-link,
+  .sec-head:hover .sec-link,
   .sec-link:focus-visible,
   .sec-link[data-copied] {
     opacity: 1;
@@ -263,11 +245,8 @@
     display: flex;
     flex: none;
     gap: var(--s-3);
-    font-family: var(--font-display);
     font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: var(--track-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     white-space: nowrap;
     color: var(--text-muted);
     writing-mode: vertical-rl;
@@ -354,11 +333,10 @@
   box-shadow: inset 0 -1px var(--line);
 }
 .company__name {
-  font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--w-head);
   font-size: var(--fs-3xl);
-  line-height: 1;
-  text-transform: uppercase;
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .company__roles {
   display: grid;
@@ -402,7 +380,7 @@
     display: none;
   }
 }
-/* The page index under the head: the six sections as sector boxes, each
+/* The page index under the head: the sections as sector boxes, each
    one a jump to its section. */
 .toc {
   padding-bottom: var(--group-y);
@@ -429,8 +407,7 @@
   transition: box-shadow var(--d-ui) var(--ease-out);
 }
 .toc__n {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
 }
 .toc__link:active {
@@ -448,7 +425,7 @@
 }
 @media (min-width: 1024px) {
   .toc__list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 /* Each race report carries its place in the company's list, like a car
@@ -457,9 +434,8 @@
   display: inline-block;
   min-width: 2.5ch;
   margin-right: var(--s-2);
-  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--text-muted);
 }
@@ -534,8 +510,8 @@
   display: grid;
 }
 .langs__name {
-  font-size: var(--fs-2xl);
-  font-weight: 600;
+  font-size: var(--fs-xl);
+  font-weight: var(--w-head);
   line-height: var(--lh-title);
 }
 @media (min-width: 768px) {
@@ -550,10 +526,10 @@
   padding-top: var(--s-8);
 }
 .certs__label {
-  font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--w-figure);
   font-size: var(--fs-3xl);
-  line-height: 1;
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .certs__list {
   margin: 0;
@@ -602,12 +578,12 @@
   margin: 0;
 }
 .rec__quote {
-  max-width: 22ch;
+  max-width: 34ch;
   margin: 0;
-  font-size: var(--fs-4xl);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: var(--track-display);
+  font-size: var(--fs-3xl);
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: var(--track-head);
   text-wrap: balance;
 }
 .rec__full {
@@ -820,11 +796,10 @@
   display: grid;
 }
 .fav__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-3xl);
-  line-height: 1.1;
-  text-transform: uppercase;
+  font-weight: var(--w-head);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .pursuits {
   display: grid;
@@ -898,185 +873,6 @@
 }
 
 /* ---------------------------------------------------------------
-   /season
-   --------------------------------------------------------------- */
-.rounds {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.round {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-  padding-block: var(--s-8);
-  box-shadow: inset 0 1px var(--line);
-}
-.round__n {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fs-lg);
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.round[aria-current] .round__n {
-  color: var(--text);
-}
-.round__now {
-  font-family: var(--font-sans);
-  text-transform: none;
-}
-/* The round number is the calendar's big figure; "Round" is its label. */
-.round__word {
-  font-size: var(--fs-sm);
-  letter-spacing: var(--track-caps);
-}
-.round__num {
-  font-size: var(--fs-3xl);
-  font-weight: 900;
-  line-height: 1;
-}
-.round__title {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-width: 0;
-}
-/* On touch, twelve copy buttons down the calendar are noise: the rounds
-   keep their anchors, and the link shows with a fine pointer only. */
-@media not ((hover: hover) and (pointer: fine)) {
-  .round__title .sec-link {
-    display: none;
-  }
-}
-/* A date still to be confirmed: the TODO(srini) note in full, quiet, in a
-   dashed outline (a gap to fill, not a date), wrapping at a short measure. */
-.round__date--todo {
-  max-width: 32ch;
-  padding: var(--s-1) var(--s-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--r-control);
-  font-size: var(--fs-xs);
-  line-height: 1.4;
-}
-/* The round's circuit (components/rive/TrackGlyph.tsx) and its name: a
-   fact from the dataset, small, under the outline (beside it on phones). */
-.round__track {
-  view-timeline: --circuit block;
-  display: grid;
-  grid-template-columns: var(--s-16) minmax(0, 1fr);
-  column-gap: var(--s-4);
-  align-items: center;
-  margin: 0;
-  color: var(--text-muted);
-}
-.round__track svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  --track-w: 2.2;
-}
-.round[aria-current] .round__track svg {
-  color: var(--text);
-}
-.round__circuit {
-  display: grid;
-  font-size: var(--fs-xs);
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-.round__debut {
-  color: var(--text-muted);
-}
-/* Draw-on as the round enters the viewport, driven by scroll in CSS (no
-   JS). The dash is set on the <svg> and inherited through the <use> by
-   the line, whose pathLength is 1; the start tick never dashes. Without
-   scroll timelines, or with reduced motion, the outline is simply drawn. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .round__track svg {
-      stroke-dasharray: 1 1;
-      animation: track-draw var(--ease-out) both;
-      animation-timeline: --circuit;
-      animation-range: cover 10% cover 40%;
-    }
-  }
-}
-@keyframes track-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.round__body {
-  display: grid;
-  gap: var(--s-1);
-}
-.round__label {
-  font-size: var(--fs-2xl);
-  line-height: var(--lh-title);
-  letter-spacing: var(--track-title);
-  overflow-wrap: anywhere;
-}
-.round__result {
-  max-width: var(--measure);
-  color: var(--text-muted);
-}
-/* A year's certifications: one per line, not a semicolon wall. */
-.round__items {
-  display: grid;
-  gap: var(--s-1);
-  max-width: var(--measure);
-  margin: 0;
-  padding: var(--s-1) 0 0;
-  list-style: none;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-@media (min-width: 768px) {
-  .round {
-    grid-template-columns: 12rem var(--s-24) minmax(0, 1fr);
-    gap: var(--s-8);
-    align-items: start;
-  }
-  .round__track {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-2);
-  }
-  .round__track svg {
-    --track-w: 1.6;
-  }
-}
-/* Wide: the text runs to the measure and the date takes a right-aligned
-   column on the label's baseline, so the row reads across the page. */
-@media (min-width: 1024px) {
-  .round__body {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--s-8);
-    align-items: baseline;
-  }
-  .round__body > * {
-    grid-column: 1;
-  }
-  .round__body > .round__date {
-    grid-row: 1;
-    grid-column: 2;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .round__body > .round__date--todo {
-    text-align: left;
-    white-space: normal;
-  }
-}
-
-/* ---------------------------------------------------------------
    /crew
    --------------------------------------------------------------- */
 .plist {
@@ -1092,9 +888,9 @@
 }
 .pitem__name {
   font-size: var(--fs-3xl);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--track-display);
+  font-weight: var(--w-head);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .pitem__name .meta {
   letter-spacing: 0;
@@ -1106,16 +902,6 @@
   max-width: var(--measure);
 }
 .pitem__title {
-  font-weight: 600;
-}
-.pitem__roles {
-  display: grid;
-  gap: var(--s-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pitem__role {
   font-weight: 600;
 }
 /* An upstream change's facts from its host (state, date opened, the
@@ -1141,9 +927,8 @@
 }
 .spec dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 700;
+  font-size: var(--fs-base);
+  font-weight: 500;
   line-height: 1;
 }
 @media (min-width: 1024px) {
@@ -1170,10 +955,11 @@
   justify-items: start;
 }
 .project-head__title {
-  font-size: var(--fs-4xl);
-  line-height: 1.05;
-  letter-spacing: var(--track-display);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
   overflow-wrap: break-word;
+  font-weight: var(--w-head);
 }
 .project-head__teaser {
   max-width: 44ch;
@@ -1353,12 +1139,10 @@
   opacity: 0.18;
 }
 .lost__title {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: min(var(--fs-display), 15.5vw); /* as .page-head__title */
-  line-height: var(--lh-display);
-  letter-spacing: var(--track-display);
-  text-transform: uppercase;
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .lost__actions {
   display: flex;
@@ -1512,13 +1296,13 @@
   overflow-wrap: anywhere;
 }
 .monitor__value {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: var(--w-figure);
   font-size: var(--fs-3xl);
-  line-height: 1;
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .monitor__value--word {
-  text-transform: uppercase;
+
 }
 .monitor__bar {
   width: 100%;
@@ -1601,11 +1385,10 @@
   }
 }
 .egg__title {
-  font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--w-head);
   font-size: var(--fs-3xl);
-  line-height: 1;
-  text-transform: uppercase;
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
 }
 .egg__gantry {
   width: min(44rem, 100%);
@@ -1649,8 +1432,7 @@
 
 /* ---------------------------------------------------------------
    Print: /work (recruiters print). Near-black on white, no race
-   report split across a page break, the recommendation in full, link URLs
-   after their text, and a footer with where to find the rest.
+   report split across a page break, link URLs after their text, and a footer with where to find the rest.
    --------------------------------------------------------------- */
 @media print {
   @page {

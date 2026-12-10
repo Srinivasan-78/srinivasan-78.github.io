@@ -7,6 +7,8 @@ import { readmeCommands } from "@/components/project/readme";
 import SpecFigure from "@/components/project/SpecFigure";
 import SpecTable from "@/components/project/SpecTable";
 import Terminal from "@/components/project/Terminal";
+import HelmetSpin from "@/components/helmet/HelmetSpin";
+import { helmetInfo } from "@/components/helmet/info";
 import HelmetArt from "@/components/ui/HelmetArt";
 import { NAV_ITEMS } from "@/lib/nav";
 import { PROJECTS, projectBySlug } from "@/lib/projects";
@@ -143,13 +145,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 ) : null}
               </ul>
             </div>
-            <HelmetArt
-              slug={p.slug}
-              className="project-head__helmet"
-              alt={`${p.title}: helmet livery`}
-              lazy={false}
-              style={{ viewTransitionName: `helmet-${p.slug}` } as CSSProperties}
-            />
+            <HelmetSpin info={helmetInfo(p)} kind="stage" className="project-head__spin">
+              <HelmetArt
+                slug={p.slug}
+                className="project-head__helmet"
+                alt={`${p.title}: helmet livery`}
+                lazy={false}
+                style={{ viewTransitionName: `helmet-${p.slug}` } as CSSProperties}
+              />
+            </HelmetSpin>
           </div>
         </header>
 
