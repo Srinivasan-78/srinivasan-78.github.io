@@ -1,0 +1,21 @@
+[
+  {
+    "sha": "b43ebb0ca1c2593a8d18abd99ccf0043494cee27",
+    "builtAt": "2026-12-10T04:10:15.516Z",
+    "ref": "pr-91",
+    "homeJsBytes": 443977,
+    "pageWeightBytes": 4351759,
+    "audits": {
+      "tells": {
+        "ok": true,
+        "detail": "0 tells in 44 pages and 10 stylesheets."
+      },
+      "scroll": null,
+      "links": {
+        "ok": true,
+        "detail": "1755 internal links (64 external not requested), none broken."
+      }
+    },
+    "lighthouse": null
+  }
+]
