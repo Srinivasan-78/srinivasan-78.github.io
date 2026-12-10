@@ -57,7 +57,7 @@ for (const [file, source] of html) {
   let body = source;
   for (let prev = ""; prev !== body; ) {
     prev = body;
-    body = body.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
+    body = body.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, "");
   }
   for (const m of body.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const raw = m[1].replace(/&amp;/g, "&");

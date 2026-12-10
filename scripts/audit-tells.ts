@@ -302,7 +302,7 @@ for (const file of pages) {
   const html = readFileSync(file, "utf8");
   const body = strip(
     html.match(/<body[\s\S]*<\/body>/i)?.[0] ?? "",
-    /<(script|style|noscript|template)\b[\s\S]*?<\/\1\s*>/gi,
+    /<(script|style|noscript|template)\b[\s\S]*?<\/\1\b[^>]*>/gi,
   );
 
   for (const m of html.matchAll(
