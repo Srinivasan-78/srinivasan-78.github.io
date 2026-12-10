@@ -1,7 +1,6 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { lazy, startTransition, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 import EggTrigger from "@/components/egg/EggTrigger";
@@ -15,6 +14,7 @@ import Menu, { type MenuImage } from "./Menu";
 import Nav from "./Nav";
 import Reveals from "./Reveals";
 import { enterPage } from "@/lib/shell/enter";
+import { loadStage, startStage } from "@/components/gl/stageLoader";
 
 /* The persistent app shell (PROMPT.md §6). It lives in the root layout, so
    the nav, the menu, the transition overlay, Lenis and the one WebGL canvas
@@ -32,7 +32,11 @@ import { enterPage } from "@/lib/shell/enter";
    Overlays push one history entry, so the browser or OS back gesture closes
    them instead of leaving the page. */
 
-const Stage = dynamic(() => import("@/components/gl/Stage"), { ssr: false });
+/* The 3D stage is a separate chunk, never requested on the 2D path. On the
+   3D path its download starts here, before hydration (components/gl/
+   stageLoader.ts); it renders only after mount, so it is never prerendered. */
+startStage();
+const Stage = lazy(loadStage);
 
 const COVER_S = 0.16;
 const UNCOVER_S = 0.2;
@@ -559,7 +563,11 @@ export default function Shell({ children, menuImages }: { children: React.ReactN
     <>
       <Nav onMenu={toggleMenu} />
       <Menu open={menuOpen} onClose={closeMenu} images={menuImages} />
-      {mounted && path === "3d" ? <Stage /> : null}
+      {mounted && path === "3d" ? (
+        <Suspense fallback={null}>
+          <Stage />
+        </Suspense>
+      ) : null}
       <div className="wipe" ref={wipe} aria-hidden="true">
         <span className="wipe__mark">S78</span>
       </div>

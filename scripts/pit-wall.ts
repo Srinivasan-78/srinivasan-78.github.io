@@ -9,8 +9,10 @@
    headless Chromium (script tags alone miss the chunks the page imports
    after load, such as the 3D stage):
    - JavaScript per route, gzip, against the §15 budgets. Home is every
-     script it requests before any interaction. Every other route is what
-     it requests that home did not.
+     script it requests before any interaction, measured twice: at
+     1440×900 (the 3D path, stage chunk included) and as a Pixel 7 (the 2D
+     path, which never requests the stage). Every other route is what it
+     requests that desktop home did not.
      (The Telemetry charts are SVG rendered at build time and load no
      script of their own, so there is no separate chart chunk to measure.)
    - The loader payload: the critical assets the start lights wait for.
@@ -41,13 +43,16 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { chromium } from "@playwright/test";
+import { chromium, devices } from "@playwright/test";
 import { CHROMIUM_ARGS, OUT, serve } from "./lib/serve";
 
 const KB = 1024;
 const MB = 1024 * KB;
 const BUDGET = {
   home: 450 * KB,
+  /* Home on the 2D path (phones, lite mode, no WebGL2): the 3D stage chunk
+     is never requested there. Measured at 228 KB when this was set. */
+  home2d: 250 * KB,
   route: 60 * KB,
   loaderDesktop: 6 * MB,
   loaderMobile: 4 * MB,
@@ -93,10 +98,10 @@ async function main() {
     ],
   });
 
-  async function load(route: string) {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-    });
+  async function load(route: string, phone = false) {
+    const context = await browser.newContext(
+      phone ? devices["Pixel 7"] : { viewport: { width: 1440, height: 900 } },
+    );
     const page = await context.newPage();
     const seen = new Set<string>();
     const files = new Set<string>();
@@ -155,6 +160,20 @@ async function main() {
           ? "all scripts, 3D stage included"
           : "all scripts, 3D stage did not load",
       });
+      /* The same page as a phone loads it (the 2D path). */
+      const flat = await load(route, true);
+      const flatStage = await flat.page.evaluate(() =>
+        Boolean(document.querySelector("canvas.stage, .stage canvas")),
+      );
+      routes.push({
+        route: "/ (2D path)",
+        gzipBytes: total(flat.seen),
+        budgetBytes: BUDGET.home2d,
+        measure: flatStage
+          ? "all scripts on a phone, 3D stage loaded (it should not)"
+          : "all scripts on a phone, no 3D stage",
+      });
+      await flat.context.close();
     } else {
       routes.push({
         route,

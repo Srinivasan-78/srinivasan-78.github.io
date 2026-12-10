@@ -90,14 +90,20 @@ class AssetManager {
   }
 
   private compute() {
+    /* Before the loader declares its list, a task that finishes early (the
+       3D stage chunk starts before hydration) is not yet a share of anything. */
+    if (!this.expected && !this.sealed) return 0;
     const entries = [...this.tasks.values()];
+    /* An expected task that has not registered yet (its module is still
+       downloading) is a share at 0%, so fonts alone never light four pods. */
+    const waiting = this.expected ? this.expected.filter((id) => !this.tasks.has(id)).length : 0;
     if (entries.length === 0) return this.sealed ? 1 : 0;
     const known = entries.filter((e) => e.task.bytes && e.task.bytes > 0);
     const knownBytes = known.reduce((s, e) => s + (e.task.bytes ?? 0), 0);
     /* Unknown-size tasks get the mean known size (or 1 when none is known),
        so the two kinds share one scale. */
     const unit = known.length ? knownBytes / known.length : 1;
-    let total = 0;
+    let total = waiting * unit;
     let loaded = 0;
     for (const e of entries) {
       const w = e.task.bytes && e.task.bytes > 0 ? e.task.bytes : unit;

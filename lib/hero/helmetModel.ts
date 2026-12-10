@@ -57,9 +57,15 @@ const ARRAYS: Record<number, { new (b: ArrayBuffer, o: number, n: number): Array
 const MAX: Record<number, number> = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 const SIZE: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3 };
 
-async function readGlb(buffer: ArrayBuffer): Promise<Group> {
+/* The decoder is its own small chunk; it is fetched alongside the GLB
+   rather than after it (loadHelmet). */
+async function meshopt() {
   const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
   await MeshoptDecoder.ready;
+  return MeshoptDecoder;
+}
+
+function readGlb(buffer: ArrayBuffer, MeshoptDecoder: Awaited<ReturnType<typeof meshopt>>): Group {
   const dv = new DataView(buffer);
   if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("helmet: not a GLB");
   const jsonLength = dv.getUint32(12, true);
@@ -174,8 +180,12 @@ async function liveryTextures(project: LiveryProject = BRAND, nudge = 0) {
 
 export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsset> {
   asset ??= (async () => {
-    const [buffer, livery] = await Promise.all([fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)), liveryTextures()]);
-    return { model: await readGlb(buffer), livery };
+    const [buffer, livery, decoder] = await Promise.all([
+      fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)),
+      liveryTextures(),
+      meshopt(),
+    ]);
+    return { model: readGlb(buffer, decoder), livery };
   })();
   asset.catch(() => {
     asset = null;

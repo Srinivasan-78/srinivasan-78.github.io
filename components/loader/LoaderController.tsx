@@ -21,13 +21,13 @@ const CADENCE_MS = 150;
 const RED_FLAG_MS = 10_000;
 
 /* The critical assets per route and render path. Only home shows the hero
-   head on first paint, so only home waits for it: the 3D head, helmet and
-   shader compile, or the 2D path's phone frames (components/sections/
+   head on first paint, so only home waits for it: the 3D stage chunk
+   (components/gl/stageLoader.ts), head, helmet and shader compile, or the 2D path's phone frames (components/sections/
    Hero2D.tsx). Every other route (subpages, the 404) counts the fonts
    alone. The persistent canvas still loads the head there, after the
    lights; AssetManager.register ignores ids that are not expected, so its
    tasks cannot hold the gantry. */
-const HOME_TASKS = { "3d": ["fonts", "head", "helmet", "shaders"], "2d": ["fonts", "frames"] } as const;
+const HOME_TASKS = { "3d": ["fonts", "stage", "head", "helmet", "shaders"], "2d": ["fonts", "frames"] } as const;
 
 export function isHomeRoute(pathname = window.location.pathname) {
   return pathname === "/" || pathname === "/index.html";
