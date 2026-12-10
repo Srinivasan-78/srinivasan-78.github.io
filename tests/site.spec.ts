@@ -115,7 +115,9 @@ test("phone platform rules", async ({ page }, info) => {
     const px = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
     return {
       smallControls: [...document.querySelectorAll("input, select, textarea")].filter((el) => px(el) < 16).map((el) => el.getAttribute("name")),
-      buttonsWithoutManipulation: [...document.querySelectorAll("button, .btn")].filter((el) => getComputedStyle(el).touchAction !== "manipulation").map((el) => el.className || el.textContent),
+      /* A helmet that turns under a sideways swipe takes pan-y, which also
+         rules out double-tap zoom. */
+      buttonsWithoutManipulation: [...document.querySelectorAll("button, .btn")].filter((el) => getComputedStyle(el).touchAction !== (el.matches("[data-h3d-host], :has([data-h3d-art])") ? "pan-y" : "manipulation")).map((el) => el.className || el.textContent),
       /* getPropertyValue, not the camelCase property: WebKit has no
          overscrollBehaviorY on CSSStyleDeclaration. Engines without the
          property have nothing to contain, so they are not checked. */

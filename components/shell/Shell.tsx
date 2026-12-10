@@ -90,6 +90,25 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = useShell((s) => s.path);
   const menuOpen = useShell((s) => s.menuOpen);
   const [mounted, setMounted] = useState(false);
+  /* The 3D stage: at once on home; elsewhere (it only draws the footer's
+     helmet interior there, and warms up for home) after the page has
+     loaded and gone quiet, so it never slows a page that isn't home. */
+  const [stageDue, setStageDue] = useState(pathname === "/");
+  const loaded = useShell((s) => s.loader === "done");
+  if (!stageDue && pathname === "/") setStageDue(true);
+  useEffect(() => {
+    if (stageDue || !loaded) return;
+    let idle = 0;
+    const timer = window.setTimeout(() => {
+      const go = () => setStageDue(true);
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(go, { timeout: 4000 });
+      else go();
+    }, 2500);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [stageDue, loaded]);
   const wipe = useRef<HTMLDivElement>(null);
   /* 1: a forward transition is covering; -1: a back/forward one. */
   const transition = useRef<0 | 1 | -1>(0);
@@ -563,7 +582,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <>
       <Nav onMenu={toggleMenu} />
       <Menu open={menuOpen} onClose={closeMenu} />
-      {mounted && path === "3d" ? (
+      {mounted && stageDue && path === "3d" ? (
         <Suspense fallback={null}>
           <Stage />
         </Suspense>

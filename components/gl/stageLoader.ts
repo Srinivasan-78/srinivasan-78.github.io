@@ -54,8 +54,10 @@ export function loadStage(): Promise<StageModule> {
   return pending;
 }
 
-/** Start the import now if the boot script chose the 3D path. */
+/** Start the import now if the boot script chose the 3D path and this is
+    home. Other pages only use the stage in the footer, so they load it once
+    they are quiet (Shell.tsx). */
 export function startStage() {
-  if (typeof document === "undefined" || !document.documentElement.classList.contains("path-3d")) return;
+  if (typeof document === "undefined" || location.pathname !== "/" || !document.documentElement.classList.contains("path-3d")) return;
   assets.register({ id: "stage", label: "Loading 3D", run: () => loadStage() });
 }
