@@ -34,6 +34,12 @@ async function garage(page: Page) {
   return { cards, errors };
 }
 
+/** Only where the browser gives out a WebGL context: Firefox on a CI server
+    has no GPU, and there the stills stay (tests/no-webgl.spec.ts). */
+async function needsWebGL(page: Page) {
+  test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "no WebGL here");
+}
+
 const live = (page: Page) => page.locator("[data-h3d-live] .h3d__gl");
 const LIVE = { timeout: 20_000 };
 
@@ -48,9 +54,10 @@ async function centre(card: Locator) {
 test.describe("with a mouse", () => {
   test.skip(({ isMobile }) => isMobile, "a mouse");
 
-  test("hover turns one helmet, and leaving brings the still back", async ({ page }) => {
+  test("hover turns one helmet, and leaving brings the still back", async ({ page, browserName }) => {
     await countContexts(page);
     const { cards, errors } = await garage(page);
+    await needsWebGL(page);
     await expect(page.locator(".h3d__gl")).toHaveCount(0);
     for (const i of [0, 1, 0]) {
       await cards.nth(i).hover();
@@ -60,12 +67,14 @@ test.describe("with a mouse", () => {
     await page.mouse.move(2, 2);
     await expect(page.locator(".h3d__gl")).toHaveCount(0, LIVE);
     await expect(cards.first().locator("img")).toHaveCSS("opacity", "1");
-    expect(await page.evaluate(() => (window as unknown as { __gl: number }).__gl)).toBe(1);
+    /* Counted from the call stack, which only Chromium spells out in full. */
+    if (browserName === "chromium") expect(await page.evaluate(() => (window as unknown as { __gl: number }).__gl)).toBe(1);
     expect(errors).toEqual([]);
   });
 
   test("a drag turns the helmet without opening it; a click opens it", async ({ page }) => {
     const { cards } = await garage(page);
+    await needsWebGL(page);
     const card = cards.first();
     await card.hover();
     await expect(live(page)).toHaveCount(1, LIVE);
@@ -85,6 +94,7 @@ test.describe("with a mouse", () => {
 
 test("the arrow keys turn the focused helmet; Enter opens it", async ({ page }) => {
   const { cards, errors } = await garage(page);
+  await needsWebGL(page);
   const card = cards.first();
   await card.focus();
   await page.keyboard.press("Shift+Tab");
@@ -100,7 +110,7 @@ test("the arrow keys turn the focused helmet; Enter opens it", async ({ page }) 
 });
 
 test.describe("by touch", () => {
-  test.skip(({ isMobile }) => !isMobile, "a touch screen");
+  test.skip(({ isMobile, browserName }) => !isMobile || browserName !== "chromium", "a touch screen, driven over CDP");
 
   test("a sideways drag turns the helmet; a tap opens it", async ({ page }) => {
     await countContexts(page);

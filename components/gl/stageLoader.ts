@@ -3,6 +3,7 @@
 import { expectedTasks } from "@/components/loader/LoaderController";
 import { assets } from "@/lib/shell/assets";
 import { getShell, setShell } from "@/lib/shell/store";
+import { webglWorks } from "@/lib/shell/webgl";
 
 /* The 3D stage (three.js, fiber, the head and helmet rigs and their
    lib/hero modules) is its own chunk, imported only on the 3D path
@@ -31,16 +32,6 @@ function toFlat(err: unknown): StageModule {
   setShell({ path: "2d" });
   if (getShell().loader !== "done") assets.expect(expectedTasks("2d"));
   return { default: () => null } as unknown as StageModule;
-}
-
-function webglWorks(): boolean {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
 }
 
 /** The stage chunk, imported once; React.lazy and the loader share it. */

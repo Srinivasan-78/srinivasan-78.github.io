@@ -3,6 +3,7 @@ import type { Engine } from "./engine";
 import type { HelmetInfo } from "./info";
 import { BLEED, POSE } from "./pose";
 import type { HelmetMode } from "./watch";
+import { webglWorks } from "@/lib/shell/webgl";
 
 /* The live helmet (imported on the first interaction, ./watch). One slot
    per helmet in use: the pointer, drag and key handling, the turn's
@@ -31,10 +32,10 @@ export function canSpin() {
   const net = (navigator as { connection?: { saveData?: boolean } }).connection;
   return (
     !broken &&
-    typeof WebGL2RenderingContext !== "undefined" &&
     !document.documentElement.classList.contains("lite") &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !net?.saveData
+    !net?.saveData &&
+    webglWorks()
   );
 }
 

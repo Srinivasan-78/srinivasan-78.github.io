@@ -1,6 +1,6 @@
 # BUILD_STATE: srinidevops.com, F1 edition
 
-The working record for the build described in `PROMPT.md` (v13). Plan, phase status, decisions, open `TODO(srini)` items and risks live here. Part A (laptop) and Part B (main machine) hand over through this file and branch `f1-redesign`.
+The working record for the build described in `PROMPT.md` (v15). For the current state, read the last section, "v15"; the rest is history. Plan, phase status, decisions, open `TODO(srini)` items and risks live here. Part A (laptop) and Part B (main machine) hand over through this file and branch `f1-redesign`.
 
 ## Phase status
 
@@ -506,3 +506,35 @@ Owner decisions are in the top block of `PROMPT.md` (v14). Work landed on the la
 1. Put the originals in `assets-src/photos/` (git-ignored; metadata including GPS is stripped on prep).
 2. Beside them, `photos.json`, in track order: `[{ "file": "...", "place": "...", "year": 2024, "alt": "...", "focal": [0.5, 0.4] }]` (`focal` optional).
 3. `npx tsx scripts/prep-images.ts`, then build, then commit `public/img/photos/` and `lib/data/images.ts`.
+
+---
+
+## v15 (laptop, 2026-12-10)
+
+The state at hand-over to the main PC. Owner decisions: the top block of `PROMPT.md`. What is left: `PART_B_PROMPT.md`. Where this section and an older one disagree, this one is right.
+
+### What exists
+
+- **Pages:** `/`, `/work/`, `/garage/`, `/season/`, `/crew/`, `/pit-wall/`, 23 project pages, privacy, terms, thank-you, a 404 that suggests the nearest page, and redirect stubs for every old address. Each fact has one page (`tests/dedupe.spec.ts`).
+- **Type:** the scale is in `app/globals.css`; Mona Sans, sentence case. **Menu:** `components/shell/Menu.tsx`, `menu.css`.
+- **Hero:** `components/sections/Hero.tsx`, `Hero2D.tsx`, `lib/hero/helmetFit.ts`; the suit's missing sleeves come from `scripts/head-sleeves.ts`.
+- **Visor dive:** `lib/hero/visorDive.ts`, `visorTrack.ts`, `DeepDive.tsx`; the phone's stills from `scripts/render-dive.ts`.
+- **Helmets:** paint in `lib/hero/livery*.ts` (API at the top of `liveryTexture.ts`; a new project needs an entry in `liveryArt.ts`), shading in `celMaterial.ts`. Turning on hover: `components/helmet/`.
+- **3D loading:** home starts it at once (`components/gl/stageLoader.ts`); other pages after they settle (`Shell.tsx`). No WebGL, phones and lite mode take the 2D path.
+- **Also:** the team-radio terminal (backtick), pit wall laps and history, spec sheets and print sheets, the helmet morph, the timing tower, charts as build-time SVG.
+- **Off or hidden on purpose:** sounds (`SOUNDS`), Rive (`RIVE_AVAILABLE`), the photo strip (until photos exist).
+
+### Checks at hand-over
+
+| Check | Result |
+|---|---|
+| Typecheck, lint, build | pass |
+| Copy and design audit | 0 tells, 44 pages |
+| Links | 1,960 internal, none broken |
+| Scroll audit | 526 steps on 12 walks, no findings |
+| Budgets | home 441.7 of 450 KB (3D), 232.2 of 250 KB (phone), other pages at most 24.5 of 60 KB |
+| Tests | Chromium, WebKit and Firefox, no retries: 316 passed, 18 skipped, 3 failed; the causes were fixed or did not recur |
+
+The laptop stalls for up to a minute under load, which times out a random page-load test now and then; the same tests pass when repeated. If that happens on the main PC, it is a real bug.
+
+Unused files that can go: `public/img/helmets/s78-ghost.svg`, `s78-34*.svg`.
