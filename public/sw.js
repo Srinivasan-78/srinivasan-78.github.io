@@ -1,140 +1,96 @@
-/* Service Worker: Stale-While-Revalidate (SWR) Snapshot & Offline Engine.
- *
- * Implements optimistic local caching for instant cold boot (<50ms):
- * 1. Navigation requests (HTML pages) return the cached snapshot immediately,
- *    while silently fetching the fresh page in the background to update the cache.
- * 2. Static assets (JS/CSS/fonts/icons) use Cache-First with network fallback.
- * 3. Works offline and survives terrible/in-flight Wi-Fi gracefully.
- */
+/* Service worker for srinidevops.com (F1 edition).
 
-const CACHE_NAME = 'sv-swr-v2';
-const PRECACHE_URLS = [
-  '/',
-  '/projects',
-  '/certifications',
-  '/hobby',
-  '/contact',
-  '/manifest.webmanifest',
-  '/favicon.ico',
-];
+   It replaces the old stale-while-revalidate worker (cache "sv-swr-v2") at
+   the same path, so existing installs update. That worker served cached
+   HTML first; left in place it would keep showing returning visitors the
+   old site. On activate this one deletes every cache that is not its own.
 
-/* respondWith() rejects anything that is not a Response — including the
-   `undefined` an exhausted cache-then-network path resolves to — and a
-   rejected respondWith surfaces to the visitor as a failed request
-   rather than as a handled miss. Every path below ends at a real
-   Response for that reason. */
-const offlineResponse = () =>
-  new Response('', {
-    status: 504,
-    statusText: 'Offline',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
+   Strategy:
+   - Navigations: network first, cached copy only when offline.
+   - /_next/static/, fonts, /models/, /rive/, /decoders/: cache first
+     (content-hashed or versioned, so a cached copy is always right).
+   - /img/ and /sfx/: stale-while-revalidate (not hashed, so a re-rendered
+     image updates on the next visit).
+   - Never cached: /devshed/ (another repository's pages), /pit-wall.json,
+     and anything that is not a same-origin GET (Formspree included). */
 
-/* cache.put() rejects on a redirected or opaque response, and a
-   navigation replayed from a cached redirect throws on the next visit
-   instead of rendering. Only plain 200s from this origin are storable. */
-const isStorable = (res) =>
-  !!res && res.status === 200 && res.type === 'basic' && !res.redirected;
+const CACHE = "srini-f1-v1";
+const PRECACHE = ["/", "/work/", "/garage/", "/season/", "/crew/", "/manifest.webmanifest", "/favicon.ico"];
 
-self.addEventListener('install', (event) => {
+const storable = (res) => !!res && res.status === 200 && res.type === "basic" && !res.redirected;
+
+const offline = () =>
+  new Response("Offline", { status: 504, statusText: "Offline", headers: { "Content-Type": "text/plain; charset=utf-8" } });
+
+self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      /* addAll() is all-or-nothing — one 404 would discard the whole
-         precache — so each URL is cached on its own and a failure is
-         tolerated. */
-      return Promise.all(
-        PRECACHE_URLS.map((url) =>
-          fetch(new Request(url, { redirect: 'follow' }))
-            .then((res) => (isStorable(res) ? cache.put(url, res) : undefined))
-            .catch(() => undefined)
-        )
-      );
-    })
+    caches.open(CACHE).then((cache) =>
+      /* One by one: addAll() is all-or-nothing, and one 404 would discard
+         the whole precache. */
+      Promise.all(
+        PRECACHE.map((url) =>
+          fetch(url)
+            .then((res) => (storable(res) ? cache.put(url, res) : undefined))
+            .catch(() => undefined),
+        ),
+      ),
+    ),
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    Promise.all([
-      self.clients.claim(),
-      caches.keys().then((keys) => {
-        return Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        );
-      }),
-    ])
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-
-  // Only handle same-origin GET requests
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/devshed' || url.pathname.startsWith('/devshed/')) return;
-
-  // Stale-While-Revalidate for HTML page navigations
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(req);
-
-        const networkFetch = fetch(req)
-          .then(async (res) => {
-            if (isStorable(res)) {
-              /* Clone before returning: the body is a stream and the
-                 page consumes it. */
-              await cache.put(req, res.clone()).catch(() => undefined);
-            }
-            return res;
-          })
-          .catch(async () => (await cache.match('/')) || offlineResponse());
-
-        /* The revalidation has to outlive the response. A worker may be
-           killed as soon as respondWith() settles, so when the cached
-           copy is what gets returned, the background write is only
-           guaranteed to land if the event is holding it open — without
-           this the "revalidate" half of SWR silently never happens and
-           the snapshot stays stale for good. */
-        if (cached) {
-          event.waitUntil(networkFetch);
-          return cached;
-        }
-        return networkFetch;
-      })
-    );
-    return;
+const put = (request, res) => {
+  if (storable(res)) {
+    const copy = res.clone();
+    caches.open(CACHE).then((cache) => cache.put(request, copy));
   }
+  return res;
+};
 
-  // Cache-First for static assets, scripts, fonts, and images
-  if (
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.match(/\.(png|ico|svg|jpg|jpeg|webp|woff2|woff|css|js)$/)
-  ) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(req);
-        if (cached) return cached;
+const networkFirst = (request) =>
+  fetch(request)
+    .then((res) => put(request, res))
+    .catch(() => caches.match(request).then((hit) => hit || caches.match("/")).then((hit) => hit || offline()));
 
-        try {
-          const networkResponse = await fetch(req);
-          if (isStorable(networkResponse)) {
-            await cache.put(req, networkResponse.clone()).catch(() => undefined);
-          }
-          return networkResponse;
-        } catch {
-          /* `cached` is known to be absent by this point — returning it
-             would resolve respondWith() with `undefined` and turn a
-             missing asset into a hard failure. */
-          return offlineResponse();
-        }
-      })
-    );
+const cacheFirst = (request) =>
+  caches.match(request).then(
+    (hit) =>
+      hit ||
+      fetch(request)
+        .then((res) => put(request, res))
+        .catch(offline),
+  );
+
+const staleWhileRevalidate = (request) =>
+  caches.match(request).then((hit) => {
+    const fresh = fetch(request)
+      .then((res) => put(request, res))
+      .catch(() => hit || offline());
+    return hit || fresh;
+  });
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  const path = url.pathname;
+  if (path.startsWith("/devshed/") || path === "/devshed" || path === "/pit-wall.json" || path === "/sw.js") return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(request));
+  } else if (/^\/(_next\/static|models|rive|decoders)\//.test(path) || /\.woff2$/.test(path)) {
+    event.respondWith(cacheFirst(request));
+  } else if (/^\/(img|sfx)\//.test(path)) {
+    event.respondWith(staleWhileRevalidate(request));
   }
 });

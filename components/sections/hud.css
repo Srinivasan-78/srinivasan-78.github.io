@@ -1,0 +1,271 @@
+/* The deep dive's HUD as an onboard display (§10 section 6): a thin bezel
+   round the four figures, a 15-light rev bar across the top with three
+   sector minis on its left and a DRS tag on its right.
+
+   Palette: off-white and charcoal only. The HUD is not on the §14 list of
+   red marks, so the lights are off-white when lit and a charcoal tint of
+   the same colour when dark.
+
+   Motion: the camera lands on this (DeepDive moves .wheel up into place as
+   the visor dive ends), a scan line draws the display on, then the lights
+   come on left to right as the section scrolls on (its own view timeline,
+   --dive-run), the sector minis light with each group of five, and the
+   DRS tag opens once the bar is full. Every animation holds the dark
+   state and lets go at its point in the scroll, so the resting style is
+   the final one: reduced motion, no scroll timelines and no JavaScript
+   all show the display on, the bar lit and DRS open. */
+
+.wheel {
+  display: grid;
+  gap: var(--s-8);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-8) var(--s-8);
+  position: relative;
+  border-radius: var(--r-panel);
+  /* A display, not a card: near black, with the sky on its glass. */
+  background:
+    linear-gradient(115deg, rgb(245 245 244 / 0.07), transparent 34%),
+    var(--graphite-deep);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 var(--s-6) var(--s-16) rgb(var(--shadow) / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+/* Where no canvas draws the wheel round it: a frame of its own. */
+html:not(.path-3d) .wheel,
+.dive:not(.is-live) .wheel {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 var(--s-2) var(--graphite-raised),
+    0 0 0 calc(var(--s-2) + 1px) rgb(245 245 244 / 0.22),
+    0 var(--s-6) var(--s-16) rgb(var(--shadow) / 0.6);
+}
+/* The boot: a cover in the display's own black, lifted by the scan line. */
+.wheel__boot {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.wheel__cover,
+.wheel__scan {
+  position: absolute;
+  inset: 0;
+}
+.wheel__cover {
+  background: var(--graphite-deep);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+.wheel__scan {
+  border-top: 2px solid var(--text);
+  background: linear-gradient(rgb(245 245 244 / 0.16), transparent 22%);
+  opacity: 0;
+}
+@supports (corner-shape: squircle) {
+  .wheel {
+    corner-shape: squircle;
+  }
+}
+
+/* The bar: sectors · rev lights · DRS, on one hairline. */
+.wheel__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-6);
+  padding-bottom: var(--s-6);
+  box-shadow: inset 0 -1px var(--line);
+}
+.wheel__revs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.wheel__led {
+  flex: 0 0 1.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+/* Three groups of five, as on a wheel. */
+.wheel__led:nth-child(5n):not(:last-child) {
+  margin-inline-end: var(--s-2);
+}
+.wheel__sectors {
+  display: flex;
+  gap: var(--s-1);
+}
+.wheel__sector,
+.wheel__drs {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--s-8);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-control);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  line-height: 1;
+  letter-spacing: var(--track-caps);
+}
+/* A sector mini: its name over a short lit rule. */
+.wheel__sector {
+  padding-bottom: var(--s-2);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wheel__sector::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--s-2) 4px;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+/* DRS: an outlined tag that fills when open. The fill and the dark
+   copy of the label are one layer, so opening it is an opacity change. */
+.wheel__drs {
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wheel__drs::before {
+  content: "DRS";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* A channel number before each label, like the pages of a wheel display. */
+.hud__ch {
+  display: inline-block;
+  margin-inline-end: var(--s-2);
+  padding: 0 var(--s-1);
+  border-radius: var(--r-min);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-variant-numeric: tabular-nums;
+}
+/* The figures fit the pinned screen with the bezel round them. */
+.wheel .hud__value {
+  font-size: min(var(--fs-figure), 12svh);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  .wheel {
+    padding: var(--s-6) var(--s-12) var(--s-12);
+  }
+  .wheel .hud {
+    column-gap: var(--s-24);
+  }
+}
+/* Phones: the lights take the whole first row; sectors and DRS share the
+   second, either end. */
+@media (max-width: 767px) {
+  .wheel {
+    width: 100%;
+    padding: var(--s-4) var(--s-4) var(--s-6);
+    gap: var(--s-6);
+  }
+  .wheel__bar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-bottom: var(--s-4);
+  }
+  .wheel__revs {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .wheel__drs {
+    justify-self: end;
+  }
+  .wheel__led {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .wheel__led:nth-child(5n):not(:last-child) {
+    margin-inline-end: var(--s-1);
+  }
+}
+/* The pinned HUD stands low in the frame, as a wheel does: the road and
+   the halo are above it. Higher specificity than the home.css rule. */
+section.dive.is-live .dive__hud {
+  padding-block: calc(var(--nav-h) + 13svh) var(--s-12);
+}
+@media (max-width: 767px) {
+  section.dive.is-live .dive__hud {
+    padding-top: calc(var(--nav-h) + 20svh);
+  }
+}
+
+/* --- Scroll-linked lighting --- */
+@keyframes hud-dark {
+  from,
+  to {
+    opacity: 0.14;
+  }
+}
+@keyframes hud-shut {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Without the pin (no script yet): the HUD is a plain block under the
+       helmet, and lights as it scrolls into view. */
+    .dive__hud {
+      view-timeline: --hud-in block;
+    }
+    .wheel__led,
+    .wheel__sector::after,
+    .wheel__drs::before {
+      animation-duration: auto;
+      animation-fill-mode: backwards;
+      animation-timeline: --hud-in;
+    }
+    .wheel__led {
+      animation-name: hud-dark;
+      animation-range: entry 0% cover calc(22% + var(--i) * 1.4%);
+    }
+    .wheel__sector::after {
+      animation-name: hud-dark;
+      animation-range: entry 0% cover calc(27.6% + var(--s) * 7%);
+    }
+    .wheel__drs::before {
+      animation-name: hud-shut;
+      animation-range: entry 0% cover 45%;
+    }
+    /* Pinned: the display is on by 89% of the section's scroll
+       (lib/hero/visorTrack.ts), the lights run from 84% to 94%, a sector
+       per five, and DRS opens at 95%. contain 0% to 100% is DeepDive's
+       own trigger, top top to bottom bottom. */
+    .dive.is-live {
+      view-timeline: --dive-run block;
+    }
+    .dive.is-live .wheel__led,
+    .dive.is-live .wheel__sector::after,
+    .dive.is-live .wheel__drs::before {
+      animation-timeline: --dive-run;
+    }
+    .dive.is-live .wheel__led {
+      animation-range: contain 0% contain calc(84% + var(--i) * 0.7%);
+    }
+    .dive.is-live .wheel__sector::after {
+      animation-range: contain 0% contain calc(86.8% + var(--s) * 3.5%);
+    }
+    .dive.is-live .wheel__drs::before {
+      animation-range: contain 0% contain 95%;
+    }
+  }
+}

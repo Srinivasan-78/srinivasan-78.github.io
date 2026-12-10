@@ -1,0 +1,221 @@
+/* The pit stop's health gate made visible (§10 7b). Under the Gate stage:
+   the four conditions it checks, ticked off one by one, and the retry
+   budget as five pips (5 attempts, 2 s apart, from the data). Under
+   Promote: the lollipop board, which turns from STOP to GO as the flow
+   reaches the promote step.
+
+   Palette: off-white and charcoal only (neither mark is on the §14 list of
+   red uses). STOP is the charcoal face, GO the off-white one.
+
+   Motion: CSS scroll timelines, no script. On the pinned screen (768 px
+   and up, PitStop live) they ride the pin's own scroll, --pit-run, whose
+   contain range is PitStop's trigger (top top to bottom bottom) cut into
+   eight beats: Gate is beat 4 (37.5% to 50%), Promote beat 5 (from 50%).
+   Elsewhere (phones, no script) each block lights as it scrolls into
+   view. Every animation holds the pending state and lets go at its
+   point, so the resting style is the final one: reduced motion, no scroll
+   timelines and no JavaScript show every check ticked and the board on
+   GO. No loops: the pips light once, in order, as the scroll passes. */
+
+.pit__gate {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pit__checks {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pit__check {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  line-height: 1.3;
+}
+.pit__tick {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  overflow: visible;
+}
+.pit__tick-box {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+.pit__tick-mark {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pit__retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--text-muted);
+}
+.pit__pips {
+  display: inline-flex;
+  gap: var(--s-1);
+}
+.pit__pip {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+
+/* The lollipop: a round board on a short stick. Its faces are stacked in
+   the disc and roll vertically, clipped by it. */
+.pit__board {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--s-1);
+}
+.pit__board::after {
+  content: "";
+  width: 2px;
+  height: var(--s-4);
+  margin-left: calc(1.5rem - 1px);
+  background: var(--line);
+}
+.pit__disc {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  overflow: clip; /* not hidden: a scroll container would capture the faces' view() */
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pit__face {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  line-height: 1;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.pit__face--stop {
+  background: color-mix(in oklch, var(--text) 10%, var(--bg));
+  color: var(--text);
+  translate: 0 -100%;
+}
+.pit__face--go {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* --- Scroll-linked states --- */
+/* Dimmed, still AA: off-white at 0.5 over graphite is about 5:1 (0.45
+   measured 4.24:1 in the scroll audit, phone). */
+@keyframes pit-pending {
+  from,
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes pit-unticked {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pit-pip-dark {
+  from,
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes pit-stop-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -100%;
+  }
+}
+@keyframes pit-go-in {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* In view (phones, no script): the gate block's own timeline. */
+    .pit__gate {
+      view-timeline: --pit-gate block;
+    }
+    .pit__check,
+    .pit__tick-mark,
+    .pit__pip {
+      animation-duration: auto;
+      animation-fill-mode: backwards;
+      animation-timeline: --pit-gate;
+    }
+    .pit__pip {
+      animation-name: pit-pip-dark;
+      animation-range: entry 0% cover calc(30% + var(--p) * 3%);
+    }
+    .pit__check {
+      animation-name: pit-pending;
+      animation-range: entry 0% cover calc(46% + var(--k) * 4%);
+    }
+    .pit__tick-mark {
+      animation-name: pit-unticked;
+      animation-range: entry 0% cover calc(46% + var(--k) * 4%);
+    }
+    .pit__face {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: var(--ease-in-out);
+      animation-timeline: view();
+      animation-range: cover 40% cover 50%;
+    }
+    .pit__face--stop {
+      animation-name: pit-stop-out;
+    }
+    .pit__face--go {
+      animation-name: pit-go-in;
+    }
+  }
+  /* The pin (PitStop live, 768 px and up): the beats of the pinned scroll. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .pit.is-live {
+      view-timeline: --pit-run block;
+    }
+    .pit.is-live .pit__check,
+    .pit.is-live .pit__tick-mark,
+    .pit.is-live .pit__pip,
+    .pit.is-live .pit__face {
+      animation-timeline: --pit-run;
+    }
+    /* Retry budget arms as the gate lights: 38% to 42.8%. */
+    .pit.is-live .pit__pip {
+      animation-range: contain 0% contain calc(38% + var(--p) * 1.2%);
+    }
+    /* Then the four checks tick: 43.5%, 45%, 46.5%, 48%. */
+    .pit.is-live .pit__check,
+    .pit.is-live .pit__tick-mark {
+      animation-range: contain 0% contain calc(43.5% + var(--k) * 1.5%);
+    }
+    /* The board turns as Promote lights (beat 5 starts at 50%). */
+    .pit.is-live .pit__face {
+      animation-range: contain 49.5% contain 51.5%;
+    }
+  }
+}

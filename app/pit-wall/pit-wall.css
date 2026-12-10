@@ -1,0 +1,171 @@
+/* /pit-wall: race control, the lap charts and tyre degradation
+   (components/pages/PitWall.tsx, LapChart.tsx, PitWallHistory.tsx). The
+   monitors themselves are in app/pages.css. Tokens only; red is the one
+   accent: the fastest-lap tick, the last point of a trend and a gate
+   that passed. */
+
+/* ---------------------------------------------------------------
+   Race control: one line per gate, like the race director's feed
+   --------------------------------------------------------------- */
+.racecontrol {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-4) var(--s-6);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.racecontrol__line {
+  display: flex;
+  gap: var(--s-4);
+  align-items: baseline;
+  padding-block: var(--s-2);
+  padding-left: var(--s-3);
+  box-shadow: inset 2px 0 var(--line);
+}
+.racecontrol__line[data-within] {
+  box-shadow: inset 2px 0 var(--red);
+}
+.racecontrol__detail {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+.racecontrol__time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------
+   Laps: one SVG per workflow, drawn 1:1 (600 user units = 37.5rem) so its
+   type stays at --fs-xs; on a narrow screen the chart scrolls inside its
+   own wrapper, never the page
+   --------------------------------------------------------------- */
+.pitwall-laps__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 37.5rem), 1fr));
+  gap: var(--s-4);
+}
+.lapchart {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  margin: 0;
+  padding: var(--s-6);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  min-width: 0;
+}
+.lapchart__title {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.lapchart__scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.lapchart__svg {
+  display: block;
+  width: 37.5rem;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+}
+.lapchart__axis,
+.lapchart__label {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  fill: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lapchart__label {
+  fill: var(--text);
+}
+.lapchart__grid,
+.lapchart__lane {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.lapchart__incident {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.lapchart__trace {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.lapchart__dot {
+  fill: var(--text);
+}
+.lapchart__fastest {
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.lapchart__mark {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.lapchart__over {
+  fill: var(--text);
+}
+.lapchart__mark--fill {
+  fill: var(--text);
+}
+.lapchart__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.lapchart__key li {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.lapchart__key-icon {
+  width: var(--s-4);
+  height: var(--s-4);
+  overflow: visible;
+}
+
+/* ---------------------------------------------------------------
+   Tyre degradation: sparklines of home's weight per build
+   --------------------------------------------------------------- */
+.pitwall__group {
+  display: grid;
+  gap: var(--s-4);
+}
+.degradation__spark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.degradation__line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.degradation__dot {
+  fill: var(--red);
+}

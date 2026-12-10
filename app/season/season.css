@@ -1,0 +1,192 @@
+/* /season: a race calendar. The years stand at the left edge; every round
+   is one compact row (number, circuit, what happened, date, link). The
+   whole row is the link's target. */
+.page .section.band.calendar {
+  gap: var(--s-12);
+}
+.calendar__year {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.calendar__label {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--track-title);
+  font-variant-numeric: tabular-nums;
+}
+.rounds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--s-12) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "track what what"
+    "num date link";
+  column-gap: var(--s-4);
+  align-items: center;
+  padding-top: var(--s-3);
+}
+.round + .round {
+  box-shadow: inset 0 1px var(--line);
+}
+.round__num {
+  grid-area: num;
+  justify-self: center;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+/* The circuit's outline (components/rive/TrackGlyph.tsx). */
+.round__track {
+  view-timeline: --circuit block;
+  grid-area: track;
+  color: var(--text-muted);
+  transition: color var(--d-ui) var(--ease-out);
+}
+.round__track svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  --track-w: 2.8;
+}
+.round[aria-current] :is(.round__track, .round__num, .round__date) {
+  color: var(--text);
+}
+.round__what {
+  grid-area: what;
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.round__event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.round__circuit,
+.round__date {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.round__date {
+  grid-area: date;
+  font-variant-numeric: tabular-nums;
+}
+/* A date still to be confirmed: the TODO(srini) note in full, quiet, in a
+   dashed outline (a gap to fill, not a date). */
+.round__todo {
+  justify-self: start;
+  margin-top: var(--s-1);
+  padding: var(--s-1) var(--s-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-control);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.round__link {
+  grid-area: link;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  min-height: var(--hit);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--d-ui) var(--ease-out);
+}
+.round__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.round:active .round__link {
+  opacity: 0.7;
+}
+/* Arriving on #round-NN, or moving over a row, lights it up. */
+.round:target :is(.round__track, .round__num, .round__link) {
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .round:hover :is(.round__track, .round__link) {
+    color: var(--text);
+  }
+  .round:hover .round__link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (min-width: 768px) {
+  .round {
+    grid-template-columns: 2rem var(--s-16) minmax(0, 1fr) 11rem 8rem;
+    grid-template-areas: "num track what date link";
+    column-gap: var(--s-6);
+    padding-block: var(--s-3);
+  }
+  .round__num {
+    justify-self: start;
+  }
+  .round__track svg {
+    --track-w: 2.2;
+  }
+  .round__event {
+    font-size: var(--fs-lg);
+  }
+}
+/* Wide: the year holds its place in the margin while its rounds pass. */
+@media (min-width: 1024px) {
+  .page .section.band.calendar {
+    gap: var(--s-4);
+  }
+  .calendar__year {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    padding-top: var(--s-4);
+    box-shadow: inset 0 1px var(--line);
+  }
+  .calendar__label {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-6));
+    align-self: start;
+    /* Level with the first round's event line. */
+    padding-top: var(--s-4);
+  }
+}
+/* Draw-on as the round enters the viewport, driven by scroll in CSS (no
+   JS). The dash is set on the <svg> and inherited through the <use> by
+   the line, whose pathLength is 1; the start tick never dashes. Without
+   scroll timelines, or with reduced motion, the outline is simply drawn. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .round__track svg {
+      stroke-dasharray: 1 1;
+      animation: track-draw var(--ease-out) both;
+      animation-timeline: --circuit;
+      animation-range: cover 5% cover 25%;
+    }
+  }
+}
+@keyframes track-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media print {
+  .round {
+    break-inside: avoid;
+  }
+}

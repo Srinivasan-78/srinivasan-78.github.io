@@ -6,6 +6,7 @@ export type ClearanceRegionId = "us" | "in" | "global";
 export type ClearanceRegion = {
   id: ClearanceRegionId;
   title: string;
+  /** Kept in the data, never rendered (no emojis on the site). */
   flag: string;
   badge: string;
   headline: string;
@@ -43,12 +44,12 @@ export const CLEARANCE_DATA: ClearanceRegion[] = [
     statusText: "Indefinite Right to Live & Work in India",
     summary:
       "Holds permanent Overseas Citizen of India status granting indefinite multi-purpose, lifelong entry and unrestricted right to work, consult, or operate in India.",
-    deploymentRegions: ["ap-south-1 (Mumbai)", "ap-south-2 (Hyderabad)", "Bangalore HQ"],
+    deploymentRegions: ["ap-south-1 (Mumbai)", "ap-south-2 (Hyderabad)"],
     engagementModels: ["Direct Full-Time", "Independent Consultant", "Retainer"],
     highlights: [
       "Permanent employment authorization in India",
       "No employment visa or work permit required",
-      "Based in Bangalore with immediate local availability",
+      "Based in India with immediate local availability",
     ],
   },
   {
@@ -56,16 +57,16 @@ export const CLEARANCE_DATA: ClearanceRegion[] = [
     title: "Global Distributed",
     flag: "🌐",
     badge: "Global Remote",
-    headline: "Multi-Region Distributed Availability",
-    statusText: "High-Bandwidth Overlap with US & APAC",
+    headline: "Remote, across time zones",
+    statusText: "Working hours overlap with the US and APAC",
     summary:
-      "Experience running 24/7 mission-critical operations across distributed cross-continental engineering teams with seamless timezone handoffs.",
+      "Experience running round-the-clock operations with teams on several continents, handing work over across time zones.",
     deploymentRegions: ["Global Edge / AWS Multi-Region", "Azure Global WAN"],
-    engagementModels: ["Global Distributed Teams", "Async First Architecture"],
+    engagementModels: ["Distributed teams", "Async-first collaboration"],
     highlights: [
       "Daily real-time overlap with US Eastern & Pacific",
       "5 years enterprise cross-border collaboration track record",
-      "Zero-friction remote setup with self-service tooling",
+      "Remote setup with self-service tooling",
     ],
   },
 ];
@@ -90,7 +91,7 @@ export const AUTHORIZATION_COPY = {
   eyebrow: "Work Authorization & Global Mobility",
   heading: "Authorized to work in the US and India.",
   body: "Immediate hire eligibility across two primary tech hubs with zero employer visa sponsorship overhead.",
-  cta: "Discuss a Role →",
+  cta: "Discuss a Role",
   clocksLabel: "Live Operations Clocks:",
   /* Shown with no time yet resolved, before the first client tick. */
   clockPlaceholder: "--:--",

@@ -1,0 +1,323 @@
+{
+  "generatedAt": "2026-12-09T14:55:23.232Z",
+  "licences": {
+    "Srinivasan-78/authormark-watch": "MIT",
+    "Srinivasan-78/cairn": "Apache-2.0",
+    "Srinivasan-78/devshed": null,
+    "Srinivasan-78/pennywright": "MIT",
+    "Srinivasan-78/repo2graph": "MIT",
+    "Srinivasan-78/vfactor-solutions-site": "MIT"
+  },
+  "projects": {
+    "authormark-watch": {
+      "blocks": [
+        {
+          "heading": "Usage",
+          "lang": "sh",
+          "lines": [
+            "cargo run --                               # Scan all owned repos, update dashboard issue",
+            "cargo run -- --audit --dry-run             # Run 15-category DevSecOps audit (dry-run)",
+            "cargo run -- --audit --write-reports       # Audit and write central ./reports/ markdown files",
+            "cargo run -- --transform --dry-run         # Preview PR patches without pushing",
+            "cargo run -- --transform                   # Open/update PRs & sync labels on target repos",
+            "cargo run -- --transform --ai              # Include Gemini API recommendations in PRs",
+            "cargo run -- --repo my-repo                # Target one repository",
+            "cargo run -- webhook                       # Start GitHub webhook server on :8787"
+          ]
+        },
+        {
+          "heading": "Development",
+          "lang": "sh",
+          "lines": [
+            "cargo fmt --check",
+            "cargo clippy --all-targets -- -D warnings",
+            "cargo test"
+          ]
+        }
+      ],
+      "folder": null,
+      "repo": "Srinivasan-78/authormark-watch",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/authormark-watch#readme"
+    },
+    "cairn": {
+      "blocks": [
+        {
+          "heading": "Quick Install (Debian-based OS Only)",
+          "lang": "bash",
+          "lines": [
+            "sudo apt-get update && \\",
+            "sudo apt-get install -y curl && \\",
+            "curl -fsSL https://raw.githubusercontent.com/Srinivasan-78/cairn/refs/heads/main/install/install_cairn.sh \\",
+            "  -o install_cairn.sh && \\",
+            "sudo bash install_cairn.sh"
+          ]
+        },
+        {
+          "heading": "Testing Auto-Updates (Dry Run)",
+          "lang": "bash",
+          "lines": [
+            "node ace auto-update:dry-run --scenarios",
+            "node ace auto-update:dry-run --current=1.32.0 --force-enabled",
+            "node ace auto-update:dry-run --current=1.32.0 --force-enabled \\",
+            "  --releases-file=./fixtures/releases.json --now=2026-06-04T21:00:00Z \\",
+            "  --window-start=20:00 --window-end=23:00 --cooloff=72 --skip-preflight"
+          ]
+        },
+        {
+          "heading": "Start Script - Starts all installed project containers",
+          "lang": "bash",
+          "lines": [
+            "sudo bash /opt/cairn/start_cairn.sh"
+          ]
+        }
+      ],
+      "folder": null,
+      "repo": "Srinivasan-78/cairn",
+      "truncated": true,
+      "url": "https://github.com/Srinivasan-78/cairn#readme"
+    },
+    "minecraft-server-setup": {
+      "blocks": [
+        {
+          "heading": "1. Create a deploy key",
+          "lang": "bash",
+          "lines": [
+            "ssh-keygen -t ed25519 -f ~/.ssh/mc_deploy -C github-actions",
+            "ssh-copy-id -i ~/.ssh/mc_deploy.pub <user>@<host>"
+          ]
+        },
+        {
+          "heading": "2. Open the ports",
+          "lang": "bash",
+          "lines": [
+            "az group create -n minecraft-rg -l eastus",
+            "az vm create -g minecraft-rg -n minecraft-vm \\",
+            "  --image Ubuntu2404 --size Standard_B2ms \\",
+            "  --admin-username azureuser --ssh-key-values ~/.ssh/mc_deploy.pub \\",
+            "  --public-ip-sku Standard --storage-sku Premium_LRS",
+            "az vm open-port -g minecraft-rg -n minecraft-vm --port 25565 --priority 1001",
+            "az network public-ip update -g minecraft-rg -n minecraft-vmPublicIP \\",
+            "  --allocation-method Static --dns-name my-minecraft"
+          ]
+        },
+        {
+          "heading": "Restore a backup",
+          "lang": "bash",
+          "lines": [
+            "sudo systemctl stop minecraft",
+            "sudo -u minecraft tar -xzf /opt/minecraft/backups/world-<stamp>.tar.gz -C /opt/minecraft",
+            "sudo systemctl start minecraft"
+          ]
+        }
+      ],
+      "folder": "minecraft-server-gitops",
+      "repo": "Srinivasan-78/devshed",
+      "truncated": true,
+      "url": "https://github.com/Srinivasan-78/devshed/tree/main/minecraft-server-gitops#readme"
+    },
+    "multi-cloud-free-tier-platform": {
+      "blocks": [
+        {
+          "heading": "Running it",
+          "lang": "bash",
+          "lines": [
+            "cp api/.env.example api/.env",
+            "python -c \"import secrets; print(secrets.token_urlsafe(48))\"",
+            "python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\""
+          ]
+        },
+        {
+          "heading": "Running it",
+          "lang": "bash",
+          "lines": [
+            "docker compose up --build"
+          ]
+        }
+      ],
+      "folder": "multicloud-free-tier",
+      "repo": "Srinivasan-78/devshed",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/devshed/tree/main/multicloud-free-tier#readme"
+    },
+    "pdf-tools": {
+      "blocks": [
+        {
+          "heading": "The two libraries it borrows",
+          "lang": "bash",
+          "lines": [
+            "curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A"
+          ]
+        },
+        {
+          "heading": "The helper server (only if you want Edit Text)",
+          "lang": "bash",
+          "lines": [
+            "pip install -r requirements.txt",
+            "uvicorn main:app --host 0.0.0.0 --port 8000"
+          ]
+        },
+        {
+          "heading": "The helper server (only if you want Edit Text)",
+          "lang": "bash",
+          "lines": [
+            "docker build -t pdf-backend .",
+            "docker run -p 8000:8000 pdf-backend"
+          ]
+        }
+      ],
+      "folder": "browser-pdf-tools",
+      "repo": "Srinivasan-78/devshed",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/devshed/tree/main/browser-pdf-tools#readme"
+    },
+    "pennywright": {
+      "blocks": [
+        {
+          "heading": "Download & Install",
+          "lang": "bash",
+          "lines": [
+            "/plugin marketplace add Srinivasan-78/pennywright",
+            "/plugin install pennywright",
+            "/penny-setup              # One-command setup",
+            "/penny-doctor             # Verify it worked"
+          ]
+        },
+        {
+          "heading": "I want to TEST with Playwright",
+          "lang": "bash",
+          "lines": [
+            "cp skills/penny-playwright/examples/*.ts tests/",
+            "npx playwright test"
+          ]
+        },
+        {
+          "heading": "Option 1: Plugin (Recommended)",
+          "lang": "bash",
+          "lines": [
+            "/plugin marketplace add Srinivasan-78/pennywright",
+            "/plugin install pennywright"
+          ]
+        }
+      ],
+      "folder": null,
+      "repo": "Srinivasan-78/pennywright",
+      "truncated": true,
+      "url": "https://github.com/Srinivasan-78/pennywright#readme"
+    },
+    "repo2graph": {
+      "blocks": [
+        {
+          "heading": "Try it",
+          "lang": "bash",
+          "lines": [
+            "uvx repo2graph demo                                   # bundled example repo, five questions answered",
+            "uvx repo2graph build . -o .r2g                        # index your own code",
+            "uvx repo2graph rag \"how does routing work\" -o .r2g    # a cited, budget-bounded context pack"
+          ]
+        },
+        {
+          "heading": "Try it",
+          "lang": "bash",
+          "lines": [
+            "claude mcp add repo2graph -- uvx --from \"repo2graph[mcp]\" repo2graph-mcp ."
+          ]
+        },
+        {
+          "heading": "Contributing",
+          "lang": "bash",
+          "lines": [
+            "git clone https://github.com/Srinivasan-78/repo2graph && cd repo2graph",
+            "python3 -m venv .venv && .venv/bin/pip install -e \".[dev]\"",
+            "make lint format-check typecheck test"
+          ]
+        }
+      ],
+      "folder": null,
+      "repo": "Srinivasan-78/repo2graph",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/repo2graph#readme"
+    },
+    "self-healing-deployment": {
+      "blocks": [
+        {
+          "heading": "The health gate, explained properly",
+          "lang": "bash",
+          "lines": [
+            "python3 healthcheck/validate.py \\",
+            "  --url http://localhost:8080/health \\",
+            "  --retries 5 --delay 2 --timeout 3 --backoff 1.5 --max-response-ms 1500"
+          ]
+        },
+        {
+          "heading": "Running it yourself",
+          "lang": "bash",
+          "lines": [
+            "docker build -t demo-service:v1 app/",
+            "docker run --rm -p 8080:8080 -e APP_VERSION=v1 demo-service:v1",
+            "curl localhost:8080/health",
+            "docker run --rm -p 8081:8080 -e FORCE_FAIL=true demo-service:v1",
+            "curl -i localhost:8081/health   # HTTP/1.1 500"
+          ]
+        }
+      ],
+      "folder": "self-healing-deployment",
+      "repo": "Srinivasan-78/devshed",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/devshed/tree/main/self-healing-deployment#readme"
+    },
+    "tokenmiser": {
+      "blocks": [
+        {
+          "heading": "Start here: what is this thing?",
+          "lang": "bash",
+          "lines": [
+            "npx github:Srinivasan-78/tokenmiser install"
+          ]
+        },
+        {
+          "heading": "Without Node, one line",
+          "lang": "bash",
+          "lines": [
+            "curl -fsSL https://raw.githubusercontent.com/Srinivasan-78/tokenmiser/main/install.sh | bash"
+          ]
+        },
+        {
+          "heading": "Without Node, one line",
+          "lang": "bash",
+          "lines": [
+            "curl -fsSL https://raw.githubusercontent.com/Srinivasan-78/tokenmiser/main/install.sh | bash -s -- --hook"
+          ]
+        }
+      ],
+      "folder": "tokenmiser",
+      "repo": "Srinivasan-78/pennywright",
+      "truncated": true,
+      "url": "https://github.com/Srinivasan-78/pennywright/tree/main/tokenmiser#readme"
+    },
+    "vfactor-solutions": {
+      "blocks": [
+        {
+          "heading": "11. How to run it on your own computer",
+          "lang": "bash",
+          "lines": [
+            "cd docs",
+            "python3 -m http.server 8000"
+          ]
+        },
+        {
+          "heading": "11. How to run it on your own computer",
+          "lang": "bash",
+          "lines": [
+            "npx serve docs"
+          ]
+        }
+      ],
+      "folder": null,
+      "repo": "Srinivasan-78/vfactor-solutions-site",
+      "truncated": false,
+      "url": "https://github.com/Srinivasan-78/vfactor-solutions-site#readme"
+    }
+  },
+  "schemaVersion": 1
+}

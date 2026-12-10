@@ -1,16 +1,8 @@
-import CertIndex from "@/components/CertIndex";
-import { CERTIFICATIONS_COPY } from "@/lib/data/profile";
+import Redirect from "@/components/pages/Redirect";
 import { pageMetadata } from "@/lib/seo";
 
-/* The metadata strings now come from the same record the page body
-   reads, so the description and the lede can no longer disagree about
-   how many credentials there are. */
-export const metadata = pageMetadata({
-  title: CERTIFICATIONS_COPY.metaTitle,
-  description: CERTIFICATIONS_COPY.metaDescription,
-  path: "/certifications",
-});
+export const metadata = pageMetadata({ title: "Certifications", description: "The certifications now live on Work.", path: "/work/", noindex: true });
 
-export default function Certifications() {
-  return <CertIndex />;
+export default function Page() {
+  return <Redirect to="/work/#certifications" label="Work" />;
 }

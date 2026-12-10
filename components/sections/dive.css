@@ -1,0 +1,177 @@
+/* The visor dive's layers on the 2D path (DivePort.tsx). lib/hero/
+   visorPort.ts sets --ax, --ay (the glass's middle on screen) and --pw (the
+   face-on helmet's width) once per layout, and every transform and opacity
+   per scroll. The percentages are scripts/render-dive.ts's own figures. */
+
+.port {
+  display: none;
+}
+html.path-2d .dive.is-live .port {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.port img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The view from inside, its vanishing point 22% down. */
+.port__view {
+  position: absolute;
+  inset: 0;
+  background: #040405;
+  transform-origin: 50% 22%;
+}
+.port__calm,
+.port__rush {
+  position: absolute;
+  inset: 0;
+}
+.port__view img {
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.port__rush {
+  opacity: 0;
+}
+/* The foot melts into the page: no seam into the next section. */
+.port__view::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+/* The face-on helmet, hung by the middle of its glass. */
+.port__helmet {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  width: var(--pw);
+  aspect-ratio: 1053 / 1294;
+  translate: -50.38% -52.94%;
+  transform-origin: 50.38% 52.94%;
+}
+.port__shell {
+  position: absolute;
+  inset: 0;
+}
+/* The same helmet, before the key light reaches it. */
+.port__dark {
+  filter: brightness(0.16) saturate(0.8);
+}
+/* What the key light has crossed, and the light's own edge: windows twice
+   the helmet's width that slide over it from the left, what is in them
+   sliding back (visorPort.ts). The edge is a strip at the window's right,
+   where the paint is brighter. */
+.port__window {
+  position: absolute;
+  inset: 0 0 0 -100%;
+  overflow: hidden;
+  transform: translate3d(-75%, 0, 0);
+}
+.port__window > div {
+  position: absolute;
+  inset: 0;
+}
+.port__window picture {
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+.port__key picture {
+  filter: brightness(1.7);
+}
+.port__key {
+  clip-path: inset(0 0 0 93%);
+}
+.port__glass {
+  position: absolute;
+  left: 2.09%;
+  top: 35.78%;
+  width: 96.58%;
+  height: 34.31%;
+}
+.port__glass > picture {
+  display: block;
+  height: 100%;
+}
+/* The start lights, in the reflection. Off-round, as the glass bends them. */
+.port__lamps > span {
+  position: absolute;
+  top: 22.39%;
+  width: 1.6%;
+  height: 6.2%;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: var(--led-red);
+  opacity: 0;
+}
+/* The eye port's rings, their holes over the glass. */
+.port__ring {
+  position: absolute;
+  left: var(--ax);
+  top: var(--ay);
+  width: calc(var(--pw) * 1.42);
+  aspect-ratio: 1400 / 560;
+  translate: -50% -50%;
+  visibility: hidden;
+}
+
+/* The page round the helmet, while the view is only through its visor. */
+.port__bar {
+  position: absolute;
+  background: var(--bg);
+  visibility: hidden;
+}
+.port__bar--t,
+.port__bar--b {
+  inset-inline: 0;
+  height: 100svh;
+}
+.port__bar--t {
+  bottom: calc(100% - var(--ay));
+}
+.port__bar--b {
+  top: var(--ay);
+}
+.port__bar--l,
+.port__bar--r {
+  inset-block: 0;
+  width: 100vw;
+}
+.port__bar--l {
+  right: calc(100% - var(--ax));
+}
+.port__bar--r {
+  left: var(--ax);
+}
+
+.port__fog {
+  position: absolute;
+  inset: 32% -20% 0;
+  background: radial-gradient(closest-side, rgb(245 245 244 / 0.3), rgb(245 245 244 / 0.12) 55%, transparent);
+  opacity: 0;
+}
+
+/* Without the pin (reduced motion, no script): the figures stand in the
+   cockpit, as a still. */
+@media (prefers-reduced-motion: reduce) {
+  .dive:not(.is-live) .dive__hud {
+    background:
+      linear-gradient(var(--bg), transparent 18% 62%, var(--bg)),
+      image-set(url("/img/dive/view-wide.avif") type("image/avif"), url("/img/dive/view-wide.webp") type("image/webp")) 50% 0 / cover no-repeat,
+      var(--graphite-deep);
+  }
+}
+html:not(.js) .dive__hud {
+  background:
+    linear-gradient(var(--bg), transparent 18% 62%, var(--bg)),
+    image-set(url("/img/dive/view-wide.avif") type("image/avif"), url("/img/dive/view-wide.webp") type("image/webp")) 50% 0 / cover no-repeat,
+    var(--graphite-deep);
+}

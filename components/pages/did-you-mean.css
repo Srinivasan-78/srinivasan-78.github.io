@@ -1,0 +1,21 @@
+/* The 404's stewards' note (DidYouMean.tsx): a race-control notice under
+   the subline, on a hairline like a timing sheet's margin note. No red:
+   it is advice, not a penalty. It appears after hydration, so it fades in
+   (opacity only, which also holds under reduced motion). */
+.lost__note {
+  max-width: 52ch;
+  padding-left: var(--s-4);
+  box-shadow: inset 2px 0 var(--line);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  animation: lost-note var(--d-ui-open) var(--ease-out) both;
+}
+.lost__path {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes lost-note {
+  from {
+    opacity: 0;
+  }
+}

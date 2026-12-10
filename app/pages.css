@@ -1,0 +1,1586 @@
+/* Inner pages (PROMPT.md §11): Work, Garage, Season, Crew,
+   project pages, Pit Wall, legal, 404 and the redirect stubs. Tokens only;
+   hover inside (hover: hover) and (pointer: fine); the print block for
+   /work is at the end. */
+
+/* ---------------------------------------------------------------
+   Shared
+   --------------------------------------------------------------- */
+.page .section.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+  align-content: start;
+  padding-block: var(--group-y);
+}
+/* One gap between groups: a group's foot, never its foot plus the next
+   group's head (that stacked to 192 to 460 px of graphite). The page head
+   already ends on its own padding. */
+.page > .section + :is(.section, .wall):not(.project-nav) {
+  padding-top: 0;
+}
+.page .wall {
+  padding-bottom: var(--group-y);
+}
+.page-head {
+  display: grid;
+  gap: var(--s-6);
+  justify-items: start;
+  padding-top: calc(var(--nav-h) + var(--page-top));
+  padding-bottom: var(--s-16);
+}
+/* break-word only breaks a word that cannot fit on a line of its own. */
+.page-head__title {
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+/* The art beside the title (PageHead `art`): wide screens only, at the
+   right edge of the measure, level with the title and behind it where a
+   long title runs into it (type over the picture, as in the hero). */
+.page-head__art {
+  display: none;
+}
+/* Under 1024 px the title takes the width, so the art moves:
+   - A helmet leans in at the top right, cut off by the screen edge, and
+     the title's first line tucks over its chin. It sits behind the type,
+     dimmed and fading out downwards, so the title stays the loudest thing;
+     the head grows by a little over half the helmet's height to make room,
+     so the lede never runs under it.
+   - The Season track stands above the title as a small glyph, in flow. */
+@media (max-width: 1023.98px) {
+  .page-head--art:has(.page-head__helmet) {
+    --art-w: clamp(9.5rem, 40vw, 16rem);
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    padding-top: calc(var(--nav-h) + var(--s-4) + var(--art-w) * 0.5);
+  }
+  .page-head__art:has(.page-head__helmet) {
+    position: absolute;
+    top: calc(var(--nav-h) + var(--s-2));
+    right: 0;
+    z-index: -1;
+    display: block;
+    width: var(--art-w);
+    translate: 22% 0;
+    rotate: -12deg;
+    opacity: 0.42;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
+    pointer-events: none;
+  }
+  .page-head__art:has(.page-head__track) {
+    display: block;
+    order: -1;
+    width: clamp(4.5rem, 20vw, 7rem);
+    margin-bottom: calc(var(--s-2) - var(--s-6));
+  }
+  .page-head__helmet,
+  .page-head__track {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .page-head__track {
+    color: var(--text-muted);
+    --track-w: 2.4;
+  }
+}
+@media (min-width: 1024px) {
+  /* Tall enough for the art beside a one-line title, so the next group
+     never starts under the picture. */
+  .page-head--art {
+    --art-w: clamp(14rem, 20vw, 26rem);
+    position: relative;
+    isolation: isolate;
+    align-content: start;
+    min-height: calc(var(--nav-h) + var(--page-top) + var(--art-w) * 0.85 + var(--s-12));
+  }
+  .page-head--art:has(.page-head__track) {
+    --art-w: clamp(12rem, 17vw, 22rem);
+  }
+  .page-head__art {
+    position: absolute;
+    top: calc(var(--nav-h) + var(--page-top) - var(--s-8));
+    right: var(--gutter);
+    z-index: -1;
+    display: block;
+    width: var(--art-w);
+    pointer-events: none;
+  }
+  .page-head__helmet {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The calendar's circuit: the current round's outline, drawn large in
+     a heavier line than the rounds' own glyphs. */
+  .page-head__track {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--text-muted);
+    --track-w: 0.9;
+  }
+}
+.page-head__lede {
+  max-width: 60ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+.h-section {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
+}
+.h-sub {
+  padding-top: var(--s-8);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+  letter-spacing: var(--track-title);
+}
+.lede {
+  max-width: 60ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+/* A link inside a sentence stays inline, so it keeps the paragraph's line
+   height; the 44 px target is a transparent box centred on the text.
+   Doubled class: home.css (.link, inline-flex) can land after this file
+   in the built CSS. */
+.link.link--inline {
+  position: relative;
+  display: inline;
+  min-height: 0;
+}
+.link.link--inline::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--hit) / 2) 0;
+}
+.link svg {
+  margin-right: var(--s-1);
+}
+.wall__empty {
+  color: var(--text-muted);
+}
+
+/* Numbered section heads (components/ui/SectionHead.tsx): the section's
+   place on the page, the heading, and a deep link that copies itself.
+   The number sits on the heading's baseline, in the muted role. */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.sec-head__n {
+  flex: none;
+  font-weight: 500;
+  font-size: var(--fs-base);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.sec-head__title {
+  min-width: 0;
+}
+.sec-link {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+  transition:
+    color var(--d-ui) var(--ease-out),
+    opacity var(--d-ui) var(--ease-out);
+}
+.sec-link[data-copied] {
+  color: var(--text);
+}
+.sec-link__done {
+  position: absolute;
+  left: 100%;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.sec-link:active {
+  opacity: 0.7;
+}
+/* With a fine pointer the link waits for the heading to be hovered (it is
+   always there for keyboard focus and for touch). */
+@media (hover: hover) and (pointer: fine) {
+  .sec-link {
+    opacity: 0;
+  }
+  .sec-head:hover .sec-link,
+  .sec-link:focus-visible,
+  .sec-link[data-copied] {
+    opacity: 1;
+  }
+  .sec-link:hover {
+    color: var(--text);
+  }
+}
+/* The rail: on wide screens the section's number and name stand upright
+   in the left gutter and stay while the section is on screen (sticky, no
+   script). The rail is as tall as its longest label, so it stops at the
+   end of its own section and never runs into the next one's; a negative
+   margin of that height plus the band's row gap takes it out of the
+   section's grid flow. */
+.sec-rail {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .page .section.band > .sec-rail {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-8));
+    display: flex;
+    justify-content: center;
+    width: var(--gutter);
+    height: var(--s-48);
+    margin: 0 0 calc(-1 * var(--s-48) - var(--s-8)) calc(-1 * var(--gutter));
+  }
+  .sec-rail__label {
+    display: flex;
+    flex: none;
+    gap: var(--s-3);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-muted);
+    writing-mode: vertical-rl;
+  }
+  .sec-rail__n {
+    color: var(--text);
+  }
+}
+
+/* Disclosures ("More", the full recommendation). The one permitted layout
+   animation (§7): height to auto, where the browser can interpolate it;
+   elsewhere they open at once. */
+:root {
+  interpolate-size: allow-keywords;
+}
+.more__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--hit);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  list-style: none;
+}
+.more__summary::-webkit-details-marker {
+  display: none;
+}
+.more__summary::after {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform var(--d-ui) var(--ease-out);
+}
+.more[open] > .more__summary::after {
+  transform: translateY(15%) rotate(-135deg);
+}
+.more__summary:active {
+  opacity: 0.7;
+}
+.more__body {
+  display: grid;
+  gap: var(--s-3);
+  max-width: var(--measure);
+  margin: 0;
+  padding-block: var(--s-3) var(--s-6);
+  color: var(--text-muted);
+}
+.more__body .label {
+  padding-top: var(--s-3);
+}
+@supports (interpolate-size: allow-keywords) {
+  .more::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--d-ui) var(--ease-out),
+      content-visibility var(--d-ui) allow-discrete;
+  }
+  .more[open]::details-content {
+    height: auto;
+  }
+}
+.print-foot {
+  display: none;
+}
+
+/* ---------------------------------------------------------------
+   /work
+   --------------------------------------------------------------- */
+.company {
+  display: grid;
+  gap: var(--s-8);
+  padding-top: var(--s-12);
+}
+.company__head {
+  display: grid;
+  gap: var(--s-3);
+  padding-bottom: var(--s-6);
+  box-shadow: inset 0 -1px var(--line);
+}
+.company__name {
+  font-weight: var(--w-head);
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.company__roles {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.company__roles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+.company__role {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+/* Narrow: the role on its own line, its stint and length together under it. */
+@media (max-width: 767.98px) {
+  .company__roles li {
+    column-gap: var(--s-1);
+  }
+  .company__role {
+    flex-basis: 100%;
+  }
+}
+/* Wide: the roles read as a timing sheet, role, stint and length in
+   columns that line up from one role to the next (subgrid). */
+@media (min-width: 768px) {
+  .company__roles {
+    grid-template-columns: repeat(3, max-content);
+    column-gap: var(--s-8);
+  }
+  .company__roles li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .company__sep {
+    display: none;
+  }
+}
+/* The page index under the head: the sections as sector boxes, each
+   one a jump to its section. */
+.toc {
+  padding-bottom: var(--group-y);
+}
+.toc__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-height: var(--hit);
+  padding-block: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: inset 0 1px var(--line);
+  transition: box-shadow var(--d-ui) var(--ease-out);
+}
+.toc__n {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.toc__link:active {
+  opacity: 0.7;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toc__link:hover {
+    box-shadow: inset 0 2px var(--text);
+  }
+}
+@media (min-width: 768px) {
+  .toc__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .toc__list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Each race report carries its place in the company's list, like a car
+   number: small, muted, on the title's baseline. */
+.report__n {
+  display: inline-block;
+  min-width: 2.5ch;
+  margin-right: var(--s-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+.company__note {
+  color: var(--text-muted);
+}
+.reports__list {
+  display: grid;
+  gap: var(--s-12) var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.report__title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+  letter-spacing: var(--track-title);
+  text-wrap: balance;
+}
+.report__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: var(--measure);
+  color: var(--text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+@media (min-width: 1024px) {
+  .reports__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.school__grid {
+  display: grid;
+  gap: var(--s-8);
+}
+.school__award {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh-title);
+}
+.school__projects {
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.school__project {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-title);
+}
+.school__projects p:last-child {
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.langs li {
+  display: grid;
+}
+.langs__name {
+  font-size: var(--fs-xl);
+  font-weight: var(--w-head);
+  line-height: var(--lh-title);
+}
+@media (min-width: 768px) {
+  .school__grid {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+.certs__year {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-8);
+}
+.certs__label {
+  font-weight: var(--w-figure);
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.certs__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cert {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s-4);
+  padding-block: var(--s-2);
+  box-shadow: inset 0 -1px var(--line);
+}
+.cert__name {
+  font-weight: 500;
+}
+.cert .meta {
+  grid-column: 1;
+}
+.cert__verify {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: var(--hit);
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .certs__year {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+  .cert {
+    grid-template-columns: minmax(0, 1fr) 6rem auto;
+  }
+  .cert .meta {
+    grid-column: 2;
+  }
+  .cert__verify {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.rec__figure {
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+}
+.rec__quote {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--fs-3xl);
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+.rec__full {
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.auth__grid {
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth__region {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  justify-items: start;
+  padding: var(--s-6);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.auth__title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+}
+.auth__headline {
+  font-weight: 600;
+}
+.auth__status {
+  color: var(--text-muted);
+}
+.auth__region .label {
+  padding-top: var(--s-3);
+}
+@media (min-width: 1024px) {
+  .auth__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.charts {
+  display: grid;
+  gap: var(--s-16);
+}
+.chart {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+.chart__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.chart__frame {
+  position: relative;
+}
+.chart__frame--trace {
+  height: clamp(14rem, 36vw, 22rem);
+}
+/* The charts are SVG drawn at build time (components/charts/*). Text and
+   hairlines keep their pixel size; numbers are tabular. */
+.tchart {
+  display: block;
+  overflow: visible;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.tchart__label {
+  fill: var(--text-muted);
+  /* A halo in the background colour keeps a label readable where the
+     line passes behind it. */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.tchart__grid,
+.tchart__axis {
+  stroke: var(--line);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.tchart__axis {
+  stroke: var(--text-muted);
+  stroke-opacity: 0.4;
+}
+.tchart__band {
+  fill: var(--text);
+  fill-opacity: 0.08;
+}
+.tchart__band--alt {
+  fill-opacity: 0.04;
+}
+.tchart__line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tchart__hit rect {
+  fill: transparent;
+}
+.tchart__hit line {
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  visibility: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tchart__hit:hover line {
+    visibility: visible;
+  }
+}
+/* Draw-on: the line is revealed left to right as the chart scrolls into
+   view (scroll-driven, so it is tied to the visitor's own scroll). Without
+   support, or under reduced motion, the line is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tchart {
+      view-timeline: --tchart block;
+    }
+    .tchart__reveal {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: tchart-draw both var(--ease-out);
+      animation-duration: auto;
+      animation-timeline: --tchart;
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes tchart-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.stints {
+  display: grid;
+  gap: var(--s-6);
+  padding-block: var(--s-2);
+}
+.stints__row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+}
+.stints__label {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.stints__bar {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.stints__seg rect {
+  fill: color-mix(in srgb, var(--text) var(--tint), var(--bg));
+  stroke: var(--bg);
+  stroke-width: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stints__seg:hover rect {
+    fill: color-mix(in srgb, var(--text) calc(var(--tint) + 8%), var(--bg));
+  }
+}
+.stints__name {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.stints__name--dark {
+  fill: var(--bg);
+}
+/* The data tables are for screen readers (each sits in an .sr-only div,
+   since a table ignores width: 1px); the chart carries the same data for
+   everyone else. */
+.chart__todo {
+  max-width: 52ch;
+  padding: var(--s-6);
+  border-radius: var(--r-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------
+   /garage
+   --------------------------------------------------------------- */
+.favs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fav {
+  display: grid;
+}
+.fav__title {
+  font-weight: var(--w-head);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.pursuits {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pursuit {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+.pursuit__title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+}
+.pursuit p {
+  max-width: 44ch;
+  color: var(--text-muted);
+}
+@media (min-width: 768px) {
+  .pursuits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.library {
+  display: grid;
+  gap: var(--s-6);
+}
+.library__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.library__genres {
+  display: grid;
+  gap: var(--s-12) var(--s-8);
+}
+.genre {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.genre__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding-bottom: var(--s-2);
+  box-shadow: inset 0 -1px var(--line);
+  font-size: var(--fs-lg);
+}
+.genre__titles {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+@media (min-width: 768px) {
+  .library__genres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .library__genres {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------
+   /crew
+   --------------------------------------------------------------- */
+.plist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pitem {
+  display: grid;
+  gap: var(--s-4);
+  padding-block: var(--s-8);
+  box-shadow: inset 0 1px var(--line);
+}
+.pitem__name {
+  font-size: var(--fs-3xl);
+  font-weight: var(--w-head);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.pitem__name .meta {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.pitem__body {
+  display: grid;
+  gap: var(--s-3);
+  max-width: var(--measure);
+}
+.pitem__title {
+  font-weight: 600;
+}
+/* An upstream change's facts from its host (state, date opened, the
+   change's own number) as a spec line: label over value, values in the
+   text colour, so they read as data and not as more tags. */
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-8);
+  margin: 0;
+  padding-block: var(--s-3);
+  box-shadow:
+    inset 0 1px var(--line),
+    inset 0 -1px var(--line);
+}
+.spec div {
+  display: grid;
+  gap: var(--s-1);
+}
+.spec dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.spec dd {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1;
+}
+@media (min-width: 1024px) {
+  .pitem {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--s-12);
+  }
+}
+
+/* ---------------------------------------------------------------
+   /projects/<slug>
+   --------------------------------------------------------------- */
+.page .project-head {
+  padding-top: calc(var(--nav-h) + var(--s-12));
+}
+.project-head__grid {
+  display: grid;
+  gap: var(--s-12);
+  align-items: center;
+}
+.project-head__text {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.project-head__title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  overflow-wrap: break-word;
+  font-weight: var(--w-head);
+}
+.project-head__teaser {
+  max-width: 44ch;
+  font-size: var(--fs-lg);
+}
+.project-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-head__links .link {
+  gap: var(--s-1);
+}
+.project-head__helmet {
+  width: min(24rem, 80%);
+  height: auto;
+  aspect-ratio: 400 / 340;
+  justify-self: center;
+}
+/* HelmetArt's <picture> is display: contents, so its <source> would take
+   the grid's second column and push the helmet under the text. */
+.project-head__grid source {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .project-head__grid {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+/* Prose on project pages sets about 68 characters a line (50ch: Mona's
+   "0" is wider than its average letter). Every block starts on the
+   heading's edge: no list indents. */
+.project-body__overview {
+  max-width: 50ch;
+  font-size: var(--fs-md);
+}
+.page .project-body + .project-body {
+  padding-top: 0;
+}
+.project-built {
+  display: grid;
+  gap: var(--s-8);
+  align-items: start;
+}
+.project-built__figs {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+}
+.steps.project-built__steps {
+  max-width: 50ch;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.project-built__steps li {
+  counter-increment: step;
+}
+.project-built__steps strong::before {
+  content: counter(step, decimal-leading-zero);
+  margin-right: var(--s-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s-6) var(--s-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+.notes li {
+  max-width: 50ch;
+  padding-top: var(--s-4);
+  box-shadow: inset 0 1px var(--line);
+}
+/* Wide: two columns. The reading column on the left, and on the right the
+   things that sit beside it: the stack beside the overview, the diagram
+   (held in view while the steps scroll) beside the steps. */
+@media (min-width: 1280px) {
+  .page .section.band.project-overview {
+    grid-template-columns: minmax(0, 50ch) minmax(0, 1fr);
+    column-gap: var(--s-16);
+  }
+  .project-overview > h2 {
+    grid-column: 1 / -1;
+  }
+  .project-overview__stack {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .project-built {
+    grid-template-columns: minmax(0, 50ch) minmax(0, 1fr);
+    column-gap: var(--s-12);
+  }
+  .project-built__steps {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .project-built__figs {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-6));
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+.page .project-nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: var(--s-12);
+  box-shadow: inset 0 1px var(--line);
+}
+.project-nav__link {
+  display: grid;
+  gap: var(--s-1);
+  min-height: var(--hit);
+  color: inherit;
+  text-decoration: none;
+}
+.project-nav__link--next {
+  justify-items: end;
+  text-align: right;
+}
+.project-nav__link .meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.project-nav__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-title);
+}
+.project-nav__link:active {
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------
+   404, thank-you and the redirect stubs
+   --------------------------------------------------------------- */
+.page.lost,
+.page.moved {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: start;
+  gap: var(--s-6);
+  min-height: 100svh;
+  padding-block: calc(var(--nav-h) + var(--s-12)) var(--s-24);
+}
+.lost__scene {
+  width: min(100%, 44rem);
+  height: auto;
+  color: var(--text);
+}
+/* The kerb: red blocks on an off-white strip, as painted on the exit. */
+.lost__kerb {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6;
+  stroke-dasharray: 12 12;
+}
+.lost__kerb--base {
+  stroke: var(--text);
+  stroke-dasharray: none;
+}
+.lost__skid {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.18;
+}
+.lost__title {
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-6);
+  padding-top: var(--s-3);
+}
+.lost__links {
+  display: flex;
+  gap: var(--s-6);
+}
+/* The car runs wide once and settles; it never loops. */
+.lost__car {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(14deg);
+  animation: run-wide var(--d-cine-long) var(--ease-out) both;
+}
+@keyframes run-wide {
+  from {
+    transform: translate(-260px, 40px) rotate(-8deg);
+  }
+  70% {
+    transform: translate(8px, -2px) rotate(20deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Legal
+   --------------------------------------------------------------- */
+.legal__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: legal;
+}
+.legal__item {
+  display: grid;
+  gap: var(--s-4);
+  padding-block: var(--s-8);
+  box-shadow: inset 0 1px var(--line);
+  counter-increment: legal;
+}
+.legal__heading {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+}
+.legal__heading::before {
+  content: counter(legal, decimal-leading-zero);
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.legal__body {
+  display: grid;
+  gap: var(--s-4);
+  max-width: var(--measure);
+}
+.legal__bullets {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: 1.25em;
+  color: var(--text-muted);
+}
+.legal__bullets strong {
+  font-weight: 600;
+  color: var(--text);
+}
+@media (min-width: 1024px) {
+  .legal__item {
+    grid-template-columns: 4fr 8fr;
+    gap: var(--s-12);
+  }
+}
+
+/* ---------------------------------------------------------------
+   /pit-wall: a row of monitors
+   --------------------------------------------------------------- */
+.pitwall {
+  display: grid;
+  gap: var(--s-6);
+}
+/* The monitors arrive after a fetch and are several screens tall. While
+   the file is being read the wall shows one dark monitor that holds the
+   space, so the footer stays below the fold and never jumps up and back
+   down (CLS); the monitors replace it. With no telemetry, or a failed
+   read, there is nothing to hold space for: the message stands alone. */
+.pitwall-wrap:has(> [data-state="loading"])::before {
+  content: "";
+  order: 1;
+  min-height: max(18rem, 100svh - 32rem);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pitwall-wrap > .pitwall__note {
+  order: 2;
+}
+/* No telemetry for this build: the wall shows one monitor that is
+   switched off, with the message on its glass, rather than a stray line
+   of text over empty graphite. */
+.pitwall-wrap > [data-state="empty"] {
+  display: grid;
+  align-content: center;
+  gap: var(--s-4);
+  max-width: none;
+  min-height: var(--s-48);
+  padding: var(--s-8);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-muted);
+}
+.pitwall__build {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-12);
+  margin: 0;
+}
+.pitwall__build dd {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.monitors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monitor {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-6);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.monitor__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.monitor__value {
+  font-weight: var(--w-figure);
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.monitor__value--word {
+
+}
+.monitor__bar {
+  width: 100%;
+  height: var(--s-1);
+}
+.monitor__track {
+  fill: var(--line);
+}
+.monitor__fill {
+  fill: var(--text);
+}
+.monitor[data-within] .monitor__fill {
+  fill: var(--red);
+}
+.monitor__status {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.monitor__dot {
+  display: inline-block;
+  width: var(--s-2);
+  height: var(--s-2);
+  margin-right: var(--s-2);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+.monitor[data-within] .monitor__dot {
+  background: var(--red);
+  box-shadow: none;
+}
+.pitwall__scroll {
+  overflow-x: auto;
+}
+.pitwall__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.pitwall__table :is(th, td) {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px var(--line);
+}
+.pitwall__failed {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.pitwall__note {
+  max-width: 52ch;
+  padding-top: var(--s-8);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------
+   The reaction test (§11): the loader's gantry as a game
+   --------------------------------------------------------------- */
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-6);
+  padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background: var(--graphite);
+  color: var(--offwhite);
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+@starting-style {
+  .egg {
+    opacity: 0;
+  }
+}
+.egg__title {
+  font-weight: var(--w-head);
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.egg__gantry {
+  width: min(44rem, 100%);
+}
+.egg__status {
+  min-height: 2lh;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh-title);
+  text-wrap: balance;
+}
+.egg__pad {
+  min-width: 10rem;
+}
+
+/* ---------------------------------------------------------------
+   Hover and reduced motion
+   --------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .more__summary:hover,
+  .project-nav__link:hover .project-nav__title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost__car {
+    animation: none;
+  }
+  .egg {
+    transition: none;
+  }
+  .more__summary::after {
+    transition: none;
+  }
+  .more::details-content {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Print: /work (recruiters print). Near-black on white, no race
+   report split across a page break, link URLs after their text, and a footer with where to find the rest.
+   --------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  :root,
+  [data-theme] {
+    --bg: #fff;
+    --surface: #fff;
+    --text: #111;
+    --text-muted: #333;
+    --line: #bbb;
+  }
+  html,
+  body,
+  .section,
+  .footer,
+  .footer__visor {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .nav,
+  .menu,
+  .progress,
+  .wipe,
+  .loader,
+  .stage,
+  .rotate,
+  .skip-link,
+  .footer,
+  canvas,
+  .page-head__actions,
+  .more__summary,
+  .telemetry,
+  .toc,
+  .sec-rail,
+  .sec-link,
+  .rv-line::after {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.js [data-rv] {
+    opacity: 1 !important;
+  }
+  .page .section.band,
+  .page-head {
+    padding: 0 0 8mm;
+  }
+  /* The picture beside a title stays off paper, with the room it took. */
+  .page-head__art {
+    display: none !important;
+  }
+  header.page-head--art.page-head {
+    min-height: 0;
+    padding: 0 0 8mm !important;
+  }
+  .page-head__title {
+    font-size: 28pt;
+  }
+  .h-section {
+    font-size: 18pt;
+  }
+  .page-head__lede,
+  .lede,
+  body {
+    font-size: 10.5pt;
+  }
+  /* Every disclosure prints open. */
+  .more::details-content {
+    content-visibility: visible !important;
+    height: auto !important;
+  }
+  .more > .more__body {
+    display: grid !important;
+  }
+  .report__summary {
+    display: block;
+    -webkit-line-clamp: none;
+  }
+  .reports__list {
+    display: block;
+  }
+  .report,
+  .cert,
+  .auth__region,
+  .rec__figure,
+  .school__projects li {
+    break-inside: avoid;
+  }
+  .report {
+    padding-bottom: 6mm;
+  }
+  .h-section,
+  .h-sub,
+  .company__head,
+  .certs__label,
+  .report__title {
+    break-after: avoid;
+  }
+  .page .link {
+    min-height: 0;
+  }
+  .cert {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1.5mm;
+  }
+  .cert .meta,
+  .cert__verify {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cert__verify {
+    font-size: 8pt;
+    font-weight: 400;
+  }
+  .rec__quote {
+    font-size: 16pt;
+  }
+  .page .tag,
+  .page .badge {
+    background: none;
+    box-shadow: inset 0 0 0 0.5pt #bbb;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    word-break: break-all;
+  }
+  .cert__verify .sr-only {
+    display: none;
+  }
+  .print-foot {
+    display: block;
+    padding-top: 6mm;
+    border-top: 0.5pt solid #bbb;
+    font-size: 9pt;
+  }
+}

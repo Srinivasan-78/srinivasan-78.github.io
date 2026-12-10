@@ -9,7 +9,9 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ["out/**", "worker/**", ".next/**"],
+    // .claude/** and the unzipped bundle hold local-only third-party skills (PROMPT.md Phase −1); not site code.
+    // .cache/** holds the bundles scripts/render-helmets.ts builds (gitignored).
+    ignores: ["out/**", "worker/**", ".next/**", ".cache/**", ".claude/**", "srinidevops-f1-bundle/**", "assets-src/**"],
   },
 ];
 

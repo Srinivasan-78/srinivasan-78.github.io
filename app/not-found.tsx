@@ -1,72 +1,72 @@
 import Link from "next/link";
-import Icon from "@/components/primitives/Icon";
-import SectionHead from "@/components/primitives/SectionHead";
-import { NOT_FOUND_COPY, NOT_FOUND_ROUTES } from "@/lib/data/profile";
+import Btn from "@/components/ui/Btn";
+import DidYouMean from "@/components/pages/DidYouMean";
+import { knownPaths } from "@/lib/known-paths";
 import { pageMetadata } from "@/lib/seo";
 
-/* `path: null` is preserved deliberately and the reason is in lib/seo:
-   this page answers every wrong address on the site, so a canonical tag
-   here would nominate one of them as the real page. */
+/* 404 (PROMPT.md §11). `path: null`: this page answers every wrong address,
+   so it has no canonical URL (see lib/seo.ts).
+
+   The gravel-trap moment is an SVG placeholder for a Rive file: the S78 car
+   runs wide once, then settles. Under reduced motion it is simply parked
+   in the gravel. The car is an original drawing, not any real one. */
 export const metadata = pageMetadata({
-  title: NOT_FOUND_COPY.metaTitle,
-  description: NOT_FOUND_COPY.metaDescription,
+  title: "Track limits exceeded",
+  description: "This page ran wide into the gravel. Rejoin the track from the home page.",
   path: null,
+  noindex: true,
 });
 
-/* 404.
+const GRAVEL = Array.from({ length: 44 }, (_, i) => ({
+  x: 260 + ((i * 53) % 320),
+  y: 24 + ((i * 37) % 132),
+  r: 1.5 + (i % 3),
+}));
 
-   A missing page is a failure mode, and this site's whole argument is
-   that failure modes get typeset rather than hidden. So the admission
-   uses the same `contingency` line every panel on the site uses — the
-   author's own sentence, in the alarm colour, labelled with the word
-   rather than relying on the colour to carry it. It sits directly above
-   the routes because it is the sentence that introduces them.
-
-   Dry, not jokey. Nobody arrives here on purpose, and a 404 making
-   jokes is a site enjoying its own breakage. */
 export default function NotFound() {
   return (
-    <main id="content" tabIndex={-1}>
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <SectionHead
-          kicker={NOT_FOUND_COPY.eyebrow}
-          title={NOT_FOUND_COPY.heading}
-          titleAs="h1"
-          size="xl"
-          titleReveal
-        />
-
-        <p className="contingency mb-10 max-w-2xl">
-          <span>Contingency</span>
-          <span>{NOT_FOUND_COPY.body}</span>
-        </p>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {NOT_FOUND_ROUTES.map((route) => (
-            <Link
-              key={route.href}
-              href={route.href}
-              className="panel flex h-full flex-col justify-between p-6 transition-colors duration-150 hover:text-detect"
-            >
-              <div>
-                <div className="flex items-center gap-2.5 text-mute">
-                  <Icon name={route.icon} className="h-4 w-4" />
-                  <h2 className="t-anno">{route.title}</h2>
-                </div>
-
-                <p className="mt-4 text-[0.875rem] leading-relaxed text-mute">
-                  {route.body}
-                </p>
-              </div>
-
-              <span className="t-anno-sm mt-6 flex items-center justify-between gap-3 border-t border-rule pt-4 text-body">
-                {route.go}
-                <Icon name="arrowUpRight" className="h-3.5 w-3.5" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+    <main id="main" tabIndex={-1} className="page lost band section" data-theme="dark">
+      <svg className="lost__scene" viewBox="0 0 600 180" fill="none" aria-hidden="true" data-placeholder="gravel">
+        {/* The kerb on the corner's exit, and the two tyre lines the car
+            left as it ran wide across the gravel. */}
+        <path className="lost__kerb lost__kerb--base" d="M0 156h230c44 0 66-33 66-76V0" />
+        <path className="lost__kerb" d="M0 156h230c44 0 66-33 66-76V0" />
+        <path className="lost__skid" d="M300 124c34-4 62-12 92-22M302 140c34-6 64-14 94-26" />
+        <path d="M0 150h230c40 0 60-30 60-70V0" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M0 110h200c24 0 40-18 40-44V0" stroke="currentColor" strokeWidth="1.5" strokeDasharray="14 10" />
+        {GRAVEL.map((g, i) => (
+          <circle key={i} cx={g.x} cy={g.y} r={g.r} fill="currentColor" opacity="0.28" />
+        ))}
+        <g className="lost__car">
+          <rect x="398" y="78" width="74" height="24" rx="10" fill="currentColor" />
+          <rect x="388" y="70" width="10" height="40" rx="2" fill="currentColor" />
+          <rect x="472" y="66" width="8" height="48" rx="2" fill="currentColor" />
+          <rect x="408" y="66" width="18" height="8" rx="2" fill="currentColor" opacity="0.6" />
+          <rect x="408" y="106" width="18" height="8" rx="2" fill="currentColor" opacity="0.6" />
+          <rect x="446" y="66" width="18" height="8" rx="2" fill="currentColor" opacity="0.6" />
+          <rect x="446" y="106" width="18" height="8" rx="2" fill="currentColor" opacity="0.6" />
+        </g>
+      </svg>
+      <h1 className="lost__title" data-reveal>
+        Track limits exceeded.
+      </h1>
+      <p className="lede">This page ran wide into the gravel.</p>
+      {/* A close match for the typed address, if there is one. */}
+      <DidYouMean known={knownPaths()} />
+      <div className="lost__actions">
+        <Btn href="/" variant="primary">
+          Rejoin the track
+        </Btn>
+        {/* The two links wrap as one row, never one under the button. */}
+        <span className="lost__links">
+          <Link className="link" href="/work/">
+            Work
+          </Link>
+          <Link className="link" href="/garage/">
+            Garage
+          </Link>
+        </span>
+      </div>
     </main>
   );
 }

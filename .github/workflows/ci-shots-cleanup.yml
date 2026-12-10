@@ -1,0 +1,59 @@
+name: ci-shots cleanup
+
+# Weekly prune of the orphan `ci-shots` branch (PROMPT.md §17): the review
+# shots of pull requests closed more than 30 days ago are deleted. The branch
+# is then rewritten as one commit, so the deleted images and videos stop
+# counting against the repository once GitHub collects them.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    name: Prune closed pull requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Prune and squash the ci-shots branch
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git init -q branch && cd branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config http.https://github.com/.extraheader "$auth"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth 1 origin ci-shots || { echo "No ci-shots branch yet."; exit 0; }
+          git checkout -q -B ci-shots FETCH_HEAD
+          fetched=$(git rev-parse HEAD)
+
+          cutoff=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          pruned=0
+          for dir in pr-*/; do
+            [ -d "$dir" ] || continue
+            n="${dir#pr-}"; n="${n%/}"
+            case "$n" in ''|*[!0-9]*) continue ;; esac
+            closed=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$n" --jq 'select(.state == "closed") | .closed_at') || continue
+            if [ -n "$closed" ] && [[ "$closed" < "$cutoff" ]]; then
+              echo "Removing pr-$n (closed $closed)."
+              git rm -r -q "pr-$n"
+              pruned=$((pruned + 1))
+            fi
+          done
+          [ "$pruned" -gt 0 ] || { echo "Nothing to prune."; exit 0; }
+
+          # One fresh commit with what is left, replacing the branch history.
+          git checkout -q --orphan squashed
+          git commit -q --allow-empty -m "ci-shots: pruned $pruned closed pull requests"
+          # The lease fails the push if a PR run pushed shots meanwhile; the
+          # next weekly run tries again.
+          git push -q --force-with-lease="ci-shots:$fetched" origin squashed:ci-shots
+          echo "Pruned $pruned folders."

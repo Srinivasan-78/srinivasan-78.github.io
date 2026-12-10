@@ -1,0 +1,217 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { dateFormat } from "@/lib/dateFormat";
+
+/* The pit wall's monitors (§11). The numbers come from /pit-wall.json, a
+   same-origin file the build writes after its checks (scripts/pit-wall.ts);
+   nothing here is estimated or filled in.
+
+   States are the true ones (§7): reading, no file ("No numbers for this
+   build"), a failed read with Retry, or the monitors. Each root carries
+   data-state ("loading" | "empty" | "ready"): the wall holds its height
+   only while loading (app/pages.css .pitwall-wrap). Status is a label
+   and a tint, with the one red accent for "within budget". There are no
+   red, amber or green lights. */
+
+type Route = { route: string; gzipBytes: number; budgetBytes: number; measure: string };
+type Audit = { ok: boolean; detail: string } | null;
+type Lighthouse = { route: string; form: "desktop" | "mobile"; performance: number | null; accessibility: number | null; bestPractices: number | null; seo: number | null; machine?: string };
+type Report = {
+  schemaVersion: 1;
+  sha: string;
+  builtAt: string;
+  routes: Route[];
+  loader: { bytes: number; files: number; budgetDesktopBytes: number; budgetMobileBytes: number };
+  lighthouse: Lighthouse[] | null;
+  /** Set when the Lighthouse rows come from an earlier build's CI checks. */
+  lighthouseFrom?: { sha: string; builtAt: string } | null;
+  audits: { tells: Audit; scroll: Audit; links: Audit };
+};
+
+type State = { status: "reading" } | { status: "missing" } | { status: "failed" } | { status: "ready"; report: Report };
+
+const kb = (bytes: number) => `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
+const size = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : kb(bytes));
+const WHEN = dateFormat({ day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+
+function Gauge({ label, note, value, budget }: { label: string; note?: string; value: number; budget: number }) {
+  const within = value <= budget;
+  const fill = Math.min(1, value / budget);
+  return (
+    <li className="monitor" data-within={within || undefined}>
+      <h3 className="monitor__label">{label}</h3>
+      <p className="monitor__value">{size(value)}</p>
+      <svg className="monitor__bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="4" rx="2" className="monitor__track" />
+        <rect width={fill * 100} height="4" rx="2" className="monitor__fill" />
+      </svg>
+      <p className="monitor__status">
+        <span className="monitor__dot" aria-hidden="true" />
+        {within ? "Within budget" : "Over budget"} · limit {size(budget)}
+        {note ? ` · ${note}` : ""}
+      </p>
+    </li>
+  );
+}
+
+/* Race control: one line per gate, with the result and the check's own
+   detail line (scripts/audit-tells.ts, link-check.ts, scroll-audit.ts). */
+function RaceControl({ report }: { report: Report }) {
+  const over = report.routes.filter((r) => r.gzipBytes > r.budgetBytes).length;
+  const gate = (name: string, audit: Audit) => ({
+    name,
+    ok: audit?.ok,
+    result: audit ? (audit.ok ? "Passed" : "Failed") : "Not run",
+    detail: audit?.detail ?? "This check did not run for this build.",
+  });
+  const lines = [
+    gate("Copy and design audit", report.audits.tells),
+    gate("Link check", report.audits.links),
+    gate("Scroll audit", report.audits.scroll),
+    { name: "JS budgets", ok: over === 0, result: over ? "Failed" : "Passed", detail: `${over} of ${report.routes.length} routes over.` },
+  ];
+  const time = new Date(report.builtAt).toISOString().slice(11, 16);
+  return (
+    <ol className="racecontrol" aria-label="Race control: this build's gate results">
+      {lines.map((l) => (
+        <li key={l.name} className="racecontrol__line" data-within={l.ok || undefined}>
+          <time className="racecontrol__time" dateTime={report.builtAt}>
+            {time}
+          </time>
+          <span>
+            {l.name}: {l.result} <span className="racecontrol__detail">{l.detail}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export default function PitWall() {
+  const [state, setState] = useState<State>({ status: "reading" });
+
+  const read = useCallback(async () => {
+    try {
+      const res = await fetch("/pit-wall.json", { cache: "no-store" });
+      if (res.status === 404) return setState({ status: "missing" });
+      if (!res.ok) throw new Error(String(res.status));
+      const report = (await res.json()) as Report;
+      if (report?.schemaVersion !== 1 || !Array.isArray(report.routes)) return setState({ status: "missing" });
+      setState({ status: "ready", report });
+    } catch {
+      setState({ status: "failed" });
+    }
+  }, []);
+
+  useEffect(() => {
+    void read();
+  }, [read]);
+
+  if (state.status === "reading") {
+    return (
+      <p className="lede" role="status" data-state="loading">
+        Reading this build’s numbers.
+      </p>
+    );
+  }
+  if (state.status === "missing") {
+    return (
+      <p className="lede" role="status" data-state="empty">
+        No numbers for this build.
+      </p>
+    );
+  }
+  if (state.status === "failed") {
+    return (
+      <div role="alert" className="pitwall__failed" data-state="empty">
+        <p className="lede">The numbers did not load.</p>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={() => {
+            setState({ status: "reading" });
+            void read();
+          }}
+        >
+          <span className="btn__inner">Retry</span>
+        </button>
+      </div>
+    );
+  }
+
+  const { report } = state;
+  return (
+    <div className="pitwall" data-state="ready">
+      <dl className="pitwall__build">
+        <div>
+          <dt className="label">Commit</dt>
+          <dd>
+            <code>{report.sha.slice(0, 7)}</code>
+          </dd>
+        </div>
+        <div>
+          <dt className="label">Built</dt>
+          <dd>
+            <time dateTime={report.builtAt}>{WHEN.format(new Date(report.builtAt))}</time>
+          </dd>
+        </div>
+      </dl>
+
+      <h2 className="h-sub">Race control</h2>
+      <RaceControl report={report} />
+
+      <h2 className="h-sub">JavaScript per route, gzip</h2>
+      <ul className="monitors">
+        {report.routes.map((r) => (
+          <Gauge key={r.route} label={r.route} note={r.measure} value={r.gzipBytes} budget={r.budgetBytes} />
+        ))}
+      </ul>
+
+      <h2 className="h-sub">Loader payload</h2>
+      <ul className="monitors">
+        <Gauge label="Desktop" note={`${report.loader.files} files`} value={report.loader.bytes} budget={report.loader.budgetDesktopBytes} />
+        <Gauge label="Mobile" note={`${report.loader.files} files`} value={report.loader.bytes} budget={report.loader.budgetMobileBytes} />
+      </ul>
+
+      <h2 className="h-sub">Lighthouse</h2>
+      {report.lighthouse?.length ? (
+        <div className="pitwall__scroll">
+          <table className="pitwall__table">
+            <thead>
+              <tr>
+                <th scope="col">Page</th>
+                <th scope="col">Form</th>
+                <th scope="col">Performance</th>
+                <th scope="col">Accessibility</th>
+                <th scope="col">Best practices</th>
+                <th scope="col">SEO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.lighthouse.map((l) => (
+                <tr key={`${l.route}-${l.form}`}>
+                  <th scope="row">{l.route}</th>
+                  <td>{l.form === "desktop" ? "Desktop" : "Mobile"}</td>
+                  <td>{l.performance ?? "Not scored"}</td>
+                  <td>{l.accessibility ?? "Not scored"}</td>
+                  <td>{l.bestPractices ?? "Not scored"}</td>
+                  <td>{l.seo ?? "Not scored"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {report.lighthouseFrom ? (
+            <p className="meta">
+              Lighthouse runs in the CI checks, not in the deploy build. These scores are from build <code>{report.lighthouseFrom.sha.slice(0, 7)}</code>,{" "}
+              <time dateTime={report.lighthouseFrom.builtAt}>{WHEN.format(new Date(report.lighthouseFrom.builtAt))}</time>.
+            </p>
+          ) : null}
+          {report.lighthouse[0].machine ? <p className="meta">Measured on: {report.lighthouse[0].machine}. Scores change with the machine.</p> : null}
+        </div>
+      ) : (
+        <p className="meta">Lighthouse did not run for this build.</p>
+      )}
+    </div>
+  );
+}

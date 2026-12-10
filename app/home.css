@@ -1,0 +1,2517 @@
+/* Home sections and the pieces they share with other pages (PROMPT.md §10).
+   Tokens only: every size, space, radius, colour and curve comes from
+   globals.css. Hover styles sit inside (hover: hover) and (pointer: fine). */
+
+/* ---------------------------------------------------------------
+   Shared
+   --------------------------------------------------------------- */
+[data-theme="dark"] {
+  --error: #ff9a8f; /* the one semantic exception (§7): a muted red, AA on graphite */
+}
+[data-theme="light"] {
+  --error: #b42318; /* the same hue, AA on off-white */
+}
+.band {
+  padding-inline: var(--gutter);
+}
+/* Small text that names or qualifies what it sits beside. Sentence case:
+   only three things on the site are eyebrows (§4), and these are not. */
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* The highlighter reveal: a solid tint bar over each line, scaling away to
+   the right (Reveals.tsx). The tint is the text colour mixed into the
+   background, so it is opaque and never red. */
+/* Opacity, not visibility: a heading that has not scrolled into view yet
+   stays in the accessibility tree and in find-in-page. */
+html.js [data-rv="wait"] {
+  opacity: 0;
+}
+.rv-line {
+  position: relative;
+}
+.rv-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.06em;
+  background: color-mix(in oklch, var(--text) 18%, var(--bg));
+  transform: scaleX(var(--rv, 0));
+  transform-origin: right;
+  pointer-events: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tag,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--line);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.badge {
+  width: fit-content;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.link:active {
+  opacity: 0.7;
+}
+
+/* Filter chips and tabs. The bold copy in ::after reserves the bold
+   width, so selecting one never shifts its neighbours. */
+.tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: scale var(--d-press) var(--ease-out);
+}
+.tab::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  font-weight: 700;
+  visibility: hidden;
+}
+.tab[data-on] {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+.tab:active {
+  scale: 0.97;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* One primary per viewport: the nav pill steps down to the outline. */
+.nav[data-demoted] .btn--primary {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------
+   Marquee
+   --------------------------------------------------------------- */
+.marquee {
+  position: relative;
+  overflow: clip;
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-d, 48s) linear infinite;
+}
+.marquee--reverse .marquee__track {
+  animation-direction: reverse;
+}
+.marquee__half {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee__item {
+  flex: none;
+  padding-inline: var(--s-8);
+  white-space: nowrap;
+}
+.marquee--title .marquee__item {
+  font-size: var(--fs-4xl);
+  font-weight: var(--w-head);
+  line-height: 1.2;
+  letter-spacing: var(--track-head);
+}
+.marquee--display .marquee__item {
+  padding-bottom: 0.06em;
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  letter-spacing: var(--track-head);
+}
+.marquee[data-paused="true"] .marquee__track,
+[data-marquee-group][data-paused="true"] .marquee__track,
+.marquee[data-offscreen="true"] .marquee__track,
+.marquee:focus-within .marquee__track {
+  animation-play-state: paused;
+}
+/* The pause control sits under the line it stops, never over the words. */
+.marquee:has(.marquee__toggle) {
+  padding-bottom: calc(var(--hit) + var(--s-2));
+}
+.marquee__toggle {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* The shared control sits in the section's action row, in the flow. */
+.marquee__toggle--group {
+  position: static;
+}
+/* Without JavaScript the control cannot work, so nothing moves. */
+html:not(.js) .marquee__track {
+  animation: none;
+}
+html:not(.js) .marquee__toggle {
+  display: none;
+}
+html:not(.js) .marquee:has(.marquee__toggle) {
+  padding-bottom: 0;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Image tiles
+   --------------------------------------------------------------- */
+.tile {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+.tile__frame {
+  display: grid;
+  place-items: center;
+  height: var(--tile-h, min(46svh, 24rem));
+  max-width: 86vw;
+  aspect-ratio: var(--ar);
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.tile__art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--s-8);
+  color: var(--text);
+}
+.tile__art svg {
+  width: 100%;
+  height: 100%;
+}
+/* The helmet render takes the screenshots' inset (the same 12 px ring of
+   plate) and fits inside it. Pinned to the frame, so the image's 680 px
+   intrinsic height can't size the frame's auto row and spill past it. */
+.tile__frame:has(> .tile__art--render) {
+  position: relative;
+}
+.tile__art--render {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: var(--s-3);
+}
+.tile__render {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tile__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+}
+.tile__todo {
+  max-width: 32ch;
+  padding: var(--s-6);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+/* Srinivasan's photographs (v14, track only). Full bleed in the frame: the
+   picture layer is 12% wider than the frame so it can slide inside it
+   (lib/shell/trackPhotos.ts), and a neutral layer above it with
+   mix-blend-mode: saturation takes the colour out. Only that layer's
+   opacity changes, so the image itself is never refiltered. No red tint:
+   §14 keeps red off everything but its listed uses. */
+.tile--photo .tile__frame {
+  position: relative;
+  isolation: isolate;
+}
+.tile__photo {
+  position: absolute;
+  inset: 0 -6%;
+}
+.tile__photo > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tile__mono {
+  position: absolute;
+  inset: 0;
+  background: var(--graphite-mid);
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+/* The resting strip (no script, reduced motion) is a native scroller, so a
+   view timeline on it sees each photo cross the screen: colour through the
+   middle, greyscale towards the edges. Linear because it is tied 1:1 to
+   scroll (the §7 scrub exception). Where scroll timelines are missing the
+   photos simply stay in colour. */
+.track {
+  --ease-scrub: linear;
+}
+@supports (animation-timeline: view()) {
+  /* Named on the figure: the frame clips (overflow: hidden), which would
+     make it the nearest scroll container for an anonymous view(). */
+  .track:not(.is-live) .tile--photo {
+    view-timeline: --photo inline;
+  }
+  .track:not(.is-live) .tile__mono {
+    animation: photo-colour var(--ease-scrub) both;
+    animation-timeline: --photo;
+  }
+}
+@supports not (animation-timeline: view()) {
+  .track:not(.is-live) .tile__mono {
+    opacity: 0;
+  }
+}
+@keyframes photo-colour {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  40%,
+  60% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Screenshots sit in a pit-wall monitor: the plate is the bezel, with a
+   thicker chin carrying one small status light, and the screen inside has
+   its own hairline edge and a corner concentric with the bezel's. Applies
+   wherever a screenshot shows (carousel and track, both paths). */
+.tile--desktop .tile__frame,
+.tile--phone .tile__frame {
+  position: relative;
+  --bezel: var(--s-2);
+  --chin: var(--s-6);
+}
+.tile--desktop .tile__frame > picture,
+.tile--phone .tile__frame > picture,
+.carousel .tile--desktop .tile__frame > picture,
+.carousel .tile--phone .tile__frame > picture,
+.track .tile--desktop .tile__frame > picture,
+.track .tile--phone .tile__frame > picture,
+.track.is-live .tile--desktop .tile__frame > picture,
+.track.is-live .tile--phone .tile__frame > picture {
+  position: absolute;
+  inset: var(--bezel) var(--bezel) var(--chin);
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  border-radius: max(var(--r-min), calc(var(--r-card) - var(--bezel)));
+  box-shadow: 0 0 0 1px var(--line);
+}
+.tile--desktop .tile__frame::after,
+.tile--phone .tile__frame::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--bezel) + var(--s-1));
+  bottom: calc((var(--chin) - var(--s-1)) / 2);
+  width: var(--s-1);
+  height: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------
+   2. Marquee + signature + carousel
+   --------------------------------------------------------------- */
+.swagger {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Name, signature and carousel are one section: small gaps inside it. */
+  gap: var(--s-8);
+  padding-block: var(--s-16) var(--section-y);
+  overflow-x: clip;
+}
+.swagger__body {
+  display: grid;
+  gap: var(--s-12);
+  align-items: center;
+  padding-inline: var(--gutter);
+}
+.swagger__sig {
+  max-width: 44rem;
+}
+.signature {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.swagger__slot {
+  display: none;
+}
+html.path-3d .swagger__slot {
+  display: block;
+  width: min(20rem, 56vw);
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+}
+@media (min-width: 768px) {
+  .swagger__body {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+.carousel__track {
+  display: flex;
+  gap: var(--s-6);
+  margin: 0;
+  padding: var(--s-1) var(--gutter);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.carousel__item {
+  flex: none;
+  scroll-snap-align: start;
+}
+.carousel.is-scrub {
+  overflow: hidden;
+}
+.carousel.is-scrub .carousel__track {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+/* ---------------------------------------------------------------
+   3. Statement (the valley)
+   --------------------------------------------------------------- */
+.statement {
+  display: grid;
+  gap: var(--s-6);
+  justify-items: start;
+  /* The swagger above already ends on --section-y: one gap, not two. */
+  padding-block: 0 var(--section-y);
+}
+/* The track's strip sits --track-band below its top (HomeMotion measures
+   it; the resting track's padding otherwise), so the statement keeps only
+   what makes the gap up to --section-y. */
+.statement:has(+ .track) {
+  --band: var(--track-band, var(--s-24));
+  padding-bottom: max(0px, var(--section-y) - var(--band));
+}
+.statement__glyph {
+  width: var(--s-12);
+  height: var(--s-12);
+  color: var(--text-muted);
+}
+/* The line at a comfortable reading size: the muted words recede and the
+   key words carry it in full white. The sub is muted, with its own. */
+.statement__line {
+  font-size: var(--fs-statement);
+  font-weight: var(--w-figure);
+  line-height: 1.18;
+  letter-spacing: var(--track-head);
+  color: var(--text-muted);
+  max-width: 24ch;
+  text-wrap: balance;
+  padding-bottom: 0.06em; /* the reveal bar and descenders never clip */
+}
+.statement__line strong {
+  font-weight: inherit;
+  color: var(--text);
+}
+.statement__sub {
+  max-width: 46ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+.statement__sub strong {
+  font-weight: 600;
+  color: var(--text);
+}
+@media (min-width: 1600px) {
+  .statement__sub {
+    max-width: 52ch;
+    font-size: var(--fs-xl);
+  }
+}
+
+/* ---------------------------------------------------------------
+   4. Horizontal track
+   --------------------------------------------------------------- */
+.track {
+  position: relative;
+  padding-block: var(--s-24);
+  background: var(--grain), var(--bg);
+  color: var(--text);
+}
+.track__strip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+  margin: 0;
+  padding: var(--s-1) var(--gutter);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+}
+.track__item {
+  flex: none;
+  scroll-snap-align: start;
+}
+.track__item--quote {
+  width: min(80vw, 34rem);
+}
+.track__item--sig {
+  width: min(70vw, 30rem);
+}
+.pull {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+}
+.pull__text {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: var(--track-title);
+  text-wrap: balance;
+}
+/* The lap bar: a hairline split into three sectors that fills with the
+   strip's progress, each sector label lighting as the fill reaches it.
+   Resting strip: the strip's own horizontal scroll timeline. Pinned strip:
+   the section's view timeline over the stretch it is pinned for (contain),
+   which is exactly the range HomeMotion's scrub runs over. Fill and label
+   colour only (no movement of content), so it stays under reduced motion.
+   Without scroll timelines it is not shown at all. */
+.track__rail {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .track {
+    view-timeline: --track-run block;
+  }
+  .track__sticky {
+    timeline-scope: --strip-run;
+  }
+  .track__strip {
+    scroll-timeline: --strip-run inline;
+  }
+  .track__rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: var(--s-8) var(--gutter) 0;
+  }
+  .track__rail::before,
+  .track__fill {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+  .track__fill {
+    height: 2px;
+    background: var(--text);
+    transform-origin: left;
+    animation: track-fill var(--ease-scrub) both;
+    animation-timeline: --strip-run;
+  }
+  .track__sector {
+    padding: var(--s-2) 0 0 var(--s-2);
+    border-left: 1px solid var(--line);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    animation: track-sector var(--ease-scrub) both;
+    animation-timeline: --strip-run;
+    animation-range: 0% 1%;
+  }
+  /* Children: the fill, then S1, S2, S3. */
+  .track__sector:nth-child(3) {
+    animation-range: 33.3% 34.3%;
+  }
+  .track__sector:nth-child(4) {
+    animation-range: 66.6% 67.6%;
+  }
+  .track.is-live .track__rail {
+    position: absolute;
+    inset: auto var(--gutter) var(--s-12);
+    margin: 0;
+  }
+  .track.is-live .track__fill,
+  .track.is-live .track__sector {
+    animation-timeline: --track-run;
+    animation-range: contain 0% contain 1%;
+  }
+  .track.is-live .track__fill {
+    animation-range: contain 0% contain 100%;
+  }
+  .track.is-live .track__sector:nth-child(3) {
+    animation-range: contain 33.3% contain 34.3%;
+  }
+  .track.is-live .track__sector:nth-child(4) {
+    animation-range: contain 66.6% contain 67.6%;
+  }
+}
+@keyframes track-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes track-sector {
+  to {
+    color: var(--text);
+  }
+}
+.track.is-live {
+  height: calc(100svh + var(--travel, 0px));
+  padding-block: 0;
+}
+.track.is-live .track__sticky {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  height: 100svh;
+  overflow: hidden;
+}
+.track.is-live .track__strip {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+/* From tablets up the pinned strip takes most of the screen's height, so
+   the stage is the work and not a band of empty graphite above and below
+   it. Wide screenshots crop to their focal point on a portrait tablet. */
+@media (min-width: 768px) {
+  .track.is-live {
+    --tile-h: min(58svh, 40rem);
+  }
+  /* A screenshot fills its taller plate, inside the same 12 px ring the
+     helmet renders keep, instead of sitting at its intrinsic size. */
+  .track.is-live .tile__frame > picture {
+    display: block;
+    width: calc(100% - var(--s-6));
+    height: calc(100% - var(--s-6));
+  }
+}
+/* Phones: one panel at a time left most of the pinned screen empty (a
+   landscape tile is ~210 px tall on a 844 px screen). The strip runs in
+   columns of two, each exactly one screen wide (column + gap = 100vw), so
+   every column comes to rest on the gutter and fills the stage; the same
+   sideways travel now covers about half the pinned scroll it did. */
+@media (max-width: 767px) {
+  .track.is-live .track__strip {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100vw - 2 * var(--gutter));
+    column-gap: calc(2 * var(--gutter));
+    row-gap: var(--s-8);
+    align-items: center;
+  }
+  .track.is-live .track__item--quote,
+  .track.is-live .track__item--sig {
+    width: auto;
+  }
+  .track.is-live .track__item--sig {
+    width: 80%;
+  }
+  .track.is-live .pull__text {
+    font-size: var(--fs-xl);
+  }
+}
+/* Phones: every tile is a landscape card of one height, its width the
+   image's own ratio (a portrait card letterboxed the landscape shots). */
+@media (max-width: 767px) {
+  .carousel,
+  .track {
+    --tile-h: calc(86vw / 1.6);
+  }
+  .track.is-live {
+    --tile-h: calc((100vw - 2 * var(--gutter)) / 1.6);
+  }
+  .track.is-live .tile__frame {
+    max-width: 100%;
+  }
+  .carousel .tile__frame > picture,
+  .track .tile__frame > picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+.track + .split {
+  --band: var(--track-band, var(--s-24));
+  padding-top: max(0px, var(--section-y) - var(--band));
+}
+
+/* ---------------------------------------------------------------
+   5. The day job / The garage
+   --------------------------------------------------------------- */
+.split {
+  position: relative;
+  display: grid;
+  gap: var(--s-16);
+  padding: var(--section-y) var(--gutter);
+  overflow-x: clip;
+}
+/* The deep dive opens on its own centred stage, which already holds more
+   than --section-y of graphite above the helmet: no second gap on top. */
+.split:has(+ .dive) {
+  padding-bottom: 0;
+}
+.split__art {
+  position: relative;
+  width: min(22rem, 72vw);
+  /* The frames (741 × 1000) are cut where the hero cuts them, at 922. */
+  aspect-ratio: 741 / 922;
+  justify-self: center;
+  clip-path: inset(0 -100vw -1px);
+}
+/* The line he stands behind, the width of the page. */
+.split__art::after {
+  content: "";
+  position: absolute;
+  inset: auto -100vw -1px;
+  height: 1px;
+  background: var(--line);
+}
+.split__head,
+.split__helmet {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 741 / 1000;
+}
+/* SLEEVES in lib/hero/helmetFit.ts, in % of this box. */
+.split__sleeves {
+  position: absolute;
+  left: -14.04%;
+  top: 77.66%;
+  width: 128.07%;
+  aspect-ratio: 949 / 284;
+}
+.split__art img {
+  width: 100%;
+  height: 100%;
+}
+.split__half {
+  display: grid;
+  gap: var(--s-6);
+  align-content: start;
+  justify-items: start;
+}
+.split__title {
+  font-size: var(--fs-4xl);
+  font-weight: var(--w-head);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.split__body {
+  max-width: 36ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+/* 1024 to 1279: the art sits above and the halves share the row under
+   it, so each half gets ~440 px: titles on one line, body ≥ 30ch. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(3, auto);
+  }
+  .split__art {
+    grid-column: 1 / -1;
+  }
+  .split__half--on,
+  .split__half--off {
+    grid-row: 2 / 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-6);
+  }
+  .split__half--off {
+    justify-items: end;
+    text-align: right;
+  }
+}
+@media (min-width: 1280px) {
+  /* The halves share one subgrid of title, body and button rows, so THE
+     DAY JOB and THE GARAGE share a top line whatever their body lengths;
+     the 1fr rows centre the block on the art. Each title is two lines,
+     THE over the name (.split__display is a block). Side by side only from
+     1280: each half keeps 24rem, enough for DAY JOB at 72 px (1.07em) on
+     one line, and the art column gives way first. */
+  .split {
+    grid-template-columns: minmax(24rem, 1fr) minmax(16rem, 26rem) minmax(24rem, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    align-items: center;
+  }
+  .split__art {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    width: 100%;
+  }
+  .split__half--on,
+  .split__half--off {
+    grid-row: 2 / 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-6);
+    align-items: start;
+  }
+  .split__half--on {
+    grid-column: 1;
+  }
+  .split__half--off {
+    grid-column: 3;
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+/* ---------------------------------------------------------------
+   6. Helmet deep dive
+   --------------------------------------------------------------- */
+.dive {
+  position: relative;
+  color: var(--text);
+}
+.dive__stage {
+  position: relative;
+  display: grid;
+  gap: var(--s-8);
+  align-content: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + var(--s-8)) var(--gutter) var(--s-16);
+}
+.dive__helmet {
+  position: relative;
+  width: min(36rem, 84vw, 62svh);
+  aspect-ratio: 400 / 340;
+  margin-inline: auto;
+}
+.dive__anchor,
+.dive__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dive__svg {
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+html.path-3d .dive__svg {
+  visibility: hidden;
+}
+/* The 2D path's hold hint, in the gap under the helmet. In 3D the pointer
+   finds the livery by itself. */
+.dive__hint {
+  top: 100%;
+  bottom: auto;
+  translate: -50% 0;
+}
+html.path-3d .dive__hint {
+  display: none;
+}
+.dive__spots {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+/* Once the visor dive starts the hotspots and chips fade out (DeepDive
+   sets them inert too); scrolling back brings them in again. */
+.dive.is-live .dive__spots,
+.dive.is-live .dive__hint,
+.dive.is-live .dive__chips {
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.dive[data-spots-off] .dive__spots,
+.dive[data-spots-off] .dive__hint,
+.dive[data-spots-off] .dive__chips {
+  opacity: 0;
+}
+.dive__spots li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+/* Phones: the numbered dots run clockwise from the crown (helmet34.ts). */
+@media (max-width: 767.98px) {
+  .dive__spots li {
+    left: var(--xp, var(--x));
+    top: var(--yp, var(--y));
+  }
+}
+/* 3D path: HeadRig projects the points onto the real helmet and the
+   section writes a transform per frame. A hotspot facing away fades out
+   and stops taking the pointer; keyboard focus still shows it. */
+.dive__spots[data-tracked] li {
+  left: 0;
+  top: 0;
+}
+.dive__spots li[data-away] .spot {
+  pointer-events: none;
+}
+/* Focus always shows the whole hotspot, label and dot, facing or not
+   (beats the per-frame inline opacity). Tab order stays the DOM order. */
+.dive__spots li:focus-within,
+.dive__spots li:has(:focus-visible) {
+  opacity: 1 !important;
+}
+.spot[data-flip] {
+  left: auto;
+  right: -1.5rem;
+  flex-direction: row-reverse;
+}
+/* A 48 px hit circle around a 10 px dot, centred on the point. Focus
+   scrolls it clear of the viewport's edge, focus ring included. */
+.spot {
+  scroll-margin-block: var(--s-16);
+  position: absolute;
+  left: -1.5rem;
+  top: -1.5rem;
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.spot__dot {
+  position: relative;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  transition: scale var(--d-press) var(--ease-out);
+}
+.spot__dot::before,
+.spot__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: var(--r-pill);
+}
+.spot__dot::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--offwhite);
+  box-shadow: 0 0 0 2px var(--graphite);
+}
+.spot__dot::after {
+  width: 1.5rem;
+  height: 1.5rem;
+  box-shadow: inset 0 0 0 1px rgb(245 245 244 / 0.5);
+}
+.spot[aria-expanded="true"] .spot__dot::after {
+  box-shadow: inset 0 0 0 2px var(--offwhite);
+}
+/* One hint, on the first hover: the ring swells once. Never a loop. */
+.dive__spots[data-hinted] .spot__dot::after {
+  animation: spot-hint var(--d-cine) var(--ease-in-out) 1;
+}
+@keyframes spot-hint {
+  50% {
+    scale: 1.15;
+  }
+}
+.spot__label {
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-control);
+  background: var(--graphite-raised);
+}
+.spot:active .spot__dot {
+  scale: 0.97;
+}
+/* Phones: each dot carries its chip's number (shown in the 767 px query). */
+.spot__num {
+  display: none;
+}
+.dive__chips {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A 48 px chip (§12) with its dot's number in a disc at the start, the
+   same disc as on the helmet. The disc is placed in the padding, so the
+   bold-width reserve (.tab::after) still holds. */
+.dive__chip {
+  position: relative;
+  min-height: 3rem;
+  padding: var(--s-1) var(--s-3) var(--s-1) calc(var(--s-2) + 1.375rem + var(--s-2));
+}
+.dive__chip-num,
+.spot__num {
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--offwhite);
+  color: var(--graphite);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dive__chip-num {
+  position: absolute;
+  top: 50%;
+  left: var(--s-2);
+  display: grid;
+  width: 1.375rem;
+  height: 1.375rem;
+  translate: 0 -50%;
+}
+/* The open chip, or the one under the pointer or focus, and its dot: red. */
+.dive__chip:is([data-on], [data-hot]) .dive__chip-num,
+.dive__spots li[data-hot] .spot__num,
+.spot[aria-expanded="true"] .spot__num {
+  background: var(--red);
+  color: var(--offwhite);
+}
+.dive__cards {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.skill-card {
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.skill-card__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0 var(--s-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+.skill-card__body {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-6);
+}
+.skill-card__title {
+  padding-right: var(--s-12);
+  font-size: var(--fs-lg);
+}
+.dive:not([data-js]) .skill-card__title {
+  display: none;
+}
+.skill-card__desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.skill-card__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+/* Each skill, then its proof on its own line, as a real link. */
+.skill-card__list li {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+}
+.skill-card__proof {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--text-muted);
+}
+.skill-card__close {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+}
+/* With JavaScript: one card at a time, in a fixed place. */
+.dive[data-js] .skill-card {
+  display: none;
+  max-height: 70svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 var(--s-4) var(--s-12) rgb(var(--shadow) / 0.4);
+}
+.dive[data-js] .skill-card[open] {
+  display: block;
+  animation: card-in var(--d-ui) var(--ease-out);
+}
+.dive[data-js] .skill-card__summary {
+  display: none;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@media (max-width: 1279px) {
+  .dive[data-js] .dive__cards {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-nav);
+    max-width: none;
+    padding: 0 var(--s-2) max(var(--s-2), env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .dive[data-js] .skill-card {
+    max-height: 55dvh;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 767px) {
+  /* A numbered legend in two columns: half the height of a wrapping row
+     of pills, so the helmet and all seven fit on a 640 px screen. */
+  .dive__chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dive__chip {
+    width: 100%;
+    height: 100%;
+    align-items: flex-start;
+    text-align: start;
+  }
+  .spot__label {
+    display: none;
+  }
+  /* The dot becomes the numbered disc; its ring grows to match. */
+  .spot__num {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: auto;
+    box-shadow: 0 0 0 2px var(--graphite);
+  }
+  .spot__dot::after {
+    width: 2rem;
+    height: 2rem;
+  }
+  .dive__spots li[data-hot] .spot__dot::after {
+    box-shadow: inset 0 0 0 2px var(--offwhite);
+  }
+}
+/* 1024 px and up: the helmet is the moment. It stands centred at about
+   70% of the screen's height. From 1280 px it leaves a card's width free
+   on each side and the open card floats beside its hotspot (DeepDive
+   placeCard); below that the card is the bottom sheet. */
+@media (min-width: 1024px) {
+  .dive[data-js] .dive__helmet {
+    width: min(82svh, 100%);
+  }
+}
+@media (min-width: 1280px) {
+  .dive[data-js] .dive__helmet {
+    width: min(82svh, 100% - 2 * (18rem + var(--s-6)));
+  }
+  .dive[data-js] .dive__cards {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 18rem;
+    max-width: none;
+    margin: 0;
+  }
+}
+/* 2D path: the box takes the three-quarter view's portrait shape
+   (--dive-ar, set by DeepDive), so it is narrower for the same height. */
+html:not(.path-3d) .dive__helmet {
+  aspect-ratio: var(--dive-ar, 400 / 340);
+  width: min(30rem, 66vw, 48svh);
+}
+@media (min-width: 1024px) {
+  html:not(.path-3d) .dive[data-js] .dive__helmet {
+    width: min(62svh, 100%);
+  }
+}
+@media (min-width: 1280px) {
+  html:not(.path-3d) .dive[data-js] .dive__helmet {
+    width: min(62svh, 100% - 2 * (18rem + var(--s-6)));
+  }
+}
+.dive__hud {
+  padding: var(--section-y) var(--gutter);
+  /* No seam into the next section: the panel's foot fades into the page
+     colour. Opaque all the way, so the helmet never shows through. */
+  background: linear-gradient(var(--graphite-raised) calc(100% - var(--section-y)), var(--bg));
+}
+.hud {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-12) var(--s-8);
+  margin: 0;
+}
+.hud__stat {
+  display: grid;
+  gap: var(--s-2);
+}
+.hud__value {
+  margin: 0;
+  font-weight: var(--w-figure);
+  font-size: var(--fs-figure);
+  line-height: 1;
+  letter-spacing: var(--track-head);
+}
+/* Two by two at display size: the readout fills the visor instead of a
+   thin row across the top third of an empty screen. */
+@media (min-width: 1024px) {
+  .hud {
+    grid-template-columns: repeat(2, auto);
+    gap: var(--s-12) var(--s-32);
+  }
+}
+/* Sticky stage and the visor dive (not under reduced motion): DeepDive
+   sets the HUD's opacity and the wheel's transform from the scroll. */
+.dive.is-live {
+  height: 380svh;
+}
+.dive.is-live .dive__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.dive.is-live .dive__stage {
+  height: 100svh;
+  min-height: 0;
+}
+.dive.is-live .dive__hud {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The cockpit is behind it: the canvas, or the 2D path's stills. */
+.dive.is-live .dive__hud {
+  background: none;
+}
+.dive.is-live[data-dived] .dive__hud {
+  pointer-events: auto;
+}
+
+/* Odometer */
+.odo {
+  display: inline-flex;
+  line-height: 1;
+  letter-spacing: 0; /* each digit keeps its own box, so the reel never clips a glyph */
+}
+.odo__col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+/* The reel rests on its true digit in the second of two turns: the first
+   turn is a CSS copy (::before), so the HTML carries each digit once. The
+   roll starts on the same digit one turn up and runs a full turn down to
+   it, so no reel ever rests on a value it does not have (motion-craft §2). */
+.odo__reel {
+  display: grid;
+  transform: translateY(calc((var(--d) + 10) * -1em));
+}
+.odo__reel::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  height: 10em;
+  white-space: pre;
+}
+.odo__reel > span {
+  display: block;
+  height: 1em;
+}
+[data-odo="rolled"] .odo__reel {
+  animation: odo-roll var(--d-cine-long) var(--ease-out) calc(var(--i) * 120ms + var(--n, 0) * 100ms) backwards;
+}
+@keyframes odo-roll {
+  from {
+    transform: translateY(calc(var(--d) * -1em));
+  }
+}
+
+/* Season */
+.season {
+  display: grid;
+  gap: var(--s-12);
+  padding: var(--s-16) var(--gutter) var(--section-y);
+}
+.season__cockpit {
+  width: 100%;
+  height: auto;
+  color: rgb(245 245 244 / 0.28);
+}
+.season__title {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
+}
+.season__track {
+  display: grid;
+  gap: var(--s-6);
+}
+.season__line {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.season__stops {
+  display: grid;
+  gap: var(--s-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.season__dot {
+  display: block;
+  width: var(--s-2);
+  height: var(--s-2);
+  margin-bottom: var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--text);
+}
+.season__label {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.season__note {
+  max-width: 36ch;
+  color: var(--text-muted);
+}
+@media (min-width: 768px) {
+  .season__track {
+    container-type: inline-size;
+  }
+  /* The stops lift so each dot sits on the drawn line: the path's troughs
+     are at y 96 of 120 (Season.tsx) above the left edge of each column, and
+     the svg is 12% of the track's width tall, so a trough is 2.4cqw above
+     its bottom; add the track gap and half the dot. Nothing of the path
+     runs below a trough, so the labels stay clear of it. */
+  .season__stops {
+    grid-template-columns: repeat(3, 1fr);
+    /* --trough: the path's low points sit 2.4cqw above the track's foot. */
+    --trough: 2.4cqw;
+    margin-top: calc(-1 * var(--trough) - var(--s-6) - var(--s-2) / 2);
+  }
+  .season__dot {
+    box-shadow: 0 0 0 var(--s-1) var(--bg);
+  }
+}
+
+/* ---------------------------------------------------------------
+   7. Livery Wall
+   --------------------------------------------------------------- */
+.wall {
+  display: grid;
+  gap: var(--s-12);
+  padding: var(--section-y) var(--gutter);
+}
+/* One --section-y between sections, not the season's and the wall's both;
+   above the pit stop, the pit's own band above its title counts towards it
+   (--pit-band, set by PitStop; the resting pit's top padding otherwise). */
+.season + .wall {
+  padding-top: 0;
+}
+.wall:has(+ .pit) {
+  --band: var(--pit-band, var(--section-y));
+  padding-bottom: max(0px, var(--section-y) - var(--band));
+}
+.wall__head {
+  display: grid;
+  gap: var(--s-4);
+}
+.wall__title {
+  font-weight: var(--w-head);
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+.wall__sub {
+  max-width: 46ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+/* The hint follows the input: hover on a fine pointer; on touch the
+   first tap shows the diagram and the second opens the drawer. */
+.wall__hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .wall__hint-hover {
+    display: none;
+  }
+  .wall__hint-touch {
+    display: inline;
+  }
+}
+/* Phones: the first six helmets, then "See the full garage". */
+@media (max-width: 600px) {
+  .lcard[data-more] {
+    display: none;
+  }
+}
+.wall__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.wall__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-16);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wall__cta {
+  padding-top: var(--s-12);
+}
+.lcard:nth-child(odd) {
+  padding-right: var(--s-6);
+}
+.lcard:nth-child(even) {
+  padding-left: var(--s-6);
+}
+.lcard__btn {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  perspective: 800px;
+}
+/* Each helmet sits on a raised graphite plate with a hairline ring, like a
+   helmet on a garage shelf: the dark liveries (doc2md-action,
+   authormark-watch) otherwise vanish into the page. One depth cue only. */
+.lcard__inner {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  /* Deeper below: the callouts' strip (components/helmet). */
+  padding: var(--s-6) var(--s-4) var(--s-12);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: scale var(--d-press) var(--ease-out);
+}
+/* The helmet: the still, and over it the live one once it turns
+   (components/helmet). */
+.lcard__art {
+  position: relative;
+  display: block;
+  aspect-ratio: 400 / 340;
+}
+.lcard__livery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The hover trace: a 1 px red line drawn once round the card's edge (the
+   rect's length is 1, so dashoffset 1 → 0 draws it). Only the hover rule
+   below moves it. */
+.lcard__trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lcard__trace rect {
+  x: 0.5px;
+  y: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+  rx: var(--r-card);
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--d-ui) var(--ease-out);
+}
+/* Title, then the year on its own line, on every card: a long title no
+   longer pushes its year down while a short one keeps it inline. */
+.lcard__meta {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+}
+.lcard__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-title);
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.lcard__year {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.lcard__btn:active:not([data-turning]) .lcard__inner {
+  scale: 0.97;
+}
+@media (min-width: 768px) {
+  .wall__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-24) var(--s-8);
+  }
+  .lcard,
+  .lcard:nth-child(odd),
+  .lcard:nth-child(even) {
+    grid-column: span 3;
+    padding: 0;
+  }
+  .lcard[data-featured] {
+    grid-column: span 6;
+  }
+  .lcard[data-offset] {
+    translate: 0 var(--s-12);
+  }
+}
+/* Tablet only: a lone last card is centred as a coda (LiveryWall). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lcard[data-coda] {
+    grid-column: 2 / span 4;
+  }
+}
+@media (min-width: 1024px) {
+  .wall__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .lcard,
+  .lcard:nth-child(odd),
+  .lcard:nth-child(even) {
+    grid-column: var(--start, auto) / span var(--span);
+  }
+  .lcard[data-featured] {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+}
+
+/* Drawer, sheet and small dialogs */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  display: grid;
+  background: rgb(var(--shadow) / 0.6);
+  color: var(--text);
+  overscroll-behavior: contain;
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.sheet-scrim[data-open="false"] {
+  opacity: 0;
+}
+.drawer {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-self: end;
+  width: 100%;
+  max-height: 92dvh;
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: var(--surface);
+  overscroll-behavior: contain;
+  transition:
+    transform var(--d-ui-open) var(--ease-out),
+    opacity var(--d-ui-open) var(--ease-out);
+}
+.drawer[data-open="false"] {
+  transform: translateY(100%);
+  transition-duration: var(--d-ui);
+}
+/* Closing eases in and out over its 200 ms: brand-out would move 43% in
+   the first frame and read as a cut. After a swipe the sheet is already
+   moving, so it keeps decelerating (data-flung). */
+.sheet-scrim[data-open="false"],
+.drawer[data-open="false"]:not([data-flung]) {
+  transition-timing-function: var(--ease-in-out);
+}
+@starting-style {
+  .sheet-scrim {
+    opacity: 0;
+  }
+  .drawer {
+    transform: translateY(100%);
+  }
+}
+.drawer__handle {
+  display: grid;
+  place-items: center;
+  height: var(--hit);
+  touch-action: none;
+  user-select: none;
+}
+.drawer__handle::after {
+  content: "";
+  width: var(--s-12);
+  height: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+/* Previous, next and close are one kind of control: the same 44 px ghost
+   button, their outer edges on the content's edges. */
+.drawer__bar {
+  display: flex;
+  gap: var(--s-1);
+  padding: 0 var(--s-6);
+  touch-action: none;
+}
+.drawer__bar .icon-btn {
+  transition:
+    scale var(--d-press) var(--ease-out),
+    background-color var(--d-press) var(--ease-out);
+}
+/* The ring hugs the button: the dialog focuses Close on open, and an
+   offset ring read as a larger, different control. */
+.drawer__bar .icon-btn:focus-visible {
+  outline-offset: 0;
+}
+.drawer__close {
+  margin-left: auto;
+}
+.drawer__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-4) var(--s-6) max(var(--s-12), env(safe-area-inset-bottom));
+}
+.drawer__content {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.drawer__thumb {
+  width: min(16rem, 70%);
+  height: auto;
+  aspect-ratio: 400 / 340;
+}
+.drawer__ghost {
+  position: fixed;
+  z-index: calc(var(--z-menu) + 1);
+  pointer-events: none;
+  filter: drop-shadow(0 var(--s-4) var(--s-6) rgb(var(--shadow) / 0.35));
+}
+.drawer__title {
+  font-size: var(--fs-2xl);
+}
+.drawer__teaser {
+  font-size: var(--fs-lg);
+}
+/* About 68 characters a line: Mona's "0" (the ch unit) is wider than its
+   average letter, so 50ch sets roughly 68 characters of prose. */
+.drawer__body {
+  max-width: 50ch;
+  color: var(--text-muted);
+  overflow-wrap: break-word;
+}
+.drawer__stats,
+.drawer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drawer__h {
+  padding-top: var(--s-6);
+  font-size: var(--fs-lg);
+}
+.diagram {
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--text);
+}
+.diagram svg {
+  display: block;
+  max-width: none;
+}
+.steps {
+  display: grid;
+  gap: var(--s-4);
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: 1.5em;
+}
+.steps strong {
+  display: block;
+  font-weight: 600;
+}
+.steps span {
+  color: var(--text-muted);
+}
+@media (min-width: 768px) {
+  .drawer {
+    align-self: stretch;
+    justify-self: end;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(42rem, 100vw);
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .drawer[data-open="false"] {
+    transform: translateX(var(--s-8));
+    opacity: 0;
+  }
+  @starting-style {
+    .drawer {
+      transform: translateX(var(--s-8));
+      opacity: 0;
+    }
+  }
+  .drawer__handle {
+    display: none;
+  }
+  .drawer__bar {
+    padding: var(--s-4) var(--s-8) 0;
+  }
+  .drawer__scroll {
+    padding-inline: var(--s-8);
+  }
+}
+.pit-detail {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  place-self: center;
+  width: min(36rem, calc(100vw - 2 * var(--s-4)));
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-8);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  transition:
+    opacity var(--d-ui-open) var(--ease-out),
+    scale var(--d-ui-open) var(--ease-out);
+}
+@starting-style {
+  .pit-detail {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+.pit-detail__close {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+}
+.pit-detail__title {
+  padding-right: var(--s-12);
+  font-size: var(--fs-xl);
+}
+.pit-detail__body {
+  color: var(--text-muted);
+}
+/* More room above a heading than under it (design-floor §5): 24 above,
+   the dialog's 12 px gap under. */
+.pit-detail .label {
+  margin-top: var(--s-3);
+}
+
+/* ---------------------------------------------------------------
+   7b. Pit stop
+   --------------------------------------------------------------- */
+.pit {
+  position: relative;
+}
+.pit__sticky {
+  display: grid;
+  gap: var(--s-12);
+  align-content: center;
+  padding: var(--section-y) var(--gutter) 0;
+}
+.pit__title {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
+}
+.pit__sub {
+  max-width: 46ch;
+  margin-top: var(--s-4);
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+.pit__stages {
+  display: grid;
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pit__stage {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding-top: var(--s-3);
+  box-shadow: inset 0 1px var(--line);
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.pit__btn {
+  display: grid;
+  gap: var(--s-1);
+  min-height: var(--hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pit__btn:active {
+  opacity: 0.7;
+}
+.pit__n {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.pit__label {
+  font-weight: var(--w-head);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-title);
+  letter-spacing: var(--track-title);
+}
+.pit__note,
+.pit__caption {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.pit__label,
+.pit__n {
+  transition: color var(--d-ui) var(--ease-out);
+}
+.pit__note {
+  transition:
+    opacity var(--d-ui-open) var(--ease-out),
+    translate var(--d-ui-open) var(--ease-out),
+    color var(--d-ui) var(--ease-out);
+}
+/* The current-stage marker: one 3 px red bar on the stage's top rule.
+   PitStop sets its place (--x, --y) and its share of the rail's width
+   (--sx); it glides there on translate and scale, never on width. */
+.pit__rail {
+  position: relative;
+}
+.pit__marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  translate: var(--x, 0) var(--y, 0);
+  scale: var(--sx, 0) 1;
+  pointer-events: none;
+  transition:
+    translate var(--d-ui-open) var(--ease-out),
+    scale var(--d-ui-open) var(--ease-out),
+    opacity var(--d-ui) var(--ease-out);
+}
+.pit__marker[data-off] {
+  opacity: 0;
+}
+.pit__return {
+  display: grid;
+  gap: var(--s-3);
+}
+/* The road back: a red bracket under the stages, drawn with DrawSVG from
+   Verify (right) back to Commit (left) on its own beat (--back runs 0 to
+   1). Red is the site's focal-stroke colour; a hairline in --line was
+   lost in the trace layer behind the section. The arrow tip shows as
+   the line arrives. */
+.pit__road {
+  position: relative;
+  display: block;
+  height: var(--s-8);
+  margin-inline: var(--s-1);
+  color: var(--accent);
+}
+.pit__road-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pit__road-line,
+.pit__road-tip path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.pit__road-tip {
+  position: absolute;
+  top: -2px;
+  left: -6px;
+  width: 12px;
+  height: 8px;
+  overflow: visible;
+  opacity: clamp(0, (var(--back, 1) - 0.9) * 10, 1);
+}
+.pit.is-live .pit__return:not([data-lit]) .pit__road {
+  visibility: hidden;
+}
+/* Phones: the stages are a long list, so the road back runs up its left
+   edge from Verify to Commit (PitStop fits and draws it) instead of a
+   bracket under Verify two screens away from Commit. */
+.pit__lane {
+  display: none;
+}
+/* The list keeps the page gutter; the road hangs in the gutter beside it. */
+@media (max-width: 767px) {
+  .pit__lane {
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--s-4));
+    display: block;
+    width: var(--s-4);
+    height: 100%;
+    overflow: visible;
+    color: var(--accent);
+  }
+  .pit__lane path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  /* No script: the resting 24 x 100 path is stretched to the list. */
+  html:not(.js) .pit__lane path {
+    vector-effect: non-scaling-stroke;
+  }
+  .pit__road {
+    display: none;
+  }
+}
+.pit__back {
+  max-width: 75ch;
+  font-size: var(--fs-sm);
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.pit__caption {
+  max-width: 75ch;
+}
+@media (min-width: 768px) {
+  /* Three by two below 1024: six names don't fit one row
+     on a tablet. Read left to right, top row first: Commit to Verify. */
+  .pit__stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-6);
+  }
+  /* The stages only dim where they share one pinned screen; on a phone
+     they are a plain list, read in order. Each scroll beat is an event:
+     an unlit stage’s name drops to 55% (20 px: 5.6:1)
+     and its number to 60% (12 px, 6.6:1 on #0F0F10), each dimmed once,
+     never stacked with a stage opacity; its note waits hidden. Reaching a
+     stage lights it for good, grows its note in, and the red marker
+     travels along the stage rule to it (PitStop). */
+  .pit.is-live .pit__stage:not([data-lit]) .pit__label {
+    color: color-mix(in srgb, var(--text) 55%, transparent);
+  }
+  .pit.is-live .pit__stage:not([data-lit]) .pit__n {
+    color: color-mix(in srgb, var(--text) 60%, transparent);
+  }
+  .pit.is-live .pit__stage:not([data-lit]) .pit__note {
+    opacity: 0;
+    translate: 0 0.75em;
+  }
+  .pit.is-live .pit__stage[data-now] .pit__note {
+    color: var(--text);
+  }
+  .pit.is-live .pit__return:not([data-lit]) .pit__back {
+    opacity: 0.7;
+  }
+  .pit.is-live .pit__marker {
+    display: block;
+  }
+  .pit.is-live {
+    height: 360svh;
+    /* The resume callout's top padding takes in the pinned stage's empty
+       foot (--pit-foot, measured by PitStop), so the two sit one
+       --section-y apart; the traces fade out above the overlap. */
+    --contour-foot: min(var(--pit-foot, 0px), var(--section-y));
+    margin-bottom: calc(-1 * var(--contour-foot));
+  }
+  .pit.is-live .pit__sticky {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    /* A heavier foot than head lifts the block a little above centre, and
+       keeps the band above the title inside --section-y on wide screens. */
+    padding-block: calc(var(--nav-h) + var(--s-6)) var(--s-24);
+  }
+}
+@media (min-width: 1024px) {
+  .pit__stages {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+
+/* ---------------------------------------------------------------
+   8. Resume callout   9. Partners
+   --------------------------------------------------------------- */
+.resume {
+  display: grid;
+  gap: var(--s-12);
+  justify-items: start;
+  padding-block: var(--section-y);
+}
+/* The clearest beat after the hero: the heading at page-title size and one large primary. The button grows on desktop
+   only; at 390 it stays the standard 48 px pill so red stays under the
+   phone's 2.5% (desktop: ~64 x 270 px is ~1.3% of 1440 x 900). */
+.resume__title {
+  max-width: 16ch;
+  font-weight: var(--w-head);
+  font-size: var(--fs-title);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+}
+@media (min-width: 768px) {
+  .resume .btn {
+    --btn-h: 4rem;
+    padding: 0 var(--s-8);
+    font-size: var(--fs-lg);
+  }
+}
+/* The resume callout already ends on --section-y: one gap, not two. The
+   footer opens on its own padding, so the foot here stays short. */
+.partners {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8);
+  padding-block: var(--s-24);
+}
+.resume + .partners {
+  padding-top: 0;
+}
+.partners__title {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
+}
+.partners__sub {
+  max-width: 46ch;
+  margin-top: var(--s-4);
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+.partners__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+  padding-top: var(--s-8);
+}
+
+/* ---------------------------------------------------------------
+   10. Footer, inside the helmet
+   --------------------------------------------------------------- */
+.footer {
+  --cut: clamp(var(--s-6), 7vw, var(--s-24));
+  padding-top: var(--s-16);
+  background: var(--graphite-deep);
+  color: var(--text);
+}
+/* The visor aperture: chamfered top corners. */
+.footer__visor {
+  display: grid;
+  gap: var(--s-24);
+  padding: calc(var(--cut) + var(--s-16)) max(var(--gutter), env(safe-area-inset-right)) max(var(--s-8), env(safe-area-inset-bottom))
+    max(var(--gutter), env(safe-area-inset-left));
+  background: var(--graphite);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut));
+}
+.footer__grid {
+  display: grid;
+  gap: var(--s-16);
+}
+/* The box the WebGL helmet interior's visor opening frames (HeadRig reads
+   it, lib/hero/interior.ts placeInterior): the contact content, with a
+   margin so the rim and its ink line clear the text. Same grid cell as
+   .footer__grid; no box of its own. */
+.footer__visor {
+  position: relative;
+}
+.footer__grid,
+#visor-anchor {
+  grid-row: 1;
+  grid-column: 1;
+}
+#visor-anchor {
+  margin: calc(-1 * var(--s-8)) calc(-1 * var(--s-6));
+  pointer-events: none;
+}
+/* With the WebGL interior live (HeadRig sets html.interior-live), the flat
+   frame (the chamfered clip-path and its panel) steps aside: the helmet
+   frames the footer instead. Without it (2D path, reduced motion, no
+   WebGL) the flat frame stays. */
+html.interior-live .footer,
+html.interior-live .footer__visor {
+  clip-path: none;
+  background: transparent;
+}
+/* Inside the helmet the circuit-board traces would draw over the interior. */
+html.interior-live .footer.has-contours::before {
+  display: none;
+}
+/* Inner pages on the flat frame: no dark band above the panel. The visor
+   is an outline on the page's own ground, one hairline along the top edge
+   and down both 45° chamfers, drawn just inside the clip. Home keeps its
+   frame (and the WebGL interior, where it runs, replaces both). */
+/* Layout is the same with or without the interior: toggling it as the
+   footer scrolls into view must never move anything (a 0.10 layout shift
+   on /garage/ came from this padding switching with the class). */
+main.page ~ .footer {
+  padding-top: 0;
+}
+html:not(.interior-live) main.page ~ .footer {
+  background: transparent;
+}
+html:not(.interior-live) main.page ~ .footer.has-contours::before {
+  display: none;
+}
+html:not(.interior-live) main.page ~ .footer .footer__visor {
+  background-image:
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(to bottom right, transparent 50%, var(--line) 50% calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom left, transparent 50%, var(--line) 50% calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  background-position:
+    var(--cut) 0,
+    0 0,
+    100% 0;
+  background-size:
+    calc(100% - 2 * var(--cut)) 1px,
+    var(--cut) var(--cut),
+    var(--cut) var(--cut);
+  background-repeat: no-repeat;
+}
+/* Phones never mount the WebGL interior, so home's footer shows the same
+   helmet as a still: the visor's top rim (rendered by the 3D pipeline,
+   780 x 408) across the panel's top, the contact content inside its
+   opening. The rim replaces the flat chamfer; the padding clears the rim
+   (its inner edge sits at 30% of the image's width). */
+@media (max-width: 767px) {
+  html:not(.interior-live) main:not(.page) ~ .footer .footer__visor {
+    padding-top: calc(30vw + var(--s-6));
+    background:
+      /* The image's own bottom edge would cut the rim's sides straight
+         across: they fade into the panel over its lower third. */
+      linear-gradient(transparent 32vw, var(--graphite) 48vw) top center / 100% 54vw no-repeat,
+      image-set(url("/img/footer/visor-top.avif") type("image/avif"), url("/img/footer/visor-top.webp") type("image/webp")) top center / 100% auto
+        no-repeat,
+      var(--graphite);
+    clip-path: none;
+  }
+}
+.footer__lead {
+  display: grid;
+  gap: var(--s-6);
+  align-content: start;
+  justify-items: start;
+}
+.footer__title {
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  font-weight: var(--w-head);
+}
+.footer__signoff {
+  max-width: 46ch;
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+/* The address and the copy button are one unit: one line wherever the
+   column allows (the type steps down to fit), and the only break is the
+   address's own, before the "@". The nowrap on the paragraph removes the
+   break between the address and the button, so the button always follows
+   the last line of the address. */
+.footer__email {
+  max-width: 100%;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.footer__email a {
+  white-space: normal;
+  /* A 44 px tap target at the same visual size: padding on an inline box
+     grows its hit area without touching the line box, so the address and
+     the copy button stay one unit on one line. */
+  padding-block: var(--email-pad);
+  /* The tap target grows to 44 px without changing the line: half of
+     (hit − line height) above and below, never negative. */
+  --email-pad: max(0px, (var(--hit) - 1.2em) / 2);
+}
+.footer__email .icon-btn {
+  display: inline-flex;
+  margin-left: var(--s-1);
+  vertical-align: middle;
+}
+@media (min-width: 480px) {
+  .footer__email {
+    font-size: var(--fs-md);
+  }
+}
+.regions {
+  display: grid;
+  gap: var(--s-3);
+}
+.regions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-8);
+  padding-top: var(--s-6);
+  box-shadow: inset 0 1px var(--line);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.footer__links,
+.footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer__socials {
+  gap: var(--s-1);
+}
+/* Text starts at the box's left edge: a short label ("Home") centred in
+   its 44 px minimum sat a few px right of the rule above. */
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  color: var(--text);
+  /* The site's link hover (the 2 px underline), faded in: at rest the
+     line is there but transparent, so hovering never shifts the text. */
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--d-press) var(--ease-out);
+}
+@media (min-width: 768px) {
+  .footer__email {
+    font-size: var(--fs-lg);
+  }
+}
+@media (min-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: 5fr 6fr;
+    gap: var(--s-24);
+  }
+  .footer__copy {
+    margin-left: auto;
+  }
+}
+/* 1024 to 1279: the lead column is too narrow for the large size on one
+   line, so the address steps back down. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .footer__email {
+    font-size: var(--fs-md);
+  }
+}
+
+/* Contact form */
+.form {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  overflow: hidden;
+  padding: var(--s-6);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.form__trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+/* The panel's padding is at least its radius, so the fields use their own
+   token and do not try to be concentric (§7 nested radii, rule 2). */
+.field__input {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  border-radius: var(--r-control);
+  /* The lightest fill on the form: one step above the card (--surface). */
+  background: color-mix(in oklab, var(--surface), var(--text) 6%);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+  caret-color: var(--text);
+}
+textarea.field__input {
+  resize: vertical;
+}
+.field[data-invalid] .field__input {
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+.field__error,
+.form__failure {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 1.5em;
+  font-size: var(--fs-sm);
+  color: var(--error);
+}
+.form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+}
+.field.is-shaking {
+  animation: shake 360ms var(--ease-in-out);
+}
+@keyframes shake {
+  16% {
+    transform: translateX(-10px);
+  }
+  33% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  66% {
+    transform: translateX(6px);
+  }
+  83% {
+    transform: translateX(-3px);
+  }
+}
+.form--sent {
+  min-height: 16rem;
+  align-content: center;
+}
+.form__sent {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+}
+/* The chequered flag: one wipe across the form, then gone. */
+.form__flag {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(var(--text) 0 25%, var(--surface) 0 50%) 0 0 / var(--s-8) var(--s-8);
+  animation: flag var(--d-cine) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+@keyframes flag {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  50% {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@media (min-width: 768px) {
+  .form {
+    padding: var(--s-8);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Hover (fine pointers only) and reduced motion
+   --------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+  .tab:hover:not([data-on]),
+  .drawer__bar .icon-btn:hover {
+    background: var(--line);
+  }
+  .link:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+  .footer__links a:hover {
+    text-decoration-color: currentColor;
+  }
+  .lcard__btn:hover .lcard__trace rect {
+    stroke-dashoffset: 0;
+    transition-duration: var(--d-ui-open);
+  }
+  .pit__btn:hover .pit__label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none;
+  }
+  .marquee__toggle,
+  .form__flag {
+    display: none;
+  }
+  .dive[data-js] .skill-card[open],
+  .dive__spots[data-hinted] .spot__dot::after,
+  .field.is-shaking {
+    animation: none;
+  }
+  /* The trace appears whole: a colour change, no drawing motion. */
+  .lcard__trace rect {
+    transition: none;
+  }
+  /* The drawer keeps its fade (opacity only) and drops the slide. */
+  .drawer,
+  .drawer[data-open="false"] {
+    transform: none;
+    transition: opacity var(--d-ui) var(--ease-out);
+  }
+  .drawer[data-open="false"] {
+    opacity: 0;
+  }
+  @starting-style {
+    .drawer {
+      transform: none;
+      opacity: 0;
+    }
+  }
+  .pit-detail,
+  .pit__stage,
+  .pit__back {
+    transition-duration: 0.01ms;
+  }
+}

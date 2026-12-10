@@ -48,10 +48,10 @@ export const INITIATIVES: ExperienceItem[] = [
     company: "Thomson Reuters",
     role: "DevOps & Cloud Architecture",
     category: "High-Throughput Migration",
-    title: "Parallelized Azure Storage Migration Framework",
-    metrics: "48h migration reduced to 4h · 0% data loss",
+    title: "Parallelised Azure Storage Migration Framework",
+    metrics: "Delta detection · Parallel AzCopy orchestration",
     summary:
-      "Engineered an automated data synchronization engine across Azure Storage using custom runners, chunked delta detection, and parallel AzCopy orchestration.",
+      "Engineered an automated data synchronisation engine across Azure Storage using custom runners, chunked delta detection, and parallel AzCopy orchestration.",
     problem:
       "Large enterprise asset migrations previously spanned full weekend maintenance windows, creating deployment bottlenecks and operational risk.",
     solution:
@@ -65,13 +65,13 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "DevOps & Cloud Architecture",
     category: "Disaster Recovery",
     title: "Self-Service Disaster Recovery & CI/CD Automation",
-    metrics: "RTO < 5 mins · Single-click self-service",
+    metrics: "Single-click self-service",
     summary:
       "Transformed manual multi-page recovery runbooks into automated, self-service GitHub Actions workflows for environment provisioning and regional failover.",
     problem:
       "Disaster recovery tests and environment provisioning required multiple engineers coordinating manual steps over several hours.",
     solution:
-      "Standardized configuration promotion and regional failover into parameterized GitHub Actions with pre-flight health validations and automated Azure NLB cutovers.",
+      "Standardised configuration promotion and regional failover into parameterised GitHub Actions with pre-flight health validations and automated Azure NLB cutovers.",
     stack: ["GitHub Actions", "Azure NLB", "DR Automation", "Self-Service", "Bash"],
     icon: "shield",
   },
@@ -81,13 +81,13 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "DevOps & Cloud Architecture",
     category: "SRE & Health Gates",
     title: "Fail-Fast Synthetic Deployment Validation Gate",
-    metrics: "100% pre-routing health gate · Zero regressions",
+    metrics: "Pre-routing health gate",
     summary:
       "Designed an automated pre-routing validation layer testing HTTP 200 responses, SSL certs, and latency budgets before routing live user traffic.",
     problem:
       "Uncaught downstream service dependencies and latency spikes could silently degrade user experience during active traffic cutovers.",
     solution:
-      "Automated multi-point synthetic probes and Datadog health checks that immediately halt releases and revert load balancers if response times exceed 15ms.",
+      "Automated multi-point synthetic probes and Datadog health checks that immediately halt releases and revert load balancers if response times exceed the latency budget.",
     stack: ["Datadog", "Azure NLB", "Synthetic Probes", "Apache", "Tomcat"],
     icon: "activity",
   },
@@ -96,7 +96,7 @@ export const INITIATIVES: ExperienceItem[] = [
     company: "Granite River Labs",
     role: "Firmware & Embedded CI",
     category: "IoT & Embedded CI",
-    title: "Project MATTER — CSA Protocol Test Harness",
+    title: "Project MATTER: CSA Protocol Test Harness",
     metrics: "CSA standard compliant · Multi-device CI/CD",
     summary:
       "Developed automated deployment pipelines and hardware-in-the-loop test harnesses for Project MATTER (Connectivity Standards Alliance) and Zigbee smart-home devices.",
@@ -113,9 +113,9 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "Firmware & Embedded CI",
     category: "Container Orchestration",
     title: "One-Click Multi-Registry Docker Release Pipeline",
-    metrics: "100% automated build-to-deploy · Solo architect",
+    metrics: "Automated build-to-deploy · Solo architect",
     summary:
-      "Architected end-to-end multi-architecture container pipelines, registry synchronization, and automated zero-downtime deployment for microservices backends.",
+      "Architected end-to-end multi-architecture container pipelines, registry synchronisation, and automated zero-downtime deployment for microservices backends.",
     problem:
       "Manual container builds caused version mismatches between development environments, test harnesses, and staging registries.",
     solution:
@@ -129,16 +129,16 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "Firmware & Embedded CI",
     category: "Open Source / Network Diagnostics",
     title: "Wireshark THREAD Protocol Windows Installer",
-    metrics: "Contributed upstream & merged into Wireshark",
+    metrics: "Contributed upstream to Wireshark",
     summary:
-      "Authored a custom Windows installer for THREAD protocol packet inspection, packaged through automated CI pipelines and merged upstream into the official Wireshark project.",
+      "Authored a custom Windows installer for THREAD protocol packet inspection, packaged through automated CI pipelines and proposed upstream to the official Wireshark project.",
     problem:
-      "Engineers lacked an integrated Windows distribution for analyzing THREAD low-power mesh networking packets alongside standard Wireshark disectors.",
+      "Engineers lacked an integrated Windows distribution for analysing THREAD low-power mesh networking packets alongside standard Wireshark dissectors.",
     solution:
-      "Authored WiX toolset configuration and automated build scripts, packaging the drivers into a clean installer accepted by the Wireshark core team.",
+      "Authored WiX toolset configuration and automated build scripts, packaging the drivers into a clean installer contributed to the Wireshark project.",
     stack: ["Wireshark", "THREAD Protocol", "WiX Toolset", "GitLab CI", "C/C++"],
     link: {
-      url: "https://gitlab.com/wireshark/wireshark/-/merge_requests/11008#note_1684405826",
+      url: "https://gitlab.com/wireshark/wireshark/-/merge_requests/11008",
       label: "View Upstream Merge Request",
     },
     icon: "zap",
@@ -149,9 +149,9 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "DevOps & Cloud Architecture",
     category: "Upgrade Orchestration",
     title: "Unattended Ansible Upgrade Orchestration",
-    metrics: "15+ microservices · Manual runbooks eliminated",
+    metrics: "Manual runbooks replaced",
     summary:
-      "Replaced manual upgrade runbooks across 15+ microservices with unattended Ansible orchestration — feature-flag loops, rescue blocks and automatic rollback.",
+      "Replaced manual upgrade runbooks across the microservices with unattended Ansible orchestration: feature-flag loops, rescue blocks and automatic rollback.",
     problem:
       "Every upgrade meant an engineer walking a multi-page runbook per service, with the failure mode being a half-upgraded estate and no clean way back.",
     solution:
@@ -197,9 +197,9 @@ export const INITIATIVES: ExperienceItem[] = [
     role: "DevOps & Cloud Architecture",
     category: "Disaster Recovery",
     title: "Service Bus Failover & Failback Orchestration",
-    metrics: "Zero data loss · Same-region & cross-region",
+    metrics: "Same-region & cross-region",
     summary:
-      "Orchestrated disaster-recovery failover and failback through Azure Service Bus with structured Datadog logging, holding zero data loss across same-region and cross-region Azure migrations.",
+      "Orchestrated disaster-recovery failover and failback through Azure Service Bus with structured Datadog logging, across same-region and cross-region Azure migrations.",
     problem:
       "Failover and failback were separate manual exercises, and without structured telemetry there was no way to prove afterwards that nothing had been lost.",
     solution:
@@ -235,7 +235,7 @@ export const INITIATIVES: ExperienceItem[] = [
     problem:
       "Configuration lived in several places per environment, so duplicate keys, stale lifecycle values and mismatched IDs were a routine source of deployment surprises.",
     solution:
-      "Consolidated onto vars.yml / vault.yml and automated the sync — duplicate-key cleanup, lifecycle updates and ID normalisation — with conditional BYOK configuration templated through Jinja2 and Azure App Config.",
+      "Consolidated onto vars.yml / vault.yml and automated the sync (duplicate-key cleanup, lifecycle updates and ID normalisation), with conditional BYOK configuration templated through Jinja2 and Azure App Config.",
     stack: ["Ansible Vault", "Jinja2", "Azure App Config", "Key Vault", "YAML"],
     icon: "key",
   },
@@ -347,7 +347,7 @@ export const INITIATIVES: ExperienceItem[] = [
     problem:
       "Review quality varied by reviewer and repository, with formatting and test discipline left to individual habit across both embedded and enterprise product teams.",
     solution:
-      "Put the standards into the repositories themselves — linting, unit tests, formatting and PR gates — so consistency stopped depending on who happened to review. Promoted at six months and recognised twice: for Zigbee/Matter team support and on-call effort, and for product build and automation ownership.",
+      "Put the standards into the repositories themselves (linting, unit tests, formatting and PR gates) so consistency stopped depending on who happened to review. Promoted at six months and recognised twice: for Zigbee/Matter team support and on-call effort, and for product build and automation ownership.",
     stack: ["GitHub", "Linting", "Unit Tests", "PR Gates", "C#/.NET", "C/C++"],
     icon: "award",
   },
@@ -375,22 +375,87 @@ export const COMPANIES = ["All Initiatives", "Thomson Reuters", "Granite River L
 
 export type CompanyFilter = (typeof COMPANIES)[number];
 
-/* Tenure as stated on the résumé, shown against the company filter so a
-   visitor reading the initiative count also sees the span it covers. */
-export const TENURE: Record<string, string> = {
-  "Thomson Reuters": "3 yrs 3 mos · Bangalore, India",
-  "Granite River Labs": "1 yr 9 mos · Bangalore, India",
+/* Role history, as dated facts. Months are ISO "YYYY-MM" strings; an
+   end of null means the role is current. Durations are computed when the
+   site is built, so they never go stale the way a typed "3 yrs 3 mos"
+   did. No city: the site states the country only. */
+
+export type MonthISO = `${number}-${number}${number}`;
+
+export type RoleStint = {
+  title: string;
+  start: MonthISO;
+  end: MonthISO | null;
 };
 
-/** The job title carried against each tenure line in the strip. */
-export const TENURE_ROLE_LABEL = "DevOps Engineer";
+export type Employment = {
+  company: ExperienceCompany;
+  /** Most recent role first. */
+  roles: RoleStint[];
+  recognition?: string;
+};
+
+export const ROLE_HISTORY: Employment[] = [
+  {
+    company: "Thomson Reuters",
+    roles: [
+      { title: "Site Reliability & AI Engineer", start: "2026-07", end: null },
+      { title: "DevOps Engineer", start: "2023-06", end: "2026-07" },
+    ],
+  },
+  {
+    company: "Granite River Labs",
+    roles: [{ title: "DevOps Engineer", start: "2021-09", end: "2023-06" }],
+    recognition: "2 awards and a promotion at 6 months",
+  },
+];
+
+function monthIndex(month: string): number {
+  const [y, m] = month.split("-").map(Number);
+  return y * 12 + (m - 1);
+}
+
+/** The current month as "YYYY-MM" (UTC), i.e. the build month. */
+export function buildMonth(now: Date = new Date()): MonthISO {
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}` as MonthISO;
+}
+
+/** Whole months from start to end, counting both end months (the way a
+    résumé counts "Jun 2023 – Jul 2026"). A null end means the build month. */
+export function monthsBetween(start: MonthISO, end: MonthISO | null, now: Date = new Date()): number {
+  return monthIndex(end ?? buildMonth(now)) - monthIndex(start) + 1;
+}
+
+/** "3 yrs 2 mos", "1 yr", "5 mos". */
+export function formatDuration(months: number): string {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  const parts: string[] = [];
+  if (y) parts.push(`${y} ${y === 1 ? "yr" : "yrs"}`);
+  if (m || !y) parts.push(`${m} ${m === 1 ? "mo" : "mos"}`);
+  return parts.join(" ");
+}
+
+/** Time at a company, from its first role's start to its last role's end. */
+export function companyMonths(company: ExperienceCompany, now: Date = new Date()): number {
+  const job = ROLE_HISTORY.find((e) => e.company === company);
+  if (!job) return 0;
+  const start = job.roles.map((r) => r.start).sort()[0];
+  const ends = job.roles.map((r) => r.end);
+  const end = ends.includes(null) ? null : (ends as MonthISO[]).sort().at(-1)!;
+  return monthsBetween(start, end, now);
+}
+
+export function tenureLabel(company: ExperienceCompany, now: Date = new Date()): string {
+  return formatDuration(companyMonths(company, now));
+}
 
 export const EXPERIENCE_COPY = {
   eyebrow: "Selected Experience",
   heading: "Systems I’ve built and scaled.",
   /* The subhead states the initiative count and both tenures, so the
      numbers in the prose and the numbers on the filter cannot disagree. */
-  body: `${INITIATIVES.length} initiatives across Thomson Reuters (${TENURE["Thomson Reuters"]}) and Granite River Labs (${TENURE["Granite River Labs"]}) — from high-throughput Azure storage migrations and backup-gated releases to signed Windows installers and automated smart-home test harnesses.`,
+  body: `${INITIATIVES.length} initiatives across Thomson Reuters (${tenureLabel("Thomson Reuters")}) and Granite River Labs (${tenureLabel("Granite River Labs")}) — from high-throughput Azure storage migrations and backup-gated releases to signed Windows installers and automated smart-home test harnesses.`,
   viewAllLinkPrefix: "View all",
   viewAllLinkSuffix: "platform builds",
   /* Shown in place of an outbound link on an initiative that has no

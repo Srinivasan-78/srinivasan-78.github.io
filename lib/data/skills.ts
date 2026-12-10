@@ -102,7 +102,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         highlight:
           "No API key, no per-token bill and no data leaving the box: the whole retrieval and inference path is self-hosted.",
         tenure: "Active focus",
-        project: { slug: "zim-assistant", title: "Zim Assistant" },
+        project: { slug: "zim-assistant", title: "Offline RAG Knowledge Assistant" },
       },
       {
         name: "AI Coding Tools & Model APIs",
@@ -208,7 +208,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Cloud Architecture",
         role: "Traffic Distribution",
         productionContext: "Configured zero-downtime blue/green traffic shifts and backend health probe pools.",
-        highlight: "Seamless live cutovers with zero dropped user sessions.",
+        highlight: "Live cutovers that keep user sessions connected.",
         tenure: "5 Years",
       },
       {
@@ -256,7 +256,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Config & Containers",
         role: "Configuration Management",
         productionContext: "Structured modular roles, vars/vault hierarchies, and Jinja2 templates for multi-node server configuration.",
-        highlight: "Automated full environment provisioning with 100% idempotent playbooks.",
+        highlight: "Automated full environment provisioning with idempotent playbooks.",
         tenure: "4+ Years",
       },
       {
@@ -328,7 +328,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Observability & SRE",
         role: "Resilience Engineering",
         productionContext: "Engineered single-click failover and automated failback procedures across paired cloud regions.",
-        highlight: "Reduced Recovery Time Objective (RTO) from hours to minutes.",
+        highlight: "Made disaster recovery a rehearsed, automated run instead of a manual one.",
         tenure: "5 Years",
       },
       {
@@ -376,7 +376,7 @@ export const SKILL_DOMAINS: DomainCluster[] = [
         category: "Scripting & Core Stack",
         role: "Automation Language",
         productionContext: "Wrote custom deployment health validators, CLI automation utilities, API integrations, and data processing tools.",
-        highlight: "Authored robust tooling with complete error handling and zero third-party dependencies.",
+        highlight: "Authored tooling with complete error handling and no third-party dependencies.",
         tenure: "5+ Years",
       },
       {
@@ -501,94 +501,3 @@ export const SKILLS_COPY = {
   statusLabel: "Enterprise Battle-Tested",
   tenureLabel: "Tenure",
 } as const;
-
-/* The tooling strip under the header.
-
-   Two decisions worth writing down.
-
-   First, the items are not links. A logo loop of anchors puts a dozen
-   focus stops between the skip link and the navigation, all of them
-   leaving the site, and every one of them moving under the pointer
-   while it tries to land.
-
-   SUPERSEDED, revision 7. The strip IS a marquee now — it is the
-   ticker in the sticky header, on the owner's instruction. The second
-   half of the old argument was the real one and it is answered rather
-   than discarded: nothing in the ticker is a target, so there is
-   nothing for a pointer to chase, and it pauses on hover and on focus.
-   See the header of components/SkillTicker.tsx. The marks below are
-   also drawn trademarks now rather than type — 35 of the 39 have a
-   real glyph in react-icons, which is the opposite of the ratio this
-   comment assumed. See components/primitives/BrandMark.tsx.
-
-   These are a statement of what the work is
-   built with, not a set of destinations, so they are inert nodes with
-   titles and the strip carries one accessible name for the region.
-
-   Second, Amazon and Microsoft withdrew their marks from Simple Icons,
-   which is what react-icons ships. Rather than redraw two trademarks
-   from memory, those are set as wordmarks in the site's mono face at
-   the same optical height as the glyphs — which is what `wordmark: true`
-   records here, as a fact about the mark rather than a style. */
-
-export type ToolingMark = {
-  /** Stable token the design layer maps to a drawn mark. */
-  id: string;
-  title: string;
-  ariaLabel: string;
-  /** No usable trademark glyph exists — set the title in type instead. */
-  wordmark?: boolean;
-  /** The text to set when `wordmark` is true. */
-  word?: string;
-};
-
-export const TOOLING_STRIP: ToolingMark[] = [
-  { id: "aws", title: "Amazon Web Services", ariaLabel: "Amazon Web Services", wordmark: true, word: "AWS" },
-  { id: "azure", title: "Microsoft Azure", ariaLabel: "Microsoft Azure", wordmark: true, word: "Azure" },
-  { id: "terraform", title: "Terraform", ariaLabel: "Terraform" },
-  { id: "ansible", title: "Ansible", ariaLabel: "Ansible" },
-  { id: "chef", title: "Chef", ariaLabel: "Chef" },
-  { id: "puppet", title: "Puppet", ariaLabel: "Puppet" },
-  { id: "docker", title: "Docker", ariaLabel: "Docker" },
-  { id: "kubernetes", title: "Kubernetes", ariaLabel: "Kubernetes" },
-  { id: "github-actions", title: "GitHub Actions", ariaLabel: "GitHub Actions" },
-  { id: "gitlab", title: "GitLab CI", ariaLabel: "GitLab CI" },
-  { id: "python", title: "Python", ariaLabel: "Python" },
-  { id: "bash", title: "Bash", ariaLabel: "Bash" },
-  { id: "linux", title: "Linux", ariaLabel: "Linux" },
-  { id: "datadog", title: "Datadog", ariaLabel: "Datadog" },
-  { id: "grafana", title: "Grafana", ariaLabel: "Grafana" },
-  { id: "prometheus", title: "Prometheus", ariaLabel: "Prometheus" },
-
-  /* The AI and LLM half of the same toolchain — MCP servers, agentic
-     coding tools and local inference — and the platform layer the
-     enterprise work actually runs on. Microsoft marks are wordmarks for
-     the same reason AWS and Azure are, above. */
-  { id: "mcp", title: "Model Context Protocol", ariaLabel: "Model Context Protocol", wordmark: true, word: "MCP" },
-  { id: "claude", title: "Claude / Claude Code", ariaLabel: "Claude and Claude Code" },
-  { id: "cursor", title: "Cursor", ariaLabel: "Cursor" },
-  { id: "github-copilot", title: "GitHub Copilot", ariaLabel: "GitHub Copilot" },
-  { id: "google-gemini", title: "Google Gemini", ariaLabel: "Google Gemini" },
-  { id: "openrouter", title: "OpenRouter", ariaLabel: "OpenRouter" },
-  { id: "huggingface", title: "Hugging Face", ariaLabel: "Hugging Face" },
-  { id: "ollama", title: "Ollama", ariaLabel: "Ollama" },
-  { id: "fastapi", title: "FastAPI", ariaLabel: "FastAPI" },
-  { id: "streamlit", title: "Streamlit", ariaLabel: "Streamlit" },
-  { id: "pypi", title: "PyPI", ariaLabel: "PyPI" },
-  { id: "bicep", title: "Azure Bicep", ariaLabel: "Azure Bicep", wordmark: true, word: "Bicep" },
-  { id: "jinja", title: "Jinja2", ariaLabel: "Jinja2" },
-  { id: "apache", title: "Apache HTTP Server", ariaLabel: "Apache HTTP Server" },
-  { id: "apache-tomcat", title: "Apache Tomcat", ariaLabel: "Apache Tomcat" },
-  { id: "apache-solr", title: "Apache Solr", ariaLabel: "Apache Solr" },
-  { id: "sql-server", title: "Microsoft SQL Server (T-SQL)", ariaLabel: "Microsoft SQL Server", wordmark: true, word: "SQL Server" },
-  { id: "powershell", title: "PowerShell", ariaLabel: "PowerShell", wordmark: true, word: "PowerShell" },
-  { id: "dotnet", title: "C# / .NET", ariaLabel: "C sharp and dot NET" },
-  { id: "cplusplus", title: "C / C++", ariaLabel: "C and C plus plus" },
-  { id: "redhat", title: "RHEL", ariaLabel: "Red Hat Enterprise Linux" },
-  { id: "ubuntu", title: "Ubuntu", ariaLabel: "Ubuntu" },
-  { id: "akamai", title: "Akamai", ariaLabel: "Akamai" },
-  { id: "wix", title: "WiX Toolset", ariaLabel: "WiX Toolset", wordmark: true, word: "WiX" },
-];
-
-/** The accessible name for the whole tooling strip region. */
-export const TOOLING_STRIP_LABEL = "Tooling I work with day to day";

@@ -1,0 +1,109 @@
+/* Timing tower (components/ui/TimingTower.tsx): a narrow broadcast-style
+   column on one raised surface (common region), rows split by hairlines.
+   The leader is marked by its inverted position chip, not by red (§14). */
+.tower__head {
+  display: grid;
+  gap: var(--s-2);
+}
+.tower__title {
+  padding-top: 0;
+}
+.tower__list {
+  --tower-pad: var(--s-2);
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  padding: var(--tower-pad);
+  list-style: none;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(var(--shadow) / 0.35);
+}
+@supports (corner-shape: squircle) {
+  .tower__list {
+    corner-shape: squircle;
+  }
+}
+.tower__row {
+  display: grid;
+  grid-template-columns: var(--s-12) var(--s-12) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--s-12);
+  padding-inline: var(--s-2) var(--s-3);
+  font-variant-numeric: tabular-nums;
+}
+.tower__row + .tower__row {
+  box-shadow: inset 0 1px var(--line);
+}
+.tower__pos {
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--s-8);
+  height: var(--s-6);
+  padding-inline: var(--s-1);
+  border-radius: max(var(--r-min), calc(var(--r-card) - var(--tower-pad) - var(--s-2)));
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-muted);
+}
+.tower__row:first-child .tower__pos {
+  background: var(--text);
+  color: var(--bg);
+}
+.tower__swatch {
+  display: grid;
+  place-items: center;
+  width: var(--s-12);
+  height: var(--s-8);
+}
+.tower__swatch img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Block, not flex: text-overflow has no effect on a flex container's
+   anonymous text, so a long repo name was cut off with no ellipsis. The
+   line height keeps the 44 px hit area and centres the one line. */
+.tower__name {
+  overflow: hidden;
+  display: block;
+  min-width: 0;
+  line-height: var(--hit);
+  font-weight: 600;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--d-press) var(--ease-out);
+}
+.tower__gap {
+  justify-self: end;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.tower__row:first-child .tower__gap {
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tower__name:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (max-width: 29.99em) {
+  .tower__row {
+    grid-template-columns: var(--s-8) var(--s-8) minmax(0, 1fr) auto;
+    gap: var(--s-2);
+  }
+  .tower__swatch {
+    width: var(--s-8);
+  }
+  /* Narrow phones: the leader's date gives way to the repository name. */
+  .tower__date {
+    display: none;
+  }
+}
