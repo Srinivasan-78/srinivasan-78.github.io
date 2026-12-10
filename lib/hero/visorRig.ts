@@ -1,7 +1,7 @@
 import { type Group, MathUtils, Matrix4, type PerspectiveCamera, Vector3 } from "three";
 import { HELMET_FIT, HELMET_FRAME } from "./helmetFit";
 import { VISOR_AIM, VISOR_IN, type Visor, type VisorUniforms } from "./visorDive";
-import type { VisorPose } from "./visorTrack";
+import { LIGHTS_OUT, type VisorPose } from "./visorTrack";
 
 /* The visor dive's rig: puts the helmet in its box on the page, runs the
    dolly, and tells the shaders (visorDive.ts) where everything is. Called
@@ -78,7 +78,7 @@ export function driveVisor(o: {
   u.uBox.value.set(box.x * o.dpr, (size.height - box.y - box.h) * o.dpr, box.w * o.dpr, box.h * o.dpr);
   u.uSweep.value = pose.sweep;
   /* All five go out together. */
-  u.uLamps.value = pose.at > 0.56 ? 0 : pose.lamps;
+  u.uLamps.value = pose.at > LIGHTS_OUT ? 0 : pose.lamps;
   u.uClear.value = pose.clear;
   u.uFocus.value = pose.focus;
   u.uTravel.value = pose.travel;

@@ -15,7 +15,7 @@ import {
   Vector3,
 } from "three";
 import { decode, type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
-import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { celHelmet, celOutline, INK, LINE, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME, SLEEVES } from "@/lib/hero/helmetFit";
 import { assets } from "@/lib/shell/assets";
 import { emitHotspots, headFrame, headPose, helmetPose, hotspotScreen, onHeadPose } from "@/lib/shell/head";
@@ -27,7 +27,7 @@ import { type HelmetAsset, loadHelmet } from "@/lib/hero/helmetModel";
 import Helmet from "./Helmet";
 import HelmetInterior from "./HelmetInterior";
 import { interiorInk, placeInterior } from "@/lib/hero/interior";
-import { buildVisor, disposeVisor, visorUniforms } from "@/lib/hero/visorDive";
+import { buildVisor, disposeVisor, unlit, visorUniforms } from "@/lib/hero/visorDive";
 import { driveVisor, type Rect } from "@/lib/hero/visorRig";
 import { SWEEP, visorPose } from "@/lib/hero/visorTrack";
 
@@ -62,7 +62,7 @@ const FULL_RADIUS = 1e5;
 /** How much of the hero's box is on screen: the rest hangs off the bottom
     (--fig-foot in app/globals.css). Holds where the hero is taller than
     the screen. */
-const HERO_SHOWN = 0.93;
+const HERO_SHOWN = 0.922;
 
 /* One uniform set for every helmet material: there is one canvas and one
    reveal circle, so this lives at module level and is written each frame. */
@@ -75,23 +75,24 @@ const uniforms = {
 const visorU = visorUniforms();
 visorU.uSweep.value = SWEEP.off;
 
-/* The helmet's dark silhouette for the deep dive, where the livery shows
-   only inside the circle (celDive: graphite cel body, the painted visor's
-   shape, a rim band and outline in --line, so it reads on the dark page).
-   Module level for the same reason: one rig, and the frame loop toggles
-   its visibility. */
-const dive = celDive();
-const silhouette = { shell: dive.shell, visor: dive.visor };
-const silhouetteLine = { shell: dive.line, visor: dive.line };
+/* The dark helmet's outline in the deep dive, in --line so it reads on the
+   dark page. Module level for the same reason: one rig, and the frame
+   loop toggles its visibility. */
+const darkLine = celOutline({ colour: LINE, depth: 5 });
+const silhouetteLine = { shell: darkLine, visor: darkLine };
 
 /* The head plane's material: unlit, the frames carry their own shading. */
-const headTexture = new Texture();
-headTexture.colorSpace = SRGBColorSpace;
-headTexture.flipY = false; // the bitmaps are decoded flipped (lib/hero/frames.ts)
-headTexture.generateMipmaps = false;
-headTexture.minFilter = LinearFilter;
+function bitmapTexture() {
+  const t = new Texture();
+  t.colorSpace = SRGBColorSpace;
+  t.flipY = false; // the bitmaps are decoded flipped (lib/hero/frames.ts)
+  t.generateMipmaps = false;
+  t.minFilter = LinearFilter;
+  return t;
+}
+const headTexture = bitmapTexture();
 const headMaterial = new MeshBasicMaterial({ map: headTexture, transparent: true, depthWrite: false });
-const sleeveTexture = headTexture.clone();
+const sleeveTexture = bitmapTexture();
 const sleeveMaterial = new MeshBasicMaterial({ map: sleeveTexture, transparent: true, depthWrite: false, visible: false });
 
 /** A spring with no bounce: the helmet has weight, so it follows the
@@ -189,6 +190,13 @@ export default function HeadRig() {
     const paint = masked(celHelmet(helmet.livery), "paint");
     return { shell: paint, visor: paint };
   }, [masked, helmet]);
+  /* The same helmet with the lights off: what the deep dive shows outside
+     the circle, until the key light comes over. */
+  const silhouette = useMemo(() => {
+    if (!helmet) return null;
+    const dark = unlit(celHelmet(helmet.livery), visorU);
+    return { shell: dark, visor: dark };
+  }, [helmet]);
   const silhouetteRef = useRef<Group>(null);
   const paintRef = useRef<Group>(null);
   const plane = useRef<HeadFrames | null>(null);
@@ -217,8 +225,8 @@ export default function HeadRig() {
     [],
   );
   useEffect(
-    () => () => [helmetMaterials?.shell, inkMaterials.shell].forEach((m) => m?.dispose()),
-    [helmetMaterials, inkMaterials],
+    () => () => [helmetMaterials?.shell, silhouette?.shell, inkMaterials.shell].forEach((m) => m?.dispose()),
+    [helmetMaterials, silhouette, inkMaterials],
   );
 
   useEffect(() => {
@@ -526,7 +534,7 @@ export default function HeadRig() {
         <group ref={helmetGroup} position={HELMET_FIT.position} rotation={HELMET_FIT.rotation} scale={HELMET_FIT.scale}>
           <group ref={silhouetteRef} visible={false}>
             {helmet ? <Helmet model={helmet.model} materials={silhouetteLine} /> : null}
-            {helmet ? <Helmet model={helmet.model} materials={silhouette} /> : null}
+            {helmet && silhouette ? <Helmet model={helmet.model} materials={silhouette} /> : null}
           </group>
           <group ref={paintRef} visible={false}>
             {helmet ? <Helmet model={helmet.model} materials={inkMaterials} renderOrder={1} /> : null}

@@ -11,17 +11,16 @@
       route in public/img/og/<route>.png. The copy is each page's own
       metadata title (read from app/<route>/page.tsx) and the name and role
       from lib/seo.ts; nothing is written here.
-   3. Every project's livery on the same helmet (lib/projects.ts; each
-      project's own livery from lib/hero/liveryProjects.ts, its side view on the cheeks
-      and its crown stripes, base and visor tint in the shader, through
-      lib/hero/liveryTexture.ts):
+   3. Every project's livery on the same helmet (lib/hero/liveryArt.ts,
+      one per slug, through lib/hero/liveryTexture.ts):
       public/img/helmets/render/<slug>.{avif,webp}, 800×680 (the wall's
       400×340 card art at 2×), three-quarter view turned to 1.4 rad so the
-      whole "78" is on the visible cheek, transparent; the shared
+      whole side is on show, transparent, 25 KB of AVIF at most; the shared
       silhouette as mask.png (the wall's card mask: every render has the
       same outline); and the project's social card,
       public/img/og/projects/<slug>.png, titled with the project's title.
 
+   `--cards` renders the social cards of items 2 and 3 only;
    `--projects` renders item 3 only; `--only=a,b` limits it to those slugs;
    `--over` renders item 1 only.
 
@@ -32,7 +31,9 @@
    sharp encodes the results.
 
    Fonts for the cards: Mona Sans and Titillium Web 900 (the latin subset
-   next/font downloads), both vendored in app/fonts. No build needed. */
+   next/font downloads), both vendored in app/fonts. No build needed. The
+   type follows v15: Mona Sans in sentence case, with Titillium's black
+   capitals only on the S78 mark and, on the home card, his name. */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -52,7 +53,8 @@ const PUBLIC = resolve("public");
 const HOLD = join(PUBLIC, `${HEAD_FRAMES.desktop.hold.slice(1)}.webp`);
 const OVER = join(PUBLIC, "img", "head", "helmet-over");
 const OG_DIR = join(PUBLIC, "img", "og");
-const AVIF_BUDGET = 60 * 1024;
+const OVER_BUDGET = 60 * 1024;
+const STILL_BUDGET = 25 * 1024;
 const LIVERY_DIR = join(PUBLIC, "img", "helmets", "render");
 const OG_PROJECTS = join(OG_DIR, "projects");
 const MANIFEST = join(ROOT, "lib", "data", "helmetRenders.ts");
@@ -61,6 +63,7 @@ const LIVERY = { width: 800, height: 680, yaw: 1.4 } as const;
 
 const ONLY_PROJECTS = process.argv.includes("--projects");
 const ONLY_OVER = process.argv.includes("--over");
+const ONLY_CARDS = process.argv.includes("--cards");
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length).split(",");
 
 /** Main routes with their own card; home is public/og.png. */
@@ -139,16 +142,16 @@ async function helmetOver(page: Page) {
   const over = sharp(HOLD).ensureAlpha().composite([{ input: layer }]);
   const png = await over.png().toBuffer();
   writeFileSync(join(CACHE, "helmet-over.png"), png);
-  await encode(png, OVER);
+  await encode(png, OVER, OVER_BUDGET);
 }
 
 /** WebP, and AVIF at the best quality within the budget. */
-async function encode(png: Buffer, stem: string) {
+async function encode(png: Buffer, stem: string, budget: number) {
   await sharp(png).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(`${stem}.webp`);
   let quality = 62;
   for (;;) {
     const avif = await sharp(png).avif({ quality, effort: 6 }).toBuffer();
-    if (avif.length <= AVIF_BUDGET || quality <= 30) {
+    if (avif.length <= budget || quality <= 30) {
       writeFileSync(`${stem}.avif`, avif);
       break;
     }
@@ -183,41 +186,47 @@ body{position:relative;box-sizing:border-box;padding:64px 72px}
 .mark{font:900 36px/1 "Titillium Web";letter-spacing:-0.02em}
 .helmet{position:absolute;right:40px;top:50%;width:540px;height:540px;transform:translateY(-50%)}
 .text{position:absolute;left:72px;bottom:64px;width:480px}
-h1{margin:0;font:900 120px/0.9 "Titillium Web";letter-spacing:-0.02em;text-transform:uppercase;overflow-wrap:normal}
+h1{margin:0;font:550 88px/1.02 mona;letter-spacing:-0.01em;overflow-wrap:normal;text-wrap:balance}
+h1.name{font:900 120px/0.9 "Titillium Web";letter-spacing:-0.02em;text-transform:uppercase}
 .by{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-items:center;margin-top:32px}
 .by::before{content:"";grid-row:1;width:40px;height:4px;background:${C.red}}
-.name{grid-row:1;margin:0;font:600 30px/1.2 mona;color:${C.offwhite}}
+.by .name{grid-row:1;margin:0;font:600 30px/1.2 mona;color:${C.offwhite}}
 .role{grid-column:2;margin:6px 0 0;font:500 26px/1.2 mona;color:${C.muted}}
 </style>
 <div class="mark">S78</div>
 <img class="helmet" src="data:image/png;base64,${helmet}" alt="">
-<div class="text"><h1>${esc(title)}</h1>
+<div class="text"><h1${home ? ' class="name"' : ""}>${esc(title)}</h1>
 <div class="by">${home ? `<p class="name">${esc(SITE_ROLE)}</p>` : `<p class="name">${esc(SITE_NAME)}</p><p class="role">${esc(SITE_ROLE)}</p>`}</div></div>`;
 }
 
-/* The title's size: one line in the text column at 96 px or more; failing
-   that, the largest size that sets it in two lines with no word broken. */
+/* The title's size (v15: calm, sentence case; only his name keeps the
+   hero's capitals): one line if that stays big, else the largest size that
+   sets it in three lines with no word broken. */
 async function fitTitle(page: Page) {
   await page.evaluate(() => {
     const h1 = document.querySelector("h1")!;
     const col = h1.parentElement!.clientWidth;
+    const name = h1.classList.contains("name");
+    const [top, one, low, most] = name ? [120, 96, 56, 2] : [88, 68, 44, 3];
+    const leading = name ? 0.9 : 1.02;
     h1.style.whiteSpace = "nowrap";
-    for (let size = 120; size >= 96; size -= 2) {
+    for (let size = top; size >= one; size -= 2) {
       h1.style.fontSize = `${size}px`;
       if (h1.scrollWidth <= col) return;
     }
     h1.style.whiteSpace = "";
-    for (let size = 120; size >= 56; size -= 2) {
+    for (let size = name ? top : 76; size >= low; size -= 2) {
       h1.style.fontSize = `${size}px`;
-      const lines = Math.round(h1.scrollHeight / (size * 0.9));
-      if (h1.scrollWidth <= col && lines <= 2) return;
+      const lines = Math.round(h1.scrollHeight / (size * leading));
+      if (h1.scrollWidth <= col && lines <= most) return;
     }
   });
 }
 
-/** The card's helmet, 540×540, in the brand livery or a project's. */
+/** The card's helmet, 540×540, in the home livery or a project's: turned a
+    little further to the front than a still, so the visor strip reads. */
 async function cardHelmet(render: Page, project?: Project) {
-  const shot: Shot = { width: 540, height: 540, pixelRatio: 2, mode: "helmet", yaw: project ? LIVERY.yaw : 1.2 };
+  const shot: Shot = { width: 540, height: 540, pixelRatio: 2, mode: "helmet", yaw: project ? 1.15 : 0.72 };
   if (project) shot.project = { slug: project.slug };
   return sharp(await shoot(render, shot)).resize(540, 540, { kernel: "lanczos3" }).png().toBuffer();
 }
@@ -259,6 +268,10 @@ async function liveries(browser: import("@playwright/test").Browser, render: Pag
   const { card, close } = await cardMaker(browser);
   let mask = false;
   for (const p of projectList()) {
+    if (ONLY_CARDS) {
+      await card(await cardHelmet(render, p), p.title, false, join(OG_PROJECTS, `${p.slug}.png`));
+      continue;
+    }
     const project = { slug: p.slug };
     /* Drawn at 2× and reduced, for a clean ink edge. */
     const png = await sharp(
@@ -268,7 +281,7 @@ async function liveries(browser: import("@playwright/test").Browser, render: Pag
       .png()
       .toBuffer();
     writeFileSync(join(CACHE, `livery-${p.slug}.png`), png);
-    await encode(png, join(LIVERY_DIR, p.slug));
+    await encode(png, join(LIVERY_DIR, p.slug), STILL_BUDGET);
     if (!mask) {
       /* The silhouette, black on transparent: the same for every livery. */
       const alpha = await sharp(png).extractChannel("alpha").toBuffer();
@@ -314,7 +327,7 @@ async function main() {
     await render.waitForFunction(() => document.documentElement.dataset.ready === "1").catch(() => {
       throw new Error(`render-helmets: harness did not start\n${errors.join("\n")}`);
     });
-    if (!ONLY_PROJECTS) await helmetOver(render);
+    if (!ONLY_PROJECTS && !ONLY_CARDS) await helmetOver(render);
     if (!ONLY_PROJECTS && !ONLY_OVER) await cards(browser, render);
     if (!ONLY_OVER) await liveries(browser, render);
     if (errors.length) console.warn(`render-helmets: page reported\n${errors.join("\n")}`);

@@ -6,18 +6,19 @@ import type { WallProject } from "@/components/sections/LiveryWall";
 export type HelmetInfo = {
   slug: string;
   title: string;
-  teaser: string;
+  /** "Homelab & offline AI": one short line for the front. */
+  group: string;
   stack: string[];
   /** "Public repository", "2026", "3 stars": whatever is known. */
   status: string[];
 };
 
-export function helmetInfo(p: Pick<WallProject, "slug" | "title" | "teaser" | "stack" | "private" | "demo" | "year" | "stats">): HelmetInfo {
+export function helmetInfo(p: Pick<WallProject, "slug" | "title" | "group" | "stack" | "private" | "demo" | "year" | "stats">): HelmetInfo {
   const stars = p.stats?.stars ?? 0;
   return {
     slug: p.slug,
     title: p.title,
-    teaser: p.teaser,
+    group: p.group,
     stack: p.stack,
     status: [
       p.private ? "Private repository" : "Public repository",

@@ -1,32 +1,25 @@
-/* The 2D-path #78 helmet (PROMPT.md §12 "Helmet", §13 "Helmet look"):
+/* The 2D-path #78 helmet (PROMPT.md §12 "Helmet", §13 "Helmet look") and
+   the side view the flat liveries are drawn on:
      npx tsx scripts/helmet-svg.ts
 
-   Drawn in code, in two views, each traced from the 3D cel helmet so the
-   phone helmet reads as the same helmet as the desktop one:
-   - front: traced from public/img/head/helmet-over.webp (the 3D helmet
-     rendered over the desktop hold frame by render-helmets.ts --over): the
-     helmet's pixels are the ones that differ from public/img/head/hold.webp.
-     Its outline, visor, crown stripe and ink details are mapped onto the
-     phone hold frame (public/img/hero-2d/look-23, 720×900) with the fixed
-     desktop → phone mapping TO_PHONE, so it sits exactly over the head.
-   - three-quarter: the brand helmet rendered here, headlessly, at the deep
-     dive's resting yaw (the plateau of cam-yaw in theatre-state.json) with
-     the same harness as render-helmets.ts (scripts/render/entry.ts), and
-     traced the same way (alpha for the outline, the dark pixels for the
-     visor and the ink details, the red pixels for the stripe).
+   Everything comes from the 3D helmet, rendered here, headlessly, with the
+   same harness as render-helmets.ts (scripts/render/entry.ts), so the
+   phone's helmet is the desktop's:
+   - front: the painted helmet as it sits over the desktop hold frame,
+     mapped onto the phone hold frame (public/img/hero-2d/look-23, 720×900)
+     with the fixed desktop → phone mapping TO_PHONE, so it sits exactly
+     over the head;
+   - three-quarter: the helmet at the deep dive's resting yaw (the plateau
+     of cam-yaw in theatre-state.json);
+   - side: the pose of the project stills, as shapes only.
 
-   Each trace: a binary mask, cleaned (closed, largest blob, holes filled),
-   eroded by half the ink line so the stroked ink's outer edge lands on the
-   3D outline's outer edge, then its contour (Moore-neighbour trace),
-   resampled and smoothed into a closed cubic path.
-
-   The cel look matches §13: the shell is a clipPath filled with the brand
-   livery's pattern from lib/livery.ts, the red crown stripe, two hard shade
-   bands (a shadow crescent and a highlight streak), the ink details traced
-   from the 3D render (crown ridge, vent, the "78" on the cheek in the 3/4
-   view; the front view shows no number, as on the 3D helmet), a dark visor
-   with one hard highlight streak, and an ink outline at the clip's line
-   weight (measured on the hold frame: see measureInk).
+   The painted views are the render itself (an AVIF inside the SVG): the
+   gloss and the livery do not survive being redrawn as a few flat shapes.
+   Outlines and the dark silhouette are still vector, traced from a "parts"
+   render (shell green, visor blue, highlights white): a binary mask,
+   cleaned, eroded by half the ink line so the stroked ink's outer edge
+   lands on the 3D outline's outer edge, then its contour (Moore-neighbour
+   trace), resampled and smoothed into a closed cubic path.
 
    Outputs:
    - public/img/helmets/s78-front.svg   viewBox 0 0 720 900
@@ -36,12 +29,12 @@
                                         silhouette (the deep dive's 2D path:
                                         the livery shows only in the reveal)
    - lib/hero/helmet34.ts               that view's size and hotspot places
-   - lib/hero/helmet2d.ts               the front view's inner markup
-   - .cache/helmet2d-check*.png         overlays on the hold and a mid frame
-   - .cache/helmet2d-34*.png            the two 3/4 files rasterised
+   - lib/hero/helmet2d.ts               the front view's outline
+   - scripts/lib/helmet-side.ts         the side view's shapes (scripts/assets.ts)
+   - .cache/helmet2d-*.png              checks
 
-   `--cached` reuses the last three-quarter render (.cache/helmet2d-34-src.png).
-   A new clip: rerun head-frames.ts and render-helmets.ts --over, then this. */
+   A new clip or livery: run render-helmets.ts --over, then this, then
+   scripts/assets.ts. */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -50,7 +43,6 @@ import { chromium } from "@playwright/test";
 import { build } from "esbuild";
 import sharp from "sharp";
 import state from "../lib/hero/theatre-state.json";
-import { helmetSvg } from "../lib/livery";
 import { CHROMIUM_ARGS } from "./lib/serve";
 import type { Shot } from "./render/entry";
 
@@ -59,18 +51,18 @@ type P = [number, number];
 const HOLD = "public/img/hero-2d/look-23.webp";
 const MID = "public/img/hero-2d/look-04.webp"; // mid look-up
 const HOLD_DESKTOP = "public/img/head/hold.webp";
-const OVER = "public/img/head/helmet-over.webp";
 const VIEW = { w: 720, h: 900 };
 /** Desktop hold frame (741×1000) → phone hold frame (720×900), measured by
     matching the two frames' alpha: phone = desktop × 0.9 + (26.5, −1). */
 const TO_PHONE = { s: 0.9, x: 26.5, y: -1 };
-const toPhone = ([x, y]: P): P => [x * TO_PHONE.s + TO_PHONE.x, y * TO_PHONE.s + TO_PHONE.y];
 
 /** The deep dive's resting yaw: where the turn plateaus. */
 const DIVE_YAW = Math.max(...state.sheetsById.deepDive.sequence.tracksByObject.camera.trackData["cam-yaw"].keyframes.map((k) => k.value));
+const FRONT: Shot = { width: 741, height: 1000, pixelRatio: 2, mode: "head" };
 /** The three-quarter render: 800×680 units at 2×, zoomed out a little so the chin bar is not cut. */
-const SHOT34: Shot = { width: 800, height: 680, pixelRatio: 2, mode: "helmet", yaw: DIVE_YAW, zoom: 0.86 };
-const SRC34 = ".cache/helmet2d-34-src.png";
+const THREE: Shot = { width: 800, height: 680, pixelRatio: 2, mode: "helmet", yaw: DIVE_YAW, zoom: 0.86 };
+/** The project stills' pose (render-helmets.ts). */
+const SIDE: Shot = { width: 800, height: 680, pixelRatio: 2, mode: "helmet", yaw: 1.4 };
 
 /* Mask rows kept for the coverage check on the phone frame: everything above the collar. */
 const CUT_Y = 592;
@@ -90,15 +82,11 @@ const SPOTS_UV: P[] = [
   [0.09, 0.48], // Security & Compliance
 ];
 
-/* Tokens (app/globals.css) and the brand livery's own colours. */
+/* Tokens (app/globals.css). */
 const GRAPHITE = "#0f0f10";
 const GRAPHITE_DEEP = "#080808";
-const OFFWHITE = "#f5f5f4";
-const RED = "#e8112d";
 const GRAPHITE_RAISED = "#1a1a1c";
 const RIM = "#3e3e42"; // the 3D silhouette's rim light (celRim in HeadRig)
-
-const BRAND = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand", palette: 0 } };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -314,49 +302,6 @@ function outlineOf(src: Mask, map: (p: P) => P, n: number, radius: number): P[] 
   return out;
 }
 
-/** The thin dark strokes inside a shell (ridge lines, vents, the number):
-    each blob's outline, and its holes' outlines (the counters of an "8"),
-    as polygons, filled with ink (even-odd). */
-function inkDetails(dk: Mask, exclude: Mask, minArea: number, map: (p: P) => P): P[][] {
-  const only = maskOf(dk.w, dk.h, (_x, _y, i) => dk.m[i] === 1 && !exclude.m[i]);
-  const poly = (b: Mask) => {
-    const raw = traceContour(b.m, b.w, b.h).map(([x, y]) => map([x + 0.5, y + 0.5]));
-    return smooth(resample(raw, Math.max(12, Math.round(raw.length / 5))), 1, 1);
-  };
-  return blobs(only)
-    .filter((b) => area(b) >= minArea)
-    .flatMap((b) => {
-      const filled = fillHoles(b);
-      const holes = blobs(maskOf(b.w, b.h, (_x, _y, i) => filled.m[i] === 1 && !b.m[i])).filter((h) => area(h) >= minArea / 4);
-      return [poly(b), ...holes.map(poly)];
-    });
-}
-
-/** The red stripe's centre line (row by row) and its median width, in source px. */
-function stripeOf(img: Img, inside: Mask, step: number): { line: P[]; width: number } {
-  const line: P[] = [];
-  const widths: number[] = [];
-  for (let y = 0; y < img.h; y += step) {
-    let sum = 0;
-    let n = 0;
-    for (let x = 0; x < img.w; x++) {
-      const i = (y * img.w + x) * 4;
-      if (!inside.m[y * img.w + x]) continue;
-      const [r, g, b] = [img.data[i], img.data[i + 1], img.data[i + 2]];
-      if (r > 140 && r - g > 80 && r - b > 60) {
-        sum += x;
-        n++;
-      }
-    }
-    if (n >= 4) {
-      line.push([sum / n + 0.5, y + 0.5]);
-      widths.push(n);
-    }
-  }
-  widths.sort((a, b) => a - b);
-  return { line, width: widths[widths.length >> 1] ?? 0 };
-}
-
 /* ---------- geometry ---------- */
 
 function resample(poly: P[], n: number): P[] {
@@ -502,84 +447,13 @@ function visorStreak(visor: P[], a: P, b: P, width: number): P[] {
   ];
 }
 
-/* ---------- the livery ---------- */
+/* ---------- the renders ---------- */
 
-/** The brand livery's base and pattern (its stripe and "78" are drawn per view). */
-function liveryPattern() {
-  const svg = helmetSvg(BRAND, "x", true);
-  const body = svg.match(/<g clip-path="url\(#helmet-x-clip\)">([\s\S]*)<\/g><path d="M/);
-  if (!body) throw new Error("livery markup changed: update helmet-svg.ts");
-  return body[1]
-    .replace(/<g fill="none" stroke="#[0-9a-f]{6}" stroke-width="12"[^>]*>[\s\S]*?<\/g>/, "")
-    .replace(/<path [^>]*stroke="#e8112d"[^>]*\/>/, "");
-}
-
-/* ---------- the traces ---------- */
-
-type View = {
-  outline: P[];
-  visor: P[];
-  stripe: P[]; // the brand stripe's centre line
-  stripeW: number;
-  details: P[][]; // ink details, filled
-  shadow: P; // the shell's own shape moved this far toward the light (fractions of its box): what it leaves uncovered is the shadow band
-  light: [number, number]; // the highlight streak's sector, degrees
-  visorLight: P[];
-};
-
-type Trace = Omit<View, "shadow" | "light" | "visorLight">;
-
-/** Outline, visor, stripe and ink details of a helmet mask in an image. */
-function traceHelmet(img: Img, helmet: Mask, ink: number, map: (p: P) => P, scale: number): Trace {
-  const shell = morph(helmet, Math.round(ink / 2), false);
-  const inner = morph(helmet, Math.round(ink * 1.4), false);
-  const dk = maskOf(img.w, img.h, (x, y, i) => inner.m[i] === 1 && dark(img, x, y, 60));
-  /* The visor: the largest dark blob, closed over its grey highlight band. */
-  const visor = fillHoles(close(blobs(dk)[0], Math.round(14 * scale)));
-  const details = inkDetails(dk, morph(visor, 6, true), Math.round(120 * scale * scale), map);
-  const s = stripeOf(img, inner, 6);
-  /* The stripe runs from above the crown (the clip cuts it) to the visor's top. */
-  /* Smoothed along its length (the 3D stripe jogs over the crown ridge). */
-  const raw = s.line.map(map);
-  const line = raw.map((p, i) => {
-    const near = raw.slice(Math.max(0, i - 3), i + 4);
-    return [near.reduce((a, q) => a + q[0], 0) / near.length, p[1]] as P;
-  });
-  if (line.length > 1) {
-    const [a, b] = [line[0], line[1]];
-    line.unshift([a[0] - (b[0] - a[0]) * 6, a[1] - (b[1] - a[1]) * 6]);
-  }
-  return {
-    outline: outlineOf(shell, map, 240, 3),
-    visor: outlineOf(visor, map, 160, 2),
-    stripe: line,
-    stripeW: r1(s.width * Math.abs(map([1, 0])[0] - map([0, 0])[0])),
-    details,
-  };
-}
-
-/** The front: the 3D helmet's pixels over the desktop hold frame, mapped to the phone frame. */
-async function traceFront(): Promise<Trace & { ink: number }> {
-  const over = await load(OVER);
-  const hold = await load(HOLD_DESKTOP);
-  const { w, h } = over;
-  const raw = maskOf(w, h, (_x, _y, i) => {
-    const o = i * 4;
-    if (over.data[o + 3] <= 128) return false;
-    if (hold.data[o + 3] <= 128) return true;
-    const d = Math.abs(over.data[o] - hold.data[o]) + Math.abs(over.data[o + 1] - hold.data[o + 1]) + Math.abs(over.data[o + 2] - hold.data[o + 2]);
-    return d > 48;
-  });
-  const helmet = fillHoles(blobs(close(raw, 3))[0]);
-  const ink = renderInk(over, helmet);
-  return { ...traceHelmet(over, helmet, ink, toPhone, 1), ink: r1(ink * TO_PHONE.s) };
-}
-
-/* The three-quarter render: scripts/render/entry.ts bundled and drawn in
-   headless Chromium, as render-helmets.ts does. */
-async function render34(): Promise<Buffer> {
+/** scripts/render/entry.ts, bundled and drawn in headless Chromium, as
+    render-helmets.ts does. */
+async function harness(work: (shoot: (shot: Shot) => Promise<Buffer>) => Promise<void>) {
   const cache = resolve(".cache", "helmet2d-render");
-  const pub = resolve("public");
+  const dirs = [cache, resolve("public"), resolve("app")];
   mkdirSync(cache, { recursive: true });
   await build({
     entryPoints: [resolve("scripts", "render", "entry.ts")],
@@ -596,11 +470,11 @@ async function render34(): Promise<Buffer> {
     join(cache, "index.html"),
     `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style><script type="module" src="/bundle.js"></script>`,
   );
-  const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".glb": "model/gltf-binary" };
+  const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".glb": "model/gltf-binary", ".woff2": "font/woff2" };
   const server = createServer((req, res) => {
     let path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
-    for (const dir of [cache, pub, resolve("app")]) {
+    for (const dir of dirs) {
       const file = normalize(join(dir, path));
       if (file.startsWith(dir) && existsSync(file) && statSync(file).isFile()) {
         res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
@@ -616,69 +490,68 @@ async function render34(): Promise<Buffer> {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
     await page.waitForFunction(() => document.documentElement.dataset.ready === "1", null, { timeout: 60_000 });
-    const url = await page.evaluate((s) => window.renderHelmet(s), SHOT34);
-    const png = Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
-    writeFileSync(SRC34, png);
-    return png;
+    await work(async (shot) => {
+      const url = await page.evaluate((s) => window.renderHelmet(s), shot);
+      return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+    });
   } finally {
     await browser.close();
     server.close();
   }
 }
 
-async function trace34(): Promise<Trace & { ink: number; box: ReturnType<typeof bbox> }> {
-  /* --cached: reuse the last render (when only the drawing changed). */
-  const img = await load(process.argv.includes("--cached") && existsSync(SRC34) ? readFileSync(SRC34) : await render34());
-  const helmet = fillHoles(blobs(maskOf(img.w, img.h, (_x, _y, i) => img.data[i * 4 + 3] > 128))[0]);
-  const ink = renderInk(img, helmet);
-  const half = ([x, y]: P): P => [x / SHOT34.pixelRatio, y / SHOT34.pixelRatio];
-  const t = traceHelmet(img, helmet, ink, half, SHOT34.pixelRatio);
-  /* The silhouette box (outer ink edge), for the hotspots. */
-  const full = outlineOf(helmet, half, 240, 1);
-  return { ...t, ink: r1(ink / SHOT34.pixelRatio), box: bbox(full) };
+/* ---------- the traces ---------- */
+
+type Trace = { outline: P[]; visor: P[]; lights: P[][]; shades: P[][][]; ink: number; box: ReturnType<typeof bbox> };
+
+/** The silhouette, visor, highlights and shadow bands of a "parts" render,
+    in `map`'s space. */
+async function traceParts(png: Buffer, map: (p: P) => P, scale: number): Promise<Trace> {
+  const img = await load(png);
+  const { data, w, h } = img;
+  const alpha = fillHoles(blobs(maskOf(w, h, (_x, _y, i) => data[i * 4 + 3] > 128))[0]);
+  const ink = renderInk(img, alpha);
+  const inner = morph(alpha, Math.round(ink * 1.3), false);
+  const pick = (f: (r: number, g: number, b: number) => boolean) => maskOf(w, h, (_x, _y, i) => inner.m[i] === 1 && f(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]));
+  const shapes = (m: Mask, min: number) =>
+    blobs(m)
+      .filter((b) => area(b) >= min)
+      .map((b) => outlineOf(b, map, 70, 2));
+  const visor = fillHoles(close(blobs(pick((r, g, b) => b > 90 && b > g * 1.15))[0], 4));
+  /* Inked lines (the seam) are black: never a shadow. */
+  const shade = (max: number) => shapes(close(pick((r, g, b) => g > 90 && g < max && r < 90 && b < 90), 4), 4000);
+  return {
+    outline: outlineOf(morph(alpha, Math.round(ink / 2), false), map, 240, 3),
+    visor: outlineOf(visor, map, 160, 2),
+    lights: shapes(pick((r, g, b) => Math.min(r, g, b) > 150), 400),
+    shades: [shade(222), shade(190)],
+    ink: r1(ink * scale),
+    box: bbox(outlineOf(alpha, map, 240, 1)),
+  };
 }
 
 /* ---------- the views ---------- */
 
-function render(view: View, ids: string, ink: number, pattern: string): string {
-  const shell = closedPath(resample(view.outline, 90));
-  const b = bbox(view.outline);
-  const c: P = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
-  const nrm = normals(view.outline);
-  const W = b.x1 - b.x0;
-  const s = Math.max(W / 400, (b.y1 - b.y0) / 340);
-  const visor = closedPath(resample(view.visor, 80));
-  return [
-    `<defs>`,
-    `<path id="${ids}-s" d="${shell}"/><path id="${ids}-v" d="${visor}"/>`,
-    `<clipPath id="${ids}-shell"><use href="#${ids}-s"/></clipPath>`,
-    `<clipPath id="${ids}-visor"><use href="#${ids}-v"/></clipPath>`,
-    shadeMask(view, ids),
-    `</defs>`,
-    `<g clip-path="url(#${ids}-shell)">`,
-    `<g transform="translate(${r1(b.x0)} ${r1(b.y0)}) scale(${s.toFixed(3)})">${pattern}</g>`,
-    `<path d="${polyPath(view.stripe, false)}" fill="none" stroke="${RED}" stroke-width="${view.stripeW}" stroke-linejoin="round"/>`,
-    /* cel bands over the paint: a hard shadow band on the far side and one
-       hard highlight streak (shadow / mid / highlight) */
-    `<use href="#${ids}-s" fill="${GRAPHITE}" fill-opacity="0.16" mask="url(#${ids}-shade)"/>`,
-    `<path d="${streak(view.outline, nrm, c, view.light[0], view.light[1], W * 0.06)}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="${r1(W * 0.03)}" stroke-linecap="round"/>`,
-    /* ink details traced from the 3D render */
-    view.details.length ? `<path d="${view.details.map((d) => polyPath(d)).join("")}" fill="${GRAPHITE}" fill-rule="evenodd"/>` : "",
-    `</g>`,
-    /* the visor */
-    `<g clip-path="url(#${ids}-shell)">`,
-    `<use href="#${ids}-v" fill="${GRAPHITE_DEEP}"/>`,
-    `<path d="${polyPath(view.visorLight)}" fill="${OFFWHITE}" fill-opacity="0.5" clip-path="url(#${ids}-visor)"/>`,
-    `<use href="#${ids}-v" fill="none" stroke="${GRAPHITE_DEEP}" stroke-width="${ink}" stroke-linejoin="round"/>`,
-    `</g>`,
-    `<use href="#${ids}-s" fill="none" stroke="${GRAPHITE}" stroke-width="${ink}" stroke-linejoin="round"/>`,
-  ].join("");
+type View = { outline: P[]; visor: P[]; shadow: P; light: [number, number]; visorLight: P[] };
+
+/** The painted render as an AVIF inside an SVG, cropped to the helmet.
+    `map` takes render pixels (at 1×) to the SVG's units; `density` is the
+    picture's pixels per unit. */
+async function painted(png: Buffer, pixelRatio: number, map: (p: P) => P, density: number) {
+  const { data, info } = await sharp(png).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).png().toBuffer({ resolveWithObject: true });
+  const x = -(info.trimOffsetLeft ?? 0) / pixelRatio;
+  const y = -(info.trimOffsetTop ?? 0) / pixelRatio;
+  const a = map([x, y]);
+  const b = map([x + info.width / pixelRatio, y + info.height / pixelRatio]);
+  const width = Math.round((b[0] - a[0]) * density);
+  const avif = await sharp(data).resize({ width, kernel: "lanczos3" }).avif({ quality: 52, effort: 7 }).toBuffer();
+  return `<image x="${r1(a[0])}" y="${r1(a[1])}" width="${r1(b[0] - a[0])}" height="${r1(b[1] - a[1])}" href="data:image/avif;base64,${avif.toString("base64")}"/>`;
 }
 
-/** The same view as a dark cel silhouette, for a dark page: a raised
-    graphite fill, the same two hard bands (a deeper shadow crescent and a
-    rim-light streak), a thin rim light, the visor, and the ink outline.
-    No livery: that shows only inside the reveal circle. */
+/** The three-quarter view as a dark cel silhouette, for a dark page: a
+    raised graphite fill, two hard bands (a shadow crescent and a rim-light
+    streak), a thin rim light, the visor, and the ink outline. No livery:
+    that shows only inside the reveal circle. */
 function renderDark(view: View, ids: string, ink: number): string {
   const shell = closedPath(resample(view.outline, 90));
   const b = bbox(view.outline);
@@ -709,28 +582,27 @@ function renderDark(view: View, ids: string, ink: number): string {
 async function main() {
   const inkPhone = await measureInk(HOLD, 470, 520);
   const inkDesk = await measureInk(HOLD_DESKTOP, 525, 578);
-  const INK = r1(inkPhone);
   console.log(`ink line weight: ${inkPhone.toFixed(2)} px at 900 px tall, ${inkDesk.toFixed(2)} px at 1000 px tall`);
-  const pattern = liveryPattern();
 
-  /* front: the 3D helmet over the hold frame, mapped to the phone frame.
-     Its visor streak runs as on the 3D visor, down to the right. */
-  const f = await traceFront();
-  const fb = bbox(f.outline);
-  console.log(`front ink ${f.ink} px (3D outline; the clip's line is ${INK}); front shell x ${fb.x0.toFixed(0)}–${fb.x1.toFixed(0)}, y ${fb.y0.toFixed(0)}–${fb.y1.toFixed(0)}; ${f.details.length} ink details`);
-  const front: View = {
-    ...f,
-    /* Shadow down the right side and under the chin bar, light over the
-       top left of the crown: the 3D key light. */
-    shadow: [-0.1, -0.06],
-    light: [195, 255],
-    visorLight: visorStreak(f.visor, [0.02, 0.34], [0.44, 0.76], 9),
-  };
+  const shots: Record<string, Buffer> = {};
+  await harness(async (shoot) => {
+    shots.front = await shoot(FRONT);
+    shots.frontParts = await shoot({ ...FRONT, look: "parts" });
+    shots.three = await shoot(THREE);
+    shots.threeParts = await shoot({ ...THREE, look: "parts" });
+    shots.sideParts = await shoot({ ...SIDE, look: "parts", strip: 0.45 });
+  });
 
-  /* three-quarter: the brand helmet rendered at the dive's resting yaw */
-  const t = await trace34();
+  /* front: over the hold frame, mapped to the phone frame. */
+  const unit = ([x, y]: P): P => [x * TO_PHONE.s + TO_PHONE.x, y * TO_PHONE.s + TO_PHONE.y];
+  const f = await traceParts(shots.frontParts, ([x, y]) => unit([x / 2, y / 2]), TO_PHONE.s / 2);
+  console.log(`front ink ${f.ink} px; shell x ${f.box.x0.toFixed(0)}–${f.box.x1.toFixed(0)}, y ${f.box.y0.toFixed(0)}–${f.box.y1.toFixed(0)}`);
+
+  /* three-quarter: at the dive's resting yaw. */
+  const half = ([x, y]: P): P => [x / 2, y / 2];
+  const t = await traceParts(shots.threeParts, half, 0.5);
   const tb = t.box;
-  console.log(`3/4 (yaw ${DIVE_YAW}) silhouette x ${tb.x0.toFixed(0)}–${tb.x1.toFixed(0)}, y ${tb.y0.toFixed(0)}–${tb.y1.toFixed(0)}; ink ${t.ink}; ${t.details.length} ink details`);
+  console.log(`3/4 (yaw ${DIVE_YAW}) silhouette x ${tb.x0.toFixed(0)}–${tb.x1.toFixed(0)}, y ${tb.y0.toFixed(0)}–${tb.y1.toFixed(0)}; ink ${t.ink}`);
   const three: View = {
     ...t,
     /* The visor faces right: shadow under the chin bar and down the back,
@@ -754,31 +626,34 @@ async function main() {
   const crown = spots.reduce((a, p) => (p[1] < a[1] ? p : a));
   const spotsPhone = spots.slice().sort((a, b) => ((clock(a) - clock(crown) + 2 * Math.PI) % (2 * Math.PI)) - ((clock(b) - clock(crown) + 2 * Math.PI) % (2 * Math.PI)));
 
-  const frontInner = render(front, "s78h2d", f.ink, pattern);
-  const frontFile = render(front, "s78f", f.ink, pattern);
-  const threeFile = render(three, "s78q", t.ink, pattern);
-  const threeDark = renderDark(three, "s78k", t.ink);
+  const outline2d = closedPath(resample(f.outline, 72));
+  const frontImage = await painted(shots.front, 2, unit, 1.4);
+  const threeImage = await painted(shots.three, 2, (p) => p, 1.7);
   const wrap = (vbx: string, label: string, id: string, inner: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbx}" role="img" aria-labelledby="${id}-title"><title id="${id}-title">${label}</title>${inner}</svg>\n`;
 
   mkdirSync("public/img/helmets", { recursive: true });
   mkdirSync(".cache", { recursive: true });
-  writeFileSync("public/img/helmets/s78-front.svg", wrap(`0 0 ${VIEW.w} ${VIEW.h}`, "The #78 helmet, front view", "s78f", frontFile));
+  const save = (file: string, body: string) => {
+    writeFileSync(file, body);
+    console.log(`${file} ${(body.length / 1024).toFixed(1)} KB`);
+  };
+  save("public/img/helmets/s78-front.svg", wrap(`0 0 ${VIEW.w} ${VIEW.h}`, "The #78 helmet, front view", "s78f", frontImage));
   /* The 2D hero's ghost: the shell's outline alone in off-white, drawn
      faintly outside the reveal so the head reads as wearing a helmet. */
-  writeFileSync(
+  save(
     "public/img/helmets/s78-ghost.svg",
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><path d="${closedPath(resample(f.outline, 72))}" fill="none" stroke="#f5f5f4" stroke-width="${f.ink}" stroke-linejoin="round"/></svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><path d="${outline2d}" fill="none" stroke="#f5f5f4" stroke-width="${f.ink}" stroke-linejoin="round"/></svg>\n`,
   );
-  writeFileSync("public/img/helmets/s78-34.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78q", threeFile));
-  writeFileSync("public/img/helmets/s78-34-dark.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78k", threeDark));
-  writeFileSync(
+  save("public/img/helmets/s78-34.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78q", threeImage));
+  save("public/img/helmets/s78-34-dark.svg", wrap(vb34.join(" "), "The #78 helmet, three-quarter view", "s78k", renderDark(three, "s78k", t.ink)));
+  save(
     "lib/hero/helmet34.ts",
     `/* Generated by scripts/helmet-svg.ts: do not edit. The #78 helmet's
    three-quarter view for the deep dive's 2D path (PROMPT.md §10 section 6,
-   §12), traced from the 3D helmet at the dive's resting yaw: a dark cel
+   §12), from the 3D helmet at the dive's resting yaw: a dark cel
    silhouette (s78-34-dark.svg) under the livery (s78-34.svg), both drawn
-   as <image> at this size so the page script does not carry the path data.
+   as <image> at this size so the page script does not carry them.
    spots: the seven hotspots on it, in % of the box, in SKILL_DOMAINS
    order (the places the 3D view shows them at rest). spotsPhone: the same
    places taken clockwise from the crown, in SKILL_DOMAINS order, so the
@@ -794,47 +669,52 @@ export const HELMET_34 = {
 } as const;
 `,
   );
-  writeFileSync(
+  save(
     "lib/hero/helmet2d.ts",
     `/* Generated by scripts/helmet-svg.ts: do not edit. The #78 helmet's front
-   view for the 2D hero (PROMPT.md §12), traced from the 3D helmet over the
-   hold frame and mapped onto the phone hold frame
-   (public/img/hero-2d/look-23) in its own 720×900 coordinates. Inline
-   HELMET_2D_FRONT inside an <svg viewBox={HELMET_2D_VIEWBOX}> that overlays
-   the head canvas edge to edge. Its ids are prefixed "s78h2d-". */
+   view for the 2D hero (PROMPT.md §12), in the phone hold frame's own
+   720×900 coordinates (public/img/hero-2d/look-23). The picture is
+   public/img/helmets/s78-front.svg; this is its outline, for hit testing. */
 
 export const HELMET_2D_VIEWBOX = "0 0 ${VIEW.w} ${VIEW.h}";
 export const HELMET_2D_SIZE = { w: ${VIEW.w}, h: ${VIEW.h} } as const;
 /** The ink line weight, px at 900 px tall (the 3D helmet's outline). */
 export const HELMET_2D_INK = ${f.ink};
 /** The shell's outline: for hit-testing the press-and-hold. */
-export const HELMET_2D_OUTLINE = "${closedPath(resample(f.outline, 72))}";
-/** The front view's inner markup (defs, shell, visor, ink). */
-export const HELMET_2D_FRONT = ${JSON.stringify(frontInner)};
+export const HELMET_2D_OUTLINE = "${outline2d}";
+`,
+  );
+
+  /* the side view's shapes, 400×340 (the stills at half size). */
+  const quarter = ([x, y]: P): P => [x / 4, y / 4];
+  const side = await traceParts(shots.sideParts, quarter, 0.25);
+  const d = (list: P[][]) => list.map((p) => polyPath(p)).join("");
+  save(
+    "scripts/lib/helmet-side.ts",
+    `/* GENERATED by scripts/helmet-svg.ts: do not edit. The 3D helmet in the
+   project stills' pose (yaw ${SIDE.yaw} rad), as 400×340 shapes: what the flat
+   liveries are drawn on (scripts/lib/flat-livery.ts). */
+export const SIDE = {
+  ink: ${side.ink},
+  shell: "${closedPath(resample(side.outline, 48))}",
+  visor: "${closedPath(resample(side.visor, 30))}",
+  lights: "${d(side.lights.map((p) => resample(p, 24)))}",
+  shades: [${side.shades.map((l) => `"${d(l.map((p) => resample(p, 40)))}"`).join(", ")}],
+} as const;
 `,
   );
 
   /* visual checks */
-  const overlay = async (frame: string, out: string, alpha = 1) => {
-    const svg = Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${VIEW.w}" height="${VIEW.h}" viewBox="0 0 ${VIEW.w} ${VIEW.h}"><g opacity="${alpha}">${frontFile}</g></svg>`,
-    );
-    const head = await sharp(frame).png().toBuffer();
+  const front = await sharp(shots.front).resize(Math.round(741 * TO_PHONE.s), 900).png().toBuffer();
+  for (const [frame, out] of [[HOLD, ".cache/helmet2d-check.png"], [MID, ".cache/helmet2d-check-mid.png"]] as const)
     await sharp({ create: { width: VIEW.w, height: VIEW.h, channels: 4, background: GRAPHITE } })
-      .composite([{ input: head }, { input: svg }])
+      .composite([{ input: await sharp(frame).png().toBuffer() }, { input: await sharp({ create: { width: VIEW.w, height: VIEW.h + 2, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: front, left: 26, top: 0 }]).png().toBuffer().then((b) => sharp(b).extract({ left: 0, top: 1, width: VIEW.w, height: VIEW.h }).png().toBuffer()) }])
       .png()
       .toFile(out);
-  };
-  await overlay(HOLD, ".cache/helmet2d-check.png");
-  await overlay(HOLD, ".cache/helmet2d-check-ghost.png", 0.55);
-  await overlay(MID, ".cache/helmet2d-check-mid.png", 0.55);
-  const raster = (inner: string, out: string) =>
-    sharp(Buffer.from(wrap(vb34.join(" "), "x", "c", inner).replace("<svg ", `<svg width="${vb34[2] * 2}" height="${vb34[3] * 2}" `)))
-      .flatten({ background: GRAPHITE })
-      .png()
-      .toFile(out);
-  await raster(threeFile, ".cache/helmet2d-34.png");
-  await raster(threeDark, ".cache/helmet2d-34-dark.png");
+  await sharp(Buffer.from(readFileSync("public/img/helmets/s78-34-dark.svg", "utf8").replace("<svg ", `<svg width="${vb34[2] * 2}" height="${vb34[3] * 2}" `)))
+    .flatten({ background: GRAPHITE })
+    .png()
+    .toFile(".cache/helmet2d-34-dark.png");
 
   /* how much head shows outside the shell on the hold frame and a mid frame */
   const shellMask = await sharp(

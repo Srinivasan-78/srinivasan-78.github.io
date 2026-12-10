@@ -1,7 +1,7 @@
 import { Callouts, facing, SIDE_NAMES } from "./callouts";
 import type { Engine } from "./engine";
 import type { HelmetInfo } from "./info";
-import { POSE } from "./pose";
+import { BLEED, POSE } from "./pose";
 import type { HelmetMode } from "./watch";
 
 /* The live helmet (imported on the first interaction, ./watch). One slot
@@ -396,18 +396,25 @@ class Slot {
   private measure() {
     const { img, art, canvas } = this;
     /* The still inside its box (object-fit: contain). */
-    const bw = img.offsetWidth;
-    const bh = img.offsetHeight;
+    let { offsetWidth: bw, offsetHeight: bh, offsetLeft: bx, offsetTop: by } = img;
+    /* To the fraction of a pixel (offsets are whole), unless the box is
+       mid-press, when its rect is scaled. */
+    const i = img.getBoundingClientRect();
+    if (Math.abs(i.width - bw) < 1) {
+      const a = art.getBoundingClientRect();
+      [bw, bh, bx, by] = [i.width, i.height, i.left - a.left, i.top - a.top];
+    }
     const w = Math.min(bw, bh * POSE.aspect);
     const h = w / POSE.aspect;
-    const x = img.offsetLeft + (bw - w) / 2;
-    const y = img.offsetTop + (bh - h) / 2;
-    this.rect = img.getBoundingClientRect();
+    const x = bx + (bw - w) / 2;
+    const y = by + (bh - h) / 2;
+    this.rect = i;
     if (canvas) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      const grow = 1 + 2 * BLEED;
+      canvas.width = Math.round(w * grow * dpr);
+      canvas.height = Math.round(h * grow * dpr);
+      canvas.style.cssText = `left:${x - w * BLEED}px;top:${y - h * BLEED}px;width:${w * grow}px;height:${h * grow}px`;
     }
     if (this.calls) {
       const plate = this.calls.layer.parentElement!;

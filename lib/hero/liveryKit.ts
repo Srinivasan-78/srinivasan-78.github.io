@@ -287,7 +287,7 @@ export function canvasChart(kind: "wall" | "cap", k: number): Chart & { canvas: 
       const dy = b[1] - a[1];
       const px = (w * k * Math.hypot(dx, dy)) / (g * Math.hypot(dx / g, dy) || 1);
       const last = runs[runs.length - 1];
-      if (last && (Math.abs(px - last[1]) < 0.08 * last[1] || !px)) last[0].lineTo(...to(...b));
+      if (last && (Math.abs(px - last[1]) < 0.4 || !px)) last[0].lineTo(...to(...b));
       else if (px) {
         const p = new Path2D();
         p.moveTo(...to(...a));
@@ -442,18 +442,7 @@ export class Brush {
   }
   /** The strip across the top of the visor (HelmetPaint.strip cuts it). */
   strip(p: Paint, edges?: Edges) {
-    this.area("0,26 -22,26 -34.5,24.9 -45.4,22.7 -53.6,20 -60,16.6 | -63,12.6 -61,8 -40,7 0,7", p, edges, "whole");
-  }
-  /** The visor's pivot: a machined disc where it meets the shell. */
-  pivot(t = -70, f = 1, rim = "#b9bec6", hub = "#24262b") {
-    const c: Pt = [t, f];
-    this.area(disc(c, 4.6), hub, [["#050506", 0.7]]);
-    this.area([disc(c, 3.5), disc(c, 2.2)], rim);
-    this.area(flat(c, [[-2, 0.45], [2, 0.45], [2, -0.45], [-2, -0.45]].map(([x, y]): Pt => [x * 0.8 - y * 0.8, x * 0.8 + y * 0.8])), rim);
-  }
-  /** The chin's two intakes. */
-  vents(f = -27, colour = "#030304", edge = "#5b606a") {
-    this.sweep(`-6,${f - 0.6} -11,${f} -17,${f + 0.6} -23,${f + 1.8}`, [1.6, 2.6, 2.4, 0.6], colour, [[edge, 0.5]]);
+    this.area("0,25.6 -22,25.6 -34.5,24.5 -45.2,22.4 -53.4,19.8 -60,16.4 | -63,12.6 -61,8 -40,7 0,7", p, edges, "whole");
   }
 }
 

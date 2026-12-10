@@ -735,20 +735,35 @@ html.path-3d .swagger__slot {
 .split__art {
   position: relative;
   width: min(22rem, 72vw);
-  aspect-ratio: 741 / 1000;
+  /* The frames (741 × 1000) are cut where the hero cuts them, at 922. */
+  aspect-ratio: 741 / 922;
   justify-self: center;
-  /* The frames end mid-chest: fade the last 12% out, never a hard cut. */
-  mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  clip-path: inset(0 -100vw -1px);
+}
+/* The line he stands behind, the width of the page. */
+.split__art::after {
+  content: "";
+  position: absolute;
+  inset: auto -100vw -1px;
+  height: 1px;
+  background: var(--line);
 }
 .split__head,
 .split__helmet {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 741 / 1000;
 }
-.split__head img,
-.split__helmet img {
+/* SLEEVES in lib/hero/helmetFit.ts, in % of this box. */
+.split__sleeves {
+  position: absolute;
+  left: -14.04%;
+  top: 77.66%;
+  width: 128.07%;
+  aspect-ratio: 949 / 284;
+}
+.split__art img {
   width: 100%;
   height: 100%;
 }
@@ -860,7 +875,13 @@ html.path-3d .swagger__slot {
 html.path-3d .dive__svg {
   visibility: hidden;
 }
-/* The 2D path's hold hint: the pointer finds the livery by itself in 3D. */
+/* The 2D path's hold hint, in the gap under the helmet. In 3D the pointer
+   finds the livery by itself. */
+.dive__hint {
+  top: 100%;
+  bottom: auto;
+  translate: -50% 0;
+}
 html.path-3d .dive__hint {
   display: none;
 }
@@ -875,10 +896,12 @@ html.path-3d .dive__hint {
 /* Once the visor dive starts the hotspots and chips fade out (DeepDive
    sets them inert too); scrolling back brings them in again. */
 .dive.is-live .dive__spots,
+.dive.is-live .dive__hint,
 .dive.is-live .dive__chips {
   transition: opacity var(--d-ui) var(--ease-out);
 }
 .dive[data-spots-off] .dive__spots,
+.dive[data-spots-off] .dive__hint,
 .dive[data-spots-off] .dive__chips {
   opacity: 0;
 }
@@ -1257,8 +1280,8 @@ html:not(.path-3d) .dive__helmet {
   opacity: 0;
   pointer-events: none;
 }
-/* The canvas draws the cockpit round the wheel. */
-html.path-3d .dive.is-live .dive__hud {
+/* The cockpit is behind it: the canvas, or the 2D path's stills. */
+.dive.is-live .dive__hud {
   background: none;
 }
 .dive.is-live[data-dived] .dive__hud {
@@ -1307,13 +1330,6 @@ html.path-3d .dive.is-live .dive__hud {
   display: grid;
   gap: var(--s-12);
   padding: var(--s-16) var(--gutter) var(--section-y);
-}
-/* The HUD is centred in its pinned screen, so the stage leaves graphite
-   under the figures as it scrolls away; the season starts inside that
-   foot (over the HUD's fade to the page colour) instead of after it. */
-.dive.is-live + .season {
-  position: relative;
-  margin-top: calc(-1 * var(--s-24));
 }
 .season__cockpit {
   width: 100%;

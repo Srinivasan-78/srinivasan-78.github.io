@@ -31,6 +31,7 @@ import {
   DataTexture,
   LinearFilter,
   LinearMipmapLinearFilter,
+  type Material,
   Mesh,
   RepeatWrapping,
   ShaderMaterial,
@@ -241,6 +242,13 @@ float egg(vec2 p, vec2 r) {
   p = abs(p) / r;
   return pow(p.x * p.x * p.x + p.y * p.y * p.y, 0.33333);
 }
+/* The glass: 1 at its edge. The visor's outline below, square-shouldered
+   with rounded corners where it meets the strip. */
+float lens(vec2 p) {
+  vec2 k = abs(vec2(p.x / 0.394, (p.y - ${f(VISOR_AIM)}) / ${f(((STRIP + 1) / 2) * V.ry)}));
+  k *= k * k;
+  return max(egg(p - vec2(0.0, ${f(V.y)}), vec2(${f(V.rx)}, ${f(V.ry)})), pow(k.x * k.x + k.y * k.y, 0.166667));
+}
 vec3 faceN(vec2 p) {
   return normalize(vec3(2.096 * p.x + 12.72 * p.x * p.x * p.x, 0.05 + 1.15 * (p.y - ${f(V.y)}), 1.0));
 }
@@ -300,16 +308,13 @@ ${GLASS}
 void main() {
   vec3 N = faceN(vP.xy);
   vec3 E = normalize(vE);
-  float r = egg(vP.xy - vec2(0.0, ${f(V.y)}), vec2(${f(V.rx)}, ${f(V.ry)}));
-  float top = (vP.y - ${f(V.y)}) / ${f(V.ry)} - ${f(STRIP)};
+  float r = lens(vP.xy);
   vec3 c = glass(vP, N, E, pit(mirror(reflect(-E, N))));
   float w = fwidth(r);
   /* The edge of the plate: a dark seam, and the light its bevel catches. */
   float lip = smoothstep(0.018 + w, 0.0, abs(r - 0.965)) * (0.35 + 0.65 * smoothstep(-0.4, 0.6, N.y - N.x * 0.5));
   c += vec3(0.30, 0.32, 0.35) * lip * 0.55;
   c = mix(c, vec3(0.012), smoothstep(0.975 - w, 0.985 + w, r));
-  float tw = fwidth(top);
-  c = mix(c, vec3(0.012), smoothstep(-0.035 - tw, -0.03, top));
   /* The tear-off: its film's edge, a post at each end, the pull tab. */
   vec2 t = vP.xy - vec2(0.0, 0.448);
   float sheet = egg(t, vec2(0.362, 0.118));
@@ -469,8 +474,7 @@ void main() {
       c = mix(c, rubber, smoothstep(1.0 - gasket.y, 1.0 + gasket.y, gasket.x));
     }
     /* The glass over it all, clearing from the middle out. */
-    float r = t0 > 0.0 ? egg(P.xy - vec2(0.0, ${f(V.y)}), vec2(${f(V.rx)}, ${f(V.ry)})) : 0.0;
-    float top = t0 > 0.0 ? (P.y - ${f(V.y)}) / ${f(V.ry)} - ${f(STRIP)} : -1.0;
+    float r = t0 > 0.0 ? lens(P.xy) : 0.0;
     float open = smoothstep(0.0, 0.5, uClear * 1.5 - r);
     vec3 plateC = glass(P, N, E, world);
     c = mix(plateC, c + plateC * 0.10 * (1.0 - uClear), open);
@@ -480,7 +484,7 @@ void main() {
       c += exp(-at3 * at3) * vec3(0.55, 0.6, 0.66) * above * uClear / (1.0 + plate.y * 7.0);
     }
     float w = fwidth(r) + 0.001;
-    inside = t0 < 0.0 ? 0.0 : t0 > 0.0 ? (1.0 - smoothstep(0.985 - w, 0.985 + w, r)) * (1.0 - smoothstep(-0.035, -0.03, top)) : 1.0;
+    inside = t0 < 0.0 ? 0.0 : t0 > 0.0 ? 1.0 - smoothstep(0.975 - w, 0.975 + w, r) : 1.0;
     inside *= smoothstep(0.0, 0.12, uClear);
   }
 
@@ -564,9 +568,43 @@ void main() {
   c *= 1.0 - 0.45 * uRush * smoothstep(0.55, 1.5, rad);
   /* No banding in the dark, and no seam into the page below. */
   c += (texture2D(uNoise, gl_FragCoord.xy / 256.0).a - 0.5) / 160.0;
-  float foot = mix(1.0, smoothstep(-1.0, -0.72, vS.y), uPort);
+  float foot = mix(1.0, smoothstep(-1.0, -0.78, vS.y), uPort);
   gl_FragColor = vec4(c, inside * foot);
 }`;
+
+/** A painted helmet with the lights off: the livery a tenth as bright, the
+    pit's lights in its lacquer, and an edge of light from above and behind.
+    Wraps the material it is given; its shader is otherwise its own. */
+export function unlit<M extends Material>(material: M, uniforms: VisorUniforms): M {
+  const before = material.onBeforeCompile.bind(material);
+  const key = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${key()}-s78unlit`;
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    const { uNoise, uTravel, uRush, uFocus, uLamps } = uniforms;
+    Object.assign(shader.uniforms, { uNoise, uTravel, uRush, uFocus, uLamps });
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vDarkN;\nvarying vec3 vDarkE;")
+      .replace("#include <fog_vertex>", "#include <fog_vertex>\nvDarkN = normalMatrix * normal;\nvDarkE = -mvPosition.xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec3 vDarkN;\nvarying vec3 vDarkE;\n${PIT}`)
+      .replace(
+        "#include <dithering_fragment>",
+        `#include <dithering_fragment>
+        {
+          vec3 N = normalize(vDarkN);
+          vec3 E = normalize(vDarkE);
+          float rim = 1.0 - max(dot(N, E), 0.0);
+          float over = smoothstep(-0.35, 0.9, N.y);
+          vec3 dark = pow(gl_FragColor.rgb, vec3(0.8)) * 0.115;
+          dark += pit(mirror(reflect(-E, N))) * (0.05 + 0.5 * rim * rim * rim);
+          dark += vec3(0.30, 0.315, 0.34) * smoothstep(0.5, 1.0, rim) * (0.12 + 0.88 * over);
+          gl_FragColor.rgb = dark;
+        }`,
+      );
+  };
+  return material;
+}
 
 /* --------------------------------------------------------------- build */
 

@@ -7,13 +7,17 @@ import Odometer from "@/components/ui/Odometer";
 import { gsap, ScrollTrigger, setupGsap } from "@/lib/shell/gsap";
 import { HELMET_34 } from "@/lib/hero/helmet34";
 import { type DiveCamera, DIVE_LENGTH, diveCameraAt, onDiveCameraEdit } from "@/lib/hero/theatre";
+import { visorPort } from "@/lib/hero/visorPort";
 import { FIGURES, setVisor, SPOTS_OUT, visorPose } from "@/lib/hero/visorTrack";
 import { headFrame, helmetPose, hotspotScreen, onHotspots, touchHeadPose } from "@/lib/shell/head";
 import { dismissOverlay, forgetOverlay, openOverlay } from "@/lib/shell/overlay";
 import { getLenis } from "@/lib/shell/scroll";
 import { useHoldReveal } from "@/lib/shell/useHoldReveal";
+import { useShell } from "@/lib/shell/store";
 import { hiss } from "@/lib/shell/audio";
+import DivePort from "./DivePort";
 import "./hud.css";
+import "./dive.css";
 
 /* Section 6 (§10): the helmet deep dive, the peak of the page.
 
@@ -30,8 +34,8 @@ import "./hud.css";
    3D path: the canvas helmet follows #helmet-anchor (HeadRig, helmet
    mode); this component drives helmetPose and the visor's cues
    (lib/hero/visorTrack.ts), and moves the wheel, which the canvas draws
-   itself round. 2D path: the cel three-quarter view from
-   scripts/helmet-svg.ts, then the same beats in layers (DivePort).
+   itself round. 2D path: stills of the same helmet (scripts/
+   render-dive.ts), then the same beats in layers (DivePort).
    The camera moves come from the Theatre keyframes (lib/hero/theatre.ts).
 
    Without JavaScript the hotspot cards are native <details>, the HUD is a
@@ -50,9 +54,9 @@ type Props = {
 };
 
 /* 2D path: where each hotspot sits on the three-quarter view
-   (public/img/helmets/s78-34*.svg), in % of its box, in SKILL_DOMAINS
-   order; the places the 3D view shows them at rest, generated with the
-   view by scripts/helmet-svg.ts. The 3D path projects its anchors
+   in % of its box, in SKILL_DOMAINS order; the places the 3D view shows
+   them at rest (scripts/helmet-svg.ts; the stills that fill the box come
+   from scripts/render-dive.ts). The 3D path projects its anchors
    (lib/hero/hotspots.ts) instead. */
 const SPOTS = HELMET_34.spots;
 const SPOTS_PHONE = HELMET_34.spotsPhone;
@@ -65,34 +69,6 @@ function inTriangle(p: Pt, a: Pt, b: Pt, c: Pt) {
   const d2 = s(p, b, c);
   const d3 = s(p, c, a);
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
-}
-
-/* The dive's DOM layers, set from the visor's cues each scroll: transforms
-   and opacity only. The wheel rises into the camera and its display boots
-   behind a cover that lifts with the scan line. */
-function diveLayers(el: HTMLElement) {
-  const get = (s: string) => el.querySelector<HTMLElement>(s);
-  const hud = get(".dive__hud");
-  const wheel = get(".wheel");
-  const cover = get(".wheel__cover");
-  const scan = get(".wheel__scan");
-  const all = [hud, wheel, cover, scan];
-  return {
-    show() {
-      const { land, boot } = visorPose;
-      const away = 1 - land;
-      if (hud) hud.style.opacity = Math.min(1, land * 6).toFixed(3);
-      if (wheel) wheel.style.transform = `translate3d(0, ${(away * 46).toFixed(2)}svh, 0) scale(${(1 - 0.54 * away).toFixed(4)})`;
-      if (cover) cover.style.transform = `scaleY(${(1 - boot).toFixed(4)})`;
-      if (scan) {
-        scan.style.transform = `translate3d(0, ${(boot * 100).toFixed(2)}%, 0)`;
-        scan.style.opacity = boot > 0 && boot < 1 ? "1" : "0";
-      }
-    },
-    clear() {
-      for (const l of all) l?.removeAttribute("style");
-    },
-  };
 }
 
 export default function DeepDive({ domains, stats }: Props) {
@@ -110,6 +86,7 @@ export default function DeepDive({ domains, stats }: Props) {
   const live = useRef({ active: null as string | null, pinned: false, leave: null as Pt | null, timer: 0 });
 
   useHoldReveal(stage, svg, circle, hint, HELMET_34);
+  const flat = useShell((s) => s.path === "2d");
 
   useEffect(() => {
     live.current.active = active;
@@ -170,7 +147,7 @@ export default function DeepDive({ domains, stats }: Props) {
         if (next) el.dataset.odo = "rolled";
         else delete el.dataset.odo;
       };
-      const layers = diveLayers(el);
+      const port = visorPort(el);
       const camera = (c: DiveCamera) => {
         helmetPose.yaw = c.yaw;
         helmetPose.zoom = c.zoom;
@@ -184,14 +161,17 @@ export default function DeepDive({ domains, stats }: Props) {
         end: "bottom bottom",
         scrub: true,
         onUpdate: (self) => show(self.progress),
-        onRefresh: (self) => show(self.progress),
+        onRefresh: (self) => {
+          port.measure();
+          show(self.progress);
+        },
       });
       /* Scroll → sequence position, linear: the easing is in the camera's
          keyframes and the visor's cues. */
       function show(p: number) {
         visorPose.at = p;
         camera(diveCameraAt(p * DIVE_LENGTH));
-        layers.show();
+        port.show();
         if (p > SPOTS_OUT.off) toggleSpots(true);
         else if (p < SPOTS_OUT.on) toggleSpots(false);
         if (p > FIGURES.on) dive(true);
@@ -202,7 +182,7 @@ export default function DeepDive({ domains, stats }: Props) {
       return () => {
         onDiveCameraEdit(null);
         st.kill();
-        layers.clear();
+        port.clear();
         Object.assign(helmetPose, { yaw: 0, zoom: 1, lift: 0, reveal: true });
         setVisor(0, { pitch: 0, reach: 0 }, false);
         el.classList.remove("is-live");
@@ -575,10 +555,10 @@ export default function DeepDive({ domains, stats }: Props) {
                   <circle ref={circle} cx={HELMET_34.w / 2} cy={HELMET_34.h / 2} r="0" fill="url(#dive-soft)" />
                 </mask>
               </defs>
-              {/* The cel three-quarter view (scripts/helmet-svg.ts): a dark
-                  silhouette, and the livery inside the reveal circle. */}
-              <image href={HELMET_34.dark} width={HELMET_34.w} height={HELMET_34.h} />
-              <image href={HELMET_34.livery} width={HELMET_34.w} height={HELMET_34.h} mask="url(#dive-mask)" />
+              {/* The three-quarter view (scripts/render-dive.ts): the
+                  helmet in the dark, and the livery inside the circle. */}
+              <image href="/img/dive/rest.webp" width={HELMET_34.w} height={HELMET_34.h} />
+              {flat ? <image href="/img/dive/rest-lit.webp" width={HELMET_34.w} height={HELMET_34.h} mask="url(#dive-mask)" /> : null}
             </svg>
             <ul className="dive__spots" ref={spots} data-hinted={hinted || undefined}>
               {domains.map((domain, i) => (
@@ -595,10 +575,10 @@ export default function DeepDive({ domains, stats }: Props) {
                 </li>
               ))}
             </ul>
+            <p className="hero2d__hint dive__hint" ref={hint}>
+              Hold to see the helmet.
+            </p>
           </div>
-          <p className="hero2d__hint dive__hint" ref={hint}>
-            Hold to see the helmet.
-          </p>
           {/* Below 768 px the same seven also sit here as chips, so 48 px
               targets never overlap on a small helmet (§12). Each chip carries
               its dot's number (decorative: the name stays the domain), and
@@ -644,6 +624,7 @@ export default function DeepDive({ domains, stats }: Props) {
             ))}
           </div>
         </div>
+        <DivePort />
         <div className="dive__hud">
           <h3 className="sr-only">By the numbers</h3>
           {/* The onboard display (hud.css): a bezel round the four figures,

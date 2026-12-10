@@ -4,7 +4,10 @@ import { project } from "./pose";
 /* The project's details on the helmet: one callout per side, tied by a
    hairline to a point on the shell, shown while that side faces the
    viewer. The cheeks speak above the helmet, the front and rear below it,
-   so at most two show at once and none lies over the helmet. Text is HTML;
+   so at most two show at once and none lies over the helmet. Each is one
+   line: a list gives up whole entries until it fits, never half a word
+   (the summary is in the drawer; here the front names the project's
+   group, since its title is under the card). Text is HTML;
    only transforms and the wires' end points change per frame. Hidden from
    screen readers: the same facts are ordinary text beside it. */
 
@@ -16,6 +19,7 @@ const SIDES: Record<Side, { at: [number, number, number]; faces: number; top: bo
   rear: { at: [0, 0.36, -0.52], faces: Math.PI, top: false },
 };
 export const SIDE_NAMES: Record<Side, string> = { left: "Left side", right: "Right side", front: "Front", rear: "Rear" };
+const PAD = 8;
 const ON = 0.55;
 const OFF = 0.45;
 const SVG = "http://www.w3.org/2000/svg";
@@ -37,7 +41,7 @@ export class Callouts {
   readonly layer = el("h3d__calls");
   private svg = document.createElementNS(SVG, "svg");
   private hint = el("h3d__call h3d__call--bottom h3d__hint");
-  private parts: { side: Side; label: HTMLElement; line: SVGLineElement; dot: SVGCircleElement; w: number; h: number; on: boolean }[] = [];
+  private parts: { side: Side; label: HTMLElement; line: SVGLineElement; dot: SVGCircleElement; text: Text; items: string[]; w: number; h: number; on: boolean }[] = [];
   private size = { w: 0, h: 0 };
   private box: Box = { x: 0, y: 0, w: 0, h: 0 };
 
@@ -49,13 +53,14 @@ export class Callouts {
     this.layer.setAttribute("aria-hidden", "true");
     this.svg.setAttribute("class", "h3d__wires");
     this.layer.append(this.svg);
-    const add = (side: Side, key: string, text: string) => {
-      if (!text) return;
+    const add = (side: Side, key: string, items: string[]) => {
+      if (!items.length) return;
       const label = el(`h3d__call h3d__call--${SIDES[side].top ? "top" : "bottom"}`);
       label.dataset.side = side;
-      const b = document.createElement(side === "front" || (side === "rear" && opens) ? "b" : "i");
-      b.textContent = key;
-      label.append(b, text ? ` ${text}` : "");
+      const i = document.createElement("i");
+      i.textContent = key;
+      const text = document.createTextNode("");
+      label.append(...(key ? [i] : []), text);
       const line = document.createElementNS(SVG, "line");
       const dot = document.createElementNS(SVG, "circle");
       dot.setAttribute("r", "2.5");
@@ -64,13 +69,13 @@ export class Callouts {
       g.append(line, dot);
       this.svg.append(g);
       this.layer.append(label);
-      this.parts.push({ side, label, line, dot, w: 0, h: 0, on: false });
+      this.parts.push({ side, label, line, dot, text, items, w: 0, h: 0, on: false });
     };
-    add("left", "Stack", info.stack.slice(0, 5).join(", "));
-    add("right", "Status", info.status.join(", "));
-    add("front", info.title, info.teaser);
-    if (opens) add("rear", "Open project", "\u2192");
-    else add("rear", "Also", info.stack.slice(5, 9).join(", "));
+    add("left", "Stack ", info.stack.slice(0, 5));
+    add("right", "Status ", info.status);
+    add("front", "", [info.group]);
+    if (opens) add("rear", "", ["Open project \u2192"]);
+    else add("rear", "Also ", info.stack.slice(5, 9));
     this.layer.append(this.hint);
     plate.append(this.layer);
   }
@@ -80,6 +85,10 @@ export class Callouts {
     this.box = box;
     this.size = { w: this.plate.clientWidth, h: this.plate.clientHeight };
     for (const p of this.parts) {
+      for (let n = p.items.length; n > 0; n--) {
+        p.text.data = p.items.slice(0, n).join(", ");
+        if (p.label.offsetWidth <= this.size.w - 2 * PAD) break;
+      }
       p.w = p.label.offsetWidth;
       p.h = p.label.offsetHeight;
     }
@@ -93,7 +102,7 @@ export class Callouts {
   /** `show` false fades everything; `all` shows the given sides whatever
       faces the viewer (the still fallback). */
   place(yaw: number, pitch: number, show: boolean, all?: Side[]) {
-    const pad = 8;
+    const pad = PAD;
     for (const p of this.parts) {
       const side = SIDES[p.side];
       const f = Math.cos(yaw - side.faces);

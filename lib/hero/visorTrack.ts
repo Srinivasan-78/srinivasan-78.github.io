@@ -44,6 +44,8 @@ export function spline(points: Points) {
 
 /** Where the hotspots hand over to the dive (with a little hysteresis). */
 export const SPOTS_OUT = { off: 0.365, on: 0.35 } as const;
+/** All five start lights go out together here. */
+export const LIGHTS_OUT = 0.56;
 /** Where the display is far enough up for the figures to roll. */
 export const FIGURES = { on: 0.8, off: 0.6 } as const;
 

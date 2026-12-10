@@ -16,7 +16,7 @@ export default function HeadSpin({ children }: { children: ReactNode }) {
       kind: "head",
       info: () => {
         const slug = /\/render\/([\w-]+)\.\w+$/.exec(art.current?.querySelector("img")?.currentSrc ?? "")?.[1];
-        return slug ? { slug, title: "", teaser: "", stack: [], status: [] } : null;
+        return slug ? { slug, title: "", group: "", stack: [], status: [] } : null;
       },
     });
   }, []);

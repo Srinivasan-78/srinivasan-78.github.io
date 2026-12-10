@@ -10,6 +10,7 @@ import {
   RedFormat,
   type Texture,
 } from "three";
+import { MIDDLE } from "./helmetForm";
 import { CAP, type HelmetPaint, JOIN, WALL } from "./liveryKit";
 
 /* The helmet's cel look (PROMPT.md §13, "Helmet look"): one look for every
@@ -154,8 +155,6 @@ export function celOutline({
 export const HELMET_PAINT = {
   /** Visor centre and half-size, helmet units; exponent of its superellipse. */
   visor: { x: 0, y: 0.4975, rx: 0.4, ry: 0.21, power: 3 },
-  /** The shell's middle: directions from here place the paint. */
-  middle: [0, 0.5, -0.03],
 } as const;
 
 /** A painted livery: its two charts and the shader's share of it. */
@@ -187,8 +186,8 @@ function glossMap() {
     x.fillStyle = green;
     x.fill("evenodd");
   };
-  crescent(0.16, 0.3, 0.98, "#004e00");
-  crescent(0.22, 0.46, 1.0, "#003600");
+  crescent(0.16, 0.3, 0.98, "#005800");
+  crescent(0.22, 0.46, 1.0, "#003c00");
   x.globalCompositeOperation = "lighter";
   /* Highlights: crescents that run to a point at both ends. */
   const A = Math.PI / 180;
@@ -201,8 +200,8 @@ function glossMap() {
     x.fillStyle = "#f00";
     x.fill();
   };
-  crest(0.85, 0.08, 30, 66);
-  crest(0.95, 0.035, 24, 82);
+  crest(0.88, 0.07, 46, 74);
+  crest(0.965, 0.03, 22, 70);
   /* The light along the far edge. */
   x.beginPath();
   x.arc(0, 0, 1, 112 * A, 248 * A);
@@ -220,9 +219,15 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
   const look = { ...livery.paint, ...paint };
   const m: HelmetMaterial = new MeshBasicMaterial({ toneMapped: false });
   m.customProgramCacheKey = () => "s78-helmet";
-  const P = HELMET_PAINT;
-  const V = P.visor;
+  const V = HELMET_PAINT.visor;
   const f = (n: number) => n.toFixed(4);
+  /* In order: the livery (longitude and latitude from the middle; `u` has
+     two phases of the same wrap and takes the one with no jump here); the
+     rubber round the bottom edge and the closed neck; the gloss (shade from
+     the shell's own form, highlights from the plain egg inside it, so they
+     stay whole); then the visor below its strip, with a dark seam. The
+     glass reflects the view, so its horizon and glints slide over it as
+     the helmet turns. */
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       uWall: { value: livery.wall },
@@ -242,7 +247,7 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
         `#include <project_vertex>
         vHelm = position;
         vForm = normalMatrix * normal;
-        vEgg = normalMatrix * normalize((position - vec3(0.0, 0.5, -0.03)) / vec3(0.19, 0.25, 0.3));
+        vEgg = normalMatrix * normalize(position - vec3(${MIDDLE.map(f).join(", ")}));
         vEye = -mvPosition.xyz;`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -267,24 +272,17 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
       .replace(
         "#include <map_fragment>",
         `{
-          /* The livery: longitude and latitude seen from the middle. */
-          vec3 d = normalize(vHelm - vec3(${P.middle.map(f).join(", ")}));
+          vec3 d = normalize(vHelm - vec3(${MIDDLE.map(f).join(", ")}));
           float lat = degrees(asin(clamp(d.y, -1.0, 1.0)));
           float turn = atan(d.x, d.z) / 6.2831853;
-          /* Two phases of the same wrap: take the one with no jump here. */
           float other = fract(turn) - 0.5;
           float u = fwidth(turn) <= fwidth(other) + 1e-4 ? turn + 0.5 : other + 1.0;
           vec3 wall = texture2D(uWall, vec2(u, (lat - ${f(WALL.bottom)}) / ${f(WALL.top - WALL.bottom)})).rgb;
           vec2 flat2 = d.xz / max(length(d.xz), 1e-4) * (90.0 - lat) / ${f(2 * CAP)};
           vec3 col = mix(wall, texture2D(uCap, vec2(0.5 + flat2.x, 0.5 - flat2.y)).rgb, smoothstep(${f(JOIN - 0.4)}, ${f(JOIN + 0.4)}, lat));
-
-          /* The rubber round the bottom edge, and the closed neck. */
           float hem = vHelm.y - 0.21 * (0.45 - vHelm.z);
           float shell = s78edge(hem - 0.034);
           col = mix(uTrim, col, shell);
-
-          /* The gloss: shade from the shell's form, highlights from the
-             plain egg inside it, so they stay whole over the vents. */
           vec3 eye = normalize(vEye);
           vec3 form = normalize(vForm);
           vec3 N = normalize(mix(form, normalize(vEgg), 0.3));
@@ -297,20 +295,16 @@ export function celHelmet(livery: HelmetLivery, paint: Partial<HelmetPaint> = {}
           float rim = 1.0 - clamp(dot(eye, N), 0.0, 1.0);
           col *= g.g * 2.0;
           col += shell * uFlip * uSheen * (smoothstep(0.25, 1.0, rim) * 0.5 + g.b * 0.5) * (1.0 - bright) * mix(0.35, 1.0, smoothstep(0.0, 0.12, bright));
-
-          /* The visor: the opening below the strip, with a dark seam. */
           vec2 q = vec2((vHelm.x - ${f(V.x)}) / ${f(V.rx)}, (vHelm.y - ${f(V.y)}) / ${f(V.ry)});
           float r = pow(pow(abs(q.x), ${f(V.power)}) + pow(abs(q.y), ${f(V.power)}), ${f(1 / V.power)});
           float front = smoothstep(0.0, 0.1, vHelm.z);
           float inside = s78edge(1.0 - r) * front;
           float strip = s78edge(q.y - uStrip);
-          col = mix(col, vec3(1.0), s78edge(g.r - 0.5) * 0.86 * (1.0 - inside));
+          col = mix(col, vec3(1.0), smoothstep(0.3, 0.7, g.r) * 0.86 * (1.0 - inside));
           float seam = s78edge(0.022 - abs(r - 1.0)) * front;
-          /* It reflects the view, so its horizon and glints slide over it
-             as the helmet turns. */
           vec2 sky = vec2(dot(gx, H), dot(gy, H));
-          vec3 glass = mix(uVisor, uVisor2, 0.16 * smoothstep(0.35, -0.75, sky.y));
-          glass = mix(glass, uVisor2, 0.26 * s78edge(-0.02 - 0.22 * sky.x * sky.x - sky.y) * smoothstep(-0.85, 0.0, sky.y));
+          vec3 glass = mix(uVisor, uVisor2, 0.1 * smoothstep(0.35, -0.75, sky.y));
+          glass = mix(glass, uVisor2, 0.2 * s78edge(-0.02 - 0.22 * sky.x * sky.x - sky.y) * smoothstep(-0.85, 0.0, sky.y));
           glass += uVisor2 * smoothstep(0.62, 1.0, length(sky)) * 0.35;
           float slash = sky.x - sky.y * 0.55;
           glass += vec3(0.75, 0.88, 1.0) * (s78edge(0.085 - abs(slash + 0.36)) + s78edge(0.018 - abs(slash + 0.21))) * (0.08 + 0.16 * smoothstep(-0.5, 0.5, sky.y));

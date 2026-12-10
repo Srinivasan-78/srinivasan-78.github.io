@@ -699,10 +699,11 @@ html.js.is-loading .loader {
   /* The portrait. --fig is how tall its frame (1,000 px, lib/hero/
      headFrames.ts) stands on screen; hair to chin is 0.615 of that, so at
      75svh the head is 46% of the screen. --fig-foot hangs the frame off
-     the bottom edge: the cut falls between the suit's two rows of
-     lettering, below the shoulders. Phones: what the bill above leaves. */
+     the bottom edge (HERO_SHOWN in components/gl/HeadRig.tsx): the cut
+     falls between the suit's two rows of lettering, below the shoulders.
+     Phones: what the bill above leaves. */
   --fig: min(75svh, 96vw);
-  --fig-foot: calc(var(--fig) * -0.07);
+  --fig-foot: calc(var(--fig) * -0.078);
 }
 @media (max-width: 767px) {
   .hero {
@@ -900,12 +901,14 @@ html.js.is-loading .loader {
   overflow: visible;
 }
 /* Shown only with JavaScript (the hold needs it) and until the first hold
-   (useHoldReveal sets data-seen). It sits on the chest, under the face. */
+   (useHoldReveal sets data-seen). It sits on the collar's patch, under the
+   chin (0.22 of the frame up), so no lettering shows round it. */
 .hero2d__hint {
   position: absolute;
   left: 50%;
-  bottom: max(var(--s-4), env(safe-area-inset-bottom));
-  translate: -50% 0;
+  bottom: calc(var(--fig-foot) + var(--fig) * 0.22);
+  translate: -50% 50%;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);

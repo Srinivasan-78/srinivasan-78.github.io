@@ -33,6 +33,15 @@
     0 var(--s-6) var(--s-16) rgb(var(--shadow) / 0.6);
   font-variant-numeric: tabular-nums;
 }
+/* Where no canvas draws the wheel round it: a frame of its own. */
+html:not(.path-3d) .wheel,
+.dive:not(.is-live) .wheel {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 var(--s-2) var(--graphite-raised),
+    0 0 0 calc(var(--s-2) + 1px) rgb(245 245 244 / 0.22),
+    0 var(--s-6) var(--s-16) rgb(var(--shadow) / 0.6);
+}
 /* The boot: a cover in the display's own black, lifted by the scan line. */
 .wheel__boot {
   position: absolute;
@@ -191,6 +200,11 @@
    the halo are above it. Higher specificity than the home.css rule. */
 section.dive.is-live .dive__hud {
   padding-block: calc(var(--nav-h) + 13svh) var(--s-12);
+}
+@media (max-width: 767px) {
+  section.dive.is-live .dive__hud {
+    padding-top: calc(var(--nav-h) + 20svh);
+  }
 }
 
 /* --- Scroll-linked lighting --- */

@@ -1,4 +1,4 @@
-import { HOME_LIVERY } from "./liveryHome";
+import { ARTS } from "./liveryArt";
 import { paintLivery } from "./liveryPaint";
 
 /* RUNTIME API: paint the 3D helmet in a project's livery.
@@ -30,7 +30,10 @@ import { paintLivery } from "./liveryPaint";
    Turning: the model is 1 unit tall, origin at the chin bottom, the visor
    facing +Z. rotation.y = 1.4 rad is the pose of the still renders
    (public/img/helmets/render/<slug>), so start the turn there and the
-   still and the live helmet line up. */
+   still and the live helmet line up.
+
+   The art is lib/hero/liveryArt.ts (one entry per slug; a slug with none
+   throws, so a new project needs one), painted by lib/hero/liveryKit.ts. */
 
 /** Pixels per degree on a project's charts: 2048 px round the helmet. */
 const DETAIL = 2048 / 360;
@@ -38,8 +41,9 @@ const DETAIL = 2048 / 360;
 /** Everything needed to paint the 3D helmet for one project (see the top of
     this file). Takes the slug. */
 export async function projectLivery(slug: string, detail = DETAIL) {
-  void slug;
-  const livery = await paintLivery(HOME_LIVERY, detail);
+  const art = ARTS[slug];
+  if (!art) throw new Error(`no livery for ${slug}: add one to lib/hero/liveryArt.ts`);
+  const livery = await paintLivery(art, detail);
   return {
     livery,
     paint: livery.paint,

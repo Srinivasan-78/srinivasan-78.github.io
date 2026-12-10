@@ -15,7 +15,7 @@ import { celHelmet, celOutline, INK, outlineUniform, toonRamp } from "@/lib/hero
 import { HEAD_PLANE, HELMET_FIT } from "@/lib/hero/helmetFit";
 import { loadHelmet } from "@/lib/hero/helmetModel";
 import { projectLivery } from "@/lib/hero/liveryTexture";
-import { POSE, RIG_SCALE, RIG_Y } from "./pose";
+import { BLEED, POSE, RIG_SCALE, RIG_Y } from "./pose";
 
 /* The three.js half of the helmet viewer: one WebGL context for every
    helmet on the page, off the DOM. Each live helmet has its own small 2D
@@ -62,6 +62,8 @@ export async function createEngine(onLost: () => void): Promise<Engine> {
 
   const camera = new PerspectiveCamera(POSE.fov, POSE.aspect, 0.1, 50);
   camera.position.set(0, 0, POSE.z);
+  /* The first two set the aspect. */
+  camera.setViewOffset(POSE.aspect, 1, -BLEED * POSE.aspect, -BLEED, (1 + 2 * BLEED) * POSE.aspect, 1 + 2 * BLEED);
   const scene = new Scene();
   scene.add(new AmbientLight(0xffffff, 0.55));
   const key = new DirectionalLight(0xffffff, 2.4);

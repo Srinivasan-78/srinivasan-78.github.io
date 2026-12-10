@@ -28,6 +28,9 @@ import {
 import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
 import { loadHelmet } from "@/lib/hero/helmetModel";
+import type { Art } from "@/lib/hero/liveryKit";
+import { paintLivery } from "@/lib/hero/liveryPaint";
+import { HOME_LIVERY } from "@/lib/hero/liveryHome";
 import { projectLivery } from "@/lib/hero/liveryTexture";
 
 export type Shot = {
@@ -48,8 +51,12 @@ export type Shot = {
       instead of the home one. */
   project?: { slug: string };
   /** "dive": the deep dive's dark silhouette (celDive), as HeadRig draws
-      it outside the reveal circle, for checking that look. */
-  look?: "cel" | "dive";
+      it outside the reveal circle, for checking that look. "parts": the
+      shell green, the visor blue and the highlights white, for tracing
+      (scripts/helmet-svg.ts). */
+  look?: "cel" | "dive" | "parts";
+  /** "parts" only: where the visor's strip starts (1 is no strip). */
+  strip?: number;
   /** A solid background instead of transparent (the page tone). */
   background?: string;
 };
@@ -68,11 +75,22 @@ function dress(model: Object3D, material: Material) {
   return copy;
 }
 
+/** Pixels per degree: a still is painted finer than a live helmet. */
+const DETAIL = 4096 / 360;
+
+const parts = (strip: number): Art => ({
+  paint: { visor: ["#0000ff", "#0000ff"], flip: "#000000", trim: "#00ff00", strip },
+  draw: (b) => b.base("#00ff00"),
+});
+
 window.renderHelmet = async (shot) => {
-  const asset = await loadHelmet();
-  const { model } = asset;
-  const own = shot.project ? await projectLivery(shot.project.slug, 4096 / 360) : null;
-  const livery = own?.livery ?? asset.livery;
+  const { model } = await loadHelmet();
+  const livery =
+    shot.look === "parts"
+      ? await paintLivery(parts(shot.strip ?? 1), 1)
+      : shot.project
+        ? (await projectLivery(shot.project.slug, DETAIL)).livery
+        : await paintLivery(HOME_LIVERY, DETAIL);
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -101,7 +119,7 @@ window.renderHelmet = async (shot) => {
   helmet.position.set(...HELMET_FIT.position);
   helmet.rotation.set(...HELMET_FIT.rotation);
   helmet.scale.set(...HELMET_FIT.scale);
-  const paint = celHelmet(livery, own?.paint);
+  const paint = celHelmet(livery);
   if (shot.look === "dive") {
     /* The deep dive's resting look, drawn as HeadRig draws it outside the
        reveal circle. */
@@ -136,7 +154,8 @@ window.renderHelmet = async (shot) => {
 
   gl.render(scene, camera);
   const url = canvas.toDataURL("image/png");
-  own?.dispose();
+  livery.wall.dispose();
+  livery.cap.dispose();
   paint.dispose();
   gl.dispose();
   canvas.remove();

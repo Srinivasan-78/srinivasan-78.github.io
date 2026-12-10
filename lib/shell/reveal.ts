@@ -6,13 +6,13 @@
    React so pointer moves never re-render anything. */
 
 export const REVEAL = {
-  /** Radius in CSS px: 140 on the 3D path, 120 under a finger on the 2D path. */
+  /** Radius in CSS px: 140 on the 3D path, 150 under a finger on the 2D path. */
   radius3d: 140,
-  radius2d: 120,
+  radius2d: 150,
   /** On the hero head the 3D radius grows with the head: this fraction of
-      the head box's height, never under radius3d. A fixed 140 px on the
-      larger head showed a slice of visor over a slice of chin bar. */
-  radiusOfHead: 0.3,
+      the head box's height, never under radius3d. Wide enough that, held
+      over the face, the helmet covers his hair as a helmet would. */
+  radiusOfHead: 0.36,
   /** The circle's centre is pulled this far from the pointer towards the
       visor's eye line (0.39 down the head box), so a pointer resting on the
       chin still opens the visor and the shell's curve above it. */

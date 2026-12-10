@@ -6,6 +6,10 @@ import { HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
    three.js here. */
 export const POSE = { yaw: 1.4, aspect: 800 / 680, fov: 30, z: 10 } as const;
 
+/** The live canvas is larger than the still's box by this much on every
+    side: turned to the front, the chin comes nearer and dips below it. */
+export const BLEED = 0.07;
+
 const TAN = Math.tan((POSE.fov * Math.PI) / 360);
 /** World units per pivot unit, and the rig's height: entry.ts's placement. */
 export const RIG_SCALE = (2 * POSE.z * TAN) / HELMET_FRAME.height;

@@ -25,7 +25,7 @@ const PAGE: Ink[] = [{ d: "M-36-50H14L38-24V50H-36ZM-18-4H20V6H-18ZM-18 18H20V28
 const CLOUD: Ink[] = [{ d: "M-30 34a28 28 0 0 1-2-56a36 36 0 0 1 68 2a27 27 0 0 1-2 54Z", fill: WHITE }];
 
 export const HOME_LIVERY: Art = {
-  paint: { visor: ["#05070b", "#3f9fe6"], flip: "#2f86d8", sheen: 1, strip: 0.45 },
+  paint: { visor: ["#05070b", "#24639a"], flip: "#2f86d8", sheen: 1, strip: 0.45 },
   draw(b) {
     b.base({ v: [[-50, "#04070e"], [-18, "#0a1830"], [30, "#12294f"], [90, "#0d1f40"]] });
     b.area(rays([0, 4], 30, 160, 26, 0.5, 3), "rgb(60 130 210 / 0.1)", [], "near");
@@ -52,17 +52,17 @@ export const HOME_LIVERY: Art = {
     /* The sponsors. */
     const mona: Partial<TextStyle> = { face: "M", weight: 750 };
     b.text("repo2graph", 0, -31, 5, WHITE, { ...mona, icon: GRAPH });
-    b.text("tokenmiser", -26, -42, 3, WHITE, { ...mona, icon: TOKEN, side: "near", turn: 4 });
-    b.text("doc2md", -25, -42, 3.6, WHITE, { ...mona, side: "far", turn: 4 });
+    b.text("tokenmiser", -26, -41.8, 3.3, WHITE, { ...mona, icon: TOKEN, side: "near", turn: 4 });
+    b.text("doc2md", -25, -41.8, 3.8, WHITE, { ...mona, side: "far", turn: 4 });
     b.text("Cairn", -31, 34.5, 4.2, WHITE, { ...mona, icon: STONES, turn: -8, side: "near" });
-    b.text("PENNYWRIGHT", -31, 33.5, 2.9, WHITE, { icon: COIN, turn: -8, side: "far", track: 0.04 });
+    b.text("multi*AI*", -29.5, 34.2, 4, WHITE, { ...mona, alt: SKY, turn: -8, side: "far" });
     b.text("Pi Image Tools", -78, -36, 3.2, NAVY, { ...mona, weight: 800, plate: [WHITE, 34, 34, 26] });
     b.text("SELF-HEALING", -114, -32, 2.6, WHITE, { icon: LOOP, track: 0.04 });
-    b.text("authormark", -150, 5, 3.2, WHITE, { ...mona, icon: EYE });
-    b.text("PDF TOOLS", -150, -3, 3.2, WHITE, { icon: PAGE });
-    b.text("multi-cloud", -150, -11, 3.2, WHITE, { ...mona, weight: 600, icon: CLOUD });
-    b.text("multi*AI*", -150, -19, 3.4, WHITE, { ...mona, alt: SKY });
-    b.text("SRINIVASAN", 180, -23.5, 3.2, WHITE, { track: 0.06 });
-    b.text("srinidevops.com", 180, -28.5, 2, SKY, { face: "M", weight: 600 });
+    b.text("authormark", -144, 4, 3.2, WHITE, { ...mona, icon: EYE });
+    b.text("PDF TOOLS", -144, -4, 3.2, WHITE, { icon: PAGE });
+    b.text("multi-cloud", -144, -12, 3.2, WHITE, { ...mona, weight: 600, icon: CLOUD });
+    b.text("PENNYWRIGHT", -144, -20, 2.9, WHITE, { icon: COIN });
+    b.text("SRINIVASAN", 180, -21.5, 3.2, WHITE, { track: 0.06 });
+    b.text("srinidevops.com", 180, -26.8, 2.3, SKY, { face: "M", weight: 650 });
   },
 };

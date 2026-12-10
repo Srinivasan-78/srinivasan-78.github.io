@@ -2,7 +2,8 @@
 
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D } from "three";
 import { fetchWithProgress } from "@/lib/shell/assets";
-import { HELMET_PAINT, type HelmetLivery } from "./celMaterial";
+import type { HelmetLivery } from "./celMaterial";
+import { ease, formOf, stitch } from "./helmetForm";
 import { HOME_LIVERY } from "./liveryHome";
 import { paintLivery } from "./liveryPaint";
 
@@ -121,105 +122,17 @@ function readGlb(buffer: ArrayBuffer, MeshoptDecoder: Awaited<ReturnType<typeof 
   return group;
 }
 
-/* The model is a scan of a real helmet: its surface carries the scan's
-   grain, the ghost of that helmet's lettering, and stepped vents that broke
-   the paint's edges and the gloss into flecks. So the shell is eased onto
-   its own smooth form: how far the surface sits from the middle, in every
-   direction, averaged over a few degrees. The same field gives both meshes
-   their positions and normals, so they stay one skin. The bottom edge is
-   left as it was, and the fit over the head does not change. */
-const FIELD = { cell: 2, t: 180, f: 90, blur: 4 } as const;
-const RAD = Math.PI / 180;
-
-function ease(group: Group) {
-  const { cell, t: T, f: F, blur } = FIELD;
-  const [cx, cy, cz] = HELMET_PAINT.middle;
-  let sum = new Float32Array(T * F);
-  let count = new Float32Array(T * F);
+/* The scan's lumps eased out, and the visor stitched in (helmetForm.ts).
+   The file's order: the shell, then the visor. */
+function smooth(group: Group) {
   const meshes = group.children as Mesh<BufferGeometry>[];
-  for (const { geometry } of meshes) {
-    const p = geometry.getAttribute("position").array;
-    for (let i = 0; i < p.length; i += 3) {
-      const [x, y, z] = [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz];
-      const r = Math.hypot(x, y, z);
-      const a = Math.min(T - 1, Math.floor((Math.atan2(x, z) / RAD + 180) / cell));
-      const b = Math.min(F - 1, Math.floor((Math.asin(y / r) / RAD + 90) / cell));
-      sum[b * T + a] += r;
-      count[b * T + a] += 1;
-    }
-  }
-  /* A box blur, three times over (nearly a Gaussian), as wide in degrees
-     of arc at the crown as at the middle. Both the radii and their counts
-     are blurred, so an empty cell takes its neighbours' mean. */
-  const pass = (src: Float32Array) => {
-    const mid = new Float32Array(T * F);
-    const out = new Float32Array(T * F);
-    for (let b = 0; b < F; b++) {
-      const w = Math.min(T / 2 - 1, Math.round(blur / cell / Math.max(0.03, Math.cos((b * cell + cell / 2 - 90) * RAD))));
-      let s = 0;
-      for (let k = -w; k <= w; k++) s += src[b * T + ((k + T) % T)];
-      for (let a = 0; a < T; a++) {
-        mid[b * T + a] = s / (2 * w + 1);
-        s += src[b * T + ((a + w + 1) % T)] - src[b * T + ((a - w + T) % T)];
-      }
-    }
-    const h = Math.round(blur / cell);
-    for (let b = 0; b < F; b++)
-      for (let a = 0; a < T; a++) {
-        let s = 0;
-        for (let k = -h; k <= h; k++) s += mid[Math.max(0, Math.min(F - 1, b + k)) * T + a];
-        out[b * T + a] = s / (2 * h + 1);
-      }
-    return out;
-  };
-  for (let n = 0; n < 3; n++) [sum, count] = [pass(sum), pass(count)];
-  const field = sum.map((v, i) => v / (count[i] || 1));
-  /* The field in the direction (x, y, z), between cells. */
-  const reach = (x: number, y: number, z: number) => {
-    const l = Math.hypot(x, y, z);
-    const a = (Math.atan2(x, z) / RAD + 180) / cell - 0.5;
-    const b = Math.max(0, Math.min(F - 1.001, (Math.asin(y / l) / RAD + 90) / cell - 0.5));
-    const a0 = Math.floor(a);
-    const b0 = Math.floor(b);
-    const at = (q: number, w: number) => field[w * T + ((q + T) % T)];
-    const [u, v] = [a - a0, b - b0];
-    return (at(a0, b0) * (1 - u) + at(a0 + 1, b0) * u) * (1 - v) + (at(a0, b0 + 1) * (1 - u) + at(a0 + 1, b0 + 1) * u) * v;
-  };
-  const E = 0.06;
-  for (const { geometry } of meshes) {
-    const p = geometry.getAttribute("position").array as Float32Array;
-    const n = geometry.getAttribute("normal").array as Float32Array;
-    for (let i = 0; i < p.length; i += 3) {
-      let [x, y, z] = [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz];
-      const l = Math.hypot(x, y, z);
-      /* 0 at the rubber round the bottom edge, 1 above it. */
-      const hem = (p[i + 1] - 0.21 * (0.45 - p[i + 2]) - 0.02) / 0.1;
-      const w = Math.max(0, Math.min(1, hem));
-      if (!w) continue;
-      x /= l;
-      y /= l;
-      z /= l;
-      /* Two directions across the surface, and the field a step along each. */
-      const q = Math.hypot(x, z) || 1;
-      const [ax, az] = [z / q, -x / q];
-      const [bx, by, bz] = [y * az, z * ax - x * az, -y * ax];
-      const spot = (s: number, t: number) => {
-        const d = [x + ax * s + bx * t, y + by * t, z + az * s + bz * t];
-        const r = reach(d[0], d[1], d[2]) / Math.hypot(d[0], d[1], d[2]);
-        return [d[0] * r, d[1] * r, d[2] * r];
-      };
-      const [e, g, c, d] = [spot(E, 0), spot(-E, 0), spot(0, E), spot(0, -E)];
-      const s = [e[0] - g[0], e[1] - g[1], e[2] - g[2]];
-      const t = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
-      const m = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
-      const k = (Math.sign(m[0] * x + m[1] * y + m[2] * z) * w) / Math.hypot(m[0], m[1], m[2]);
-      for (let o = 0; o < 3; o++) n[i + o] = n[i + o] * (1 - w) + m[o] * k;
-      const r = l + (reach(x, y, z) - l) * w;
-      p[i] = cx + x * r;
-      p[i + 1] = cy + y * r;
-      p[i + 2] = cz + z * r;
-    }
-    geometry.computeBoundingSphere();
+  const get = (m: Mesh<BufferGeometry>, name: string) => m.geometry.getAttribute(name).array as Float32Array;
+  const places = meshes.map((m) => get(m, "position"));
+  const reach = formOf(places);
+  stitch(places[0], places[1]);
+  for (const m of meshes) {
+    ease(get(m, "position"), get(m, "normal"), reach);
+    m.geometry.computeBoundingSphere();
   }
 }
 
@@ -231,7 +144,7 @@ export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsse
       meshopt(),
     ]);
     const model = readGlb(buffer, decoder);
-    ease(model);
+    smooth(model);
     return { model, livery };
   })();
   asset.catch(() => {
