@@ -26,7 +26,7 @@ import { useModal } from "@/lib/shell/useModal";
    - The helmet flies from the card to the drawer header on an arc.
    - Year filter: GSAP Flip glides what stays and fades what leaves. It
      shows only when the projects span two or more real years (a
-     TODO(srini) placeholder year doesn't count): one year is a dead control.
+     project with no year doesn't count): one year is a dead control.
    - phoneLimit: on a phone (≤ 600 px) only the first n cards show; the
      page's "See the full garage" link follows. Wider screens show all.
 
@@ -38,7 +38,7 @@ export type WallProject = {
   group: string;
   teaser: string;
   overview: string;
-  year: number | string;
+  year: number | null;
   private: boolean;
   stack: string[];
   demo?: { href: string; label: string };
@@ -416,7 +416,7 @@ export default function LiveryWall({
                 <span className="lcard__title" title={p.title}>
                   {p.title}
                 </span>
-                <span className="lcard__year">{p.year}</span>
+                {p.year ? <span className="lcard__year">{p.year}</span> : null}
                 {p.private ? <span className="badge">Private repository</span> : null}
               </span>
             </button>
@@ -472,7 +472,7 @@ export default function LiveryWall({
                       {project.title}
                     </h3>
                     <p className="meta">
-                      {project.group} · {project.year}
+                      {[project.group, project.year].filter(Boolean).join(" · ")}
                     </p>
                     <p className="drawer__teaser">{project.teaser}</p>
                     {project.private ? (

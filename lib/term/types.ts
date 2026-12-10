@@ -2,7 +2,7 @@
    content modules by lib/term/gen.ts. */
 export type TermProject = {
   slug: string;
-  /** null while the year is a TODO(srini) in lib/projects.ts. */
+  /** null when lib/projects.ts leaves the year out (private work). */
   year: number | null;
   status: string;
   private: boolean;

@@ -1,4 +1,3 @@
-import type { TodoSrini } from "./todo";
 import { upstreamState, type UpstreamState } from "./github";
 
 export type ProjectLink = { url: string; label: string };
@@ -39,7 +38,8 @@ export type Project = {
      year from data/github.json; for a project inside a monorepo, the year
      of its folder's first commit). Private repos: the year Srinivasan
      gives, until then a TODO. */
-  year: number | TodoSrini;
+  /* null: Srinivasan leaves it out on purpose (private work). */
+  year: number | null;
   /* The /garage section this project is listed under. */
   group: ProjectGroup;
   /* Deterministic livery: `seed` feeds the generator, `palette` indexes
@@ -315,7 +315,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "multi-ai-toolkit",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "AI tooling",
     livery: livery("multi-ai-toolkit"),
     featuredOrder: 13,
@@ -718,7 +718,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "zim-assistant",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Homelab & offline AI",
     livery: livery("zim-assistant"),
     title: "Offline RAG Knowledge Assistant",
@@ -762,7 +762,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "simple-actions",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Infra & DevOps tools",
     livery: livery("simple-actions"),
     title: "GitHub Actions Snippets",
@@ -861,7 +861,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "wix-installer-template",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Infra & DevOps tools",
     livery: livery("wix-installer-template"),
     title: "WiX Installer Template",
@@ -1013,7 +1013,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "pi-image-tools",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Hardware & imaging",
     livery: livery("pi-image-tools"),
     title: "Pi Image Tools (Unified Monorepo)",
@@ -1061,7 +1061,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "matter-test-harness-image-builder",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Hardware & imaging",
     livery: livery("matter-test-harness-image-builder"),
     title: "Matter Test Harness Image Builder",
@@ -1103,7 +1103,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "imgautomation",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Hardware & imaging",
     livery: livery("imgautomation"),
     title: "Pi Image Build Automation",
@@ -1141,7 +1141,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "azure-pipeline-trigger",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Infra & DevOps tools",
     livery: livery("azure-pipeline-trigger"),
     featuredOrder: 14,
@@ -1194,7 +1194,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "pi-image-shrink",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Hardware & imaging",
     livery: livery("pi-image-shrink"),
     title: "Pi Image Shrink",
@@ -1238,7 +1238,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "local-photo-browser",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Homelab & offline AI",
     livery: livery("local-photo-browser"),
     title: "Local Photo Browser",
@@ -1291,7 +1291,7 @@ export const PROJECTS: Project[] = [
   {
     slug: "speedtestdd",
     private: true,
-    year: "TODO(srini): year",
+    year: null,
     group: "Hardware & imaging",
     livery: livery("speedtestdd"),
     title: "dd Block-Size Benchmark",

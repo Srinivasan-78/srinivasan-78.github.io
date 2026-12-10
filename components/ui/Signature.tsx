@@ -13,7 +13,6 @@ export default function Signature({ variant = "srinivasan", draw = false }: { va
       role="img"
       aria-label={`Signature: ${text}`}
       data-draw={draw ? "" : undefined}
-      data-placeholder="signature"
     >
       <path d={signaturePath(text).d} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

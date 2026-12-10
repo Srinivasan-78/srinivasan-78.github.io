@@ -4,7 +4,8 @@ export type Cert = {
   year: string;
   cat: string[];
   skills: string[];
-  url: string;
+  /** Absent when the issuer's verify page is gone (a 404). */
+  url?: string;
 };
 
 const B = "https://www.linkedin.com/learning/certificates/";
@@ -30,7 +31,7 @@ export const CERTS: Cert[] = [
   { name: "Red Hat Certified Engineer (EX294) Cert Prep: 2 Using Ansible Playbooks", date: "Jun 2023", year: "2023", cat: ["automation", "systems"], skills: ["Red Hat Linux", "Ansible"], url: B + "944e99c390435a7f6957bb58ab08ac3042c7e94a3ab1a591d33f3ffe4b750090/" },
   { name: "Red Hat Certified Engineer (EX294) Cert Prep: 1 Foundations of Ansible", date: "Jun 2023", year: "2023", cat: ["automation", "systems"], skills: ["RHEL"], url: B + "55db7fdd0984a59925ea1257bb84f5cda619b64b902e64456c97ef1d62fab7e7/" },
   { name: "Learning Ansible", date: "Jun 2023", year: "2023", cat: ["automation"], skills: ["Ansible"], url: B + "af1f32d594ce681a9859af0a10c7d4bd16229b1b16e73a90d91bc5c03ded41ce/" },
-  { name: "Ansible Essential Training", date: "Jun 2023", year: "2023", cat: ["automation"], skills: ["Ansible"], url: B + "e89350b5f670eb29d43b026f67c3c8f640dd8a660e357d39fbf4b77e50318853/" },
+  { name: "Ansible Essential Training", date: "Jun 2023", year: "2023", cat: ["automation"], skills: ["Ansible"] },
   { name: "Introduction to Linux", date: "Sep 2021", year: "2021", cat: ["systems"], skills: [], url: B + "4dd4306f776532ceef3085d8fcd5b2e308f06d1215ba54a8cce7618847e50315/" },
   { name: "Learning Cloud Computing: Core Concepts", date: "Sep 2021", year: "2021", cat: ["cloud"], skills: [], url: B + "a4ef4897cae0f4e37095f9b6d0a4346ff43ceb1bd0785d8bfe173e0a32cc2048/" },
   { name: "Cloud Architecture: Core Concepts", date: "Aug 2021", year: "2021", cat: ["cloud"], skills: [], url: B + "8da2c0609372dcabc6c62fe9f21991dfbb731f88155665b93a08df1e0abf8a97/" },

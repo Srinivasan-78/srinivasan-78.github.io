@@ -86,11 +86,16 @@ that before starting new work, and tell me what differed from the laptop.
 Use placeholders for nothing on this machine: ask, then type in what I give
 you.
 
-- A1: the year for each of the 11 private projects.
-- A2: the date AITrading PR #15 was opened.
-- A3: a working verify link for "Ansible Essential Training" (the current
-  one returns 404).
-- A5: the "Last updated" dates for `/privacy/` and `/terms/`.
+- Two or three real incidents I have handled (what broke, why, the fix, the
+  lesson; no outcome figures, nothing confidential to my employer), for a
+  race-steward-style incident report on `/work/`.
+
+Already answered on 10 December 2026, do not ask again: private projects
+show no year; the AITrading round has no date; the dead Ansible certificate
+link is gone; the signature is the "Srinivasan" one; and the "Last updated"
+date on `/privacy/` and `/terms/` is the day the PR is merged (pin it in
+`LEGAL_PINNED`, `lib/data/profile.ts`, at merge).
+
 - Decision 1: the chart budget. Raise it to 190 KB (recommended), or
   rebuild the three charts as hand-made SVG.
 - Decision 2: red on phones. Keep the 2.5% allowance, or hold 2% and make
@@ -98,7 +103,7 @@ you.
 - The decisions B1 added ("Decisions for Srinivasan (from B1)"): the
   doc2md alt text, the vfactor screenshot (keep or crop), the social-card
   angle.
-- Approvals: the signature variant, the Livery Wall order, the `/season/`
+- Approvals: the Livery Wall order, the `/season/`
   rounds, the image captions, the hobby copy (A6).
 
 ## Step 3: the assets, in dependency order
@@ -152,8 +157,8 @@ Still to do here (B2):
    only after the first click, let me hear each one before it goes in, then
    set `SOUNDS` to true in `lib/shell/audio.ts`: the mute button comes
    back by itself. Restore the terminal's mute and unmute commands.
-4. **C10, C11**: the Hershey signature of the
-   variant I approve, the final track outlines and the 404 scene.
+4. **C11**: the animated 404 scene (Rive). The track outlines are done: each
+   Season round has its own real circuit.
 
 After every asset:
 

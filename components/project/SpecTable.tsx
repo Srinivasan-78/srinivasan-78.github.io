@@ -9,7 +9,7 @@ import { dateFormat } from "@/lib/dateFormat";
 /* The spec table: what a scrutineer would want on one sheet. Every value
    comes from lib/projects.ts or a build-time snapshot (data/github.json,
    data/readme-cmds.json). A value that is not known is left out, except
-   the year of a private project, which is the brief's visible TODO(srini).
+   the year of a private project, which Srinivasan leaves out on purpose.
    Repository dates and releases belong to the repository: when several
    projects share one, the row says so. */
 const DATE = dateFormat({ day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

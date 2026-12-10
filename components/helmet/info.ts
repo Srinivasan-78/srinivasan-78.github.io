@@ -23,7 +23,6 @@ export function helmetInfo(p: Pick<WallProject, "slug" | "title" | "group" | "st
     status: [
       p.private ? "Private repository" : "Public repository",
       ...(p.demo ? ["live demo"] : []),
-      /* A TODO(srini) year stays on the card's own line. */
       ...(typeof p.year === "number" ? [String(p.year)] : []),
       ...(stars > 0 ? [`${stars} ${stars === 1 ? "star" : "stars"}`] : []),
     ],

@@ -249,12 +249,14 @@ export default function Work() {
             </h3>
             <ul className="certs__list">
               {CERTS.filter((c) => c.year === year).map((c) => (
-                <li key={c.url} className="cert">
+                <li key={c.name} className="cert">
                   <span className="cert__name">{c.name}</span>
                   <span className="meta">{c.date}</span>
-                  <a className="link cert__verify" href={c.url} target="_blank" rel="noopener noreferrer">
-                    Verify<span className="sr-only">: {c.name} (opens in a new tab)</span>
-                  </a>
+                  {c.url ? (
+                    <a className="link cert__verify" href={c.url} target="_blank" rel="noopener noreferrer">
+                      Verify<span className="sr-only">: {c.name} (opens in a new tab)</span>
+                    </a>
+                  ) : null}
                 </li>
               ))}
             </ul>

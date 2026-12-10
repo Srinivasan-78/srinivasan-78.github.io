@@ -66,7 +66,7 @@ export default function ImageTile({ image, scope }: { image: SiteImage; scope: s
           <span className="tile__mono" aria-hidden="true" />
         </div>
         <figcaption className="eyebrow tile__caption">
-          {image.caption}, {image.year}
+          {[image.caption, image.year].filter(Boolean).join(", ")}
         </figcaption>
       </figure>
     );
@@ -111,7 +111,7 @@ export default function ImageTile({ image, scope }: { image: SiteImage; scope: s
     <figure className={`tile tile--${image.source}${image.pending ? " tile--pending" : ""}`} style={ratio}>
       <div className="tile__frame">{art}</div>
       <figcaption className="eyebrow tile__caption">
-        {image.caption}, {image.year}
+        {[image.caption, image.year].filter(Boolean).join(", ")}
       </figcaption>
     </figure>
   );

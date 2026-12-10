@@ -5,7 +5,6 @@ import PageHead from "@/components/ui/PageHead";
 import { TIMELINE, type TimelineRound } from "@/lib/data/timeline";
 import { pageMetadata } from "@/lib/seo";
 import { dateLabel, rangeLabel } from "@/lib/text";
-import { isTodo } from "@/lib/todo";
 import "./season.css";
 
 /* /season: the career as a race calendar (v15 decisions). Every round is
@@ -25,18 +24,19 @@ export const metadata = pageMetadata({
 });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-/* "TBC", as a race calendar prints a round with no date yet. */
-const yearOf = (r: TimelineRound) => (isTodo(r.start) ? "TBC" : r.start.slice(0, 4));
+/* A round with no known date is listed last. */
+const yearOf = (r: TimelineRound) => (r.start ? r.start.slice(0, 4) : "Undated");
 
 /* A role shows the date it began: how long it ran is on /work. */
 function when(r: TimelineRound): string {
+  if (!r.start) return "";
   if (r.kind === "role") return r.end === null ? rangeLabel(r.start, null) : dateLabel(r.start);
   return r.end ? rangeLabel(r.start, r.end) : dateLabel(r.start);
 }
 
 export default function Season() {
   const today = new Date().toISOString().slice(0, 10);
-  const started = TIMELINE.filter((r) => !isTodo(r.start) && r.start <= today);
+  const started = TIMELINE.filter((r) => r.start !== null && r.start <= today);
   /* The current round is the one still running: a role with no end date
      ("present"), latest start first. Single-date rounds (a release, a
      contribution) also have no end but are over the day they happen, so
@@ -84,11 +84,8 @@ export default function Season() {
                         {r.circuit.name}
                         {r.circuit.debut ? `, first Grand Prix ${r.circuit.firstGp}` : ""}
                       </p>
-                      {/* A date still to be confirmed keeps its TODO(srini)
-                          marker in full (rule 1), as a quiet note. */}
-                      {isTodo(r.start) ? <p className="round__todo">{r.start}</p> : null}
                     </div>
-                    <p className="round__date">{isTodo(r.start) ? null : when(r)}</p>
+                    <p className="round__date">{r.start ? when(r) : null}</p>
                     <Link className="round__link" href={r.link.href}>
                       {r.link.label}
                       <span className="sr-only">: {r.event}</span>

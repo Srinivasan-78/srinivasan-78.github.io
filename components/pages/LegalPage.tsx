@@ -49,6 +49,8 @@ type Props = {
   cross: { label: string; href: string };
 };
 
+/* Srinivasan wants the date this rebuild is merged. Until it is pinned at
+   merge (LEGAL_PINNED in lib/data/profile.ts), that is the build's date. */
 export default function LegalPage({ title, lead, updated, sections, cross }: Props) {
   return (
     <main id="main" tabIndex={-1} className="page page--legal" data-theme="dark">

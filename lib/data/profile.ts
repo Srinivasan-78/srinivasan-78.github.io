@@ -513,13 +513,21 @@ export type LegalSection = {
   links?: LegalLink[];
 };
 
+/* "Last updated" on Privacy and Terms: the day the rebuild is merged. Set
+   the date here at merge, for example "15 January 2027"; until then each
+   build prints its own date. */
+const LEGAL_PINNED: string | null = null;
+const LEGAL_UPDATED =
+  LEGAL_PINNED ??
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date());
+
 export const PRIVACY_COPY = {
   metaTitle: "Privacy Policy",
   metaDescription:
     "What this site stores in your browser, and what happens to a message you send through the contact form.",
   eyebrow: "Legal & Privacy",
   heading: "Privacy Policy",
-  updated: "3 December 2026",
+  updated: LEGAL_UPDATED,
   updatedPrefix: "Last updated:",
   lead:
     "This is a personal portfolio, and your visit stays refreshingly simple. It’s a static site with no application server, no user accounts and no database behind it. Below is exactly what happens to your data when you visit.",
@@ -613,7 +621,7 @@ export const TERMS_COPY = {
     "The terms covering use of this portfolio site, its content, the résumé and the linked project demos.",
   eyebrow: "Legal & Terms",
   heading: "Terms of Use",
-  updated: "18 August 2026",
+  updated: LEGAL_UPDATED,
   updatedPrefix: "Last updated:",
   lead: `This is the personal portfolio of ${PROFILE.name}. By using the site you accept the terms below. They’re short because the site is simple: it publishes information about my work and gives you a way to contact me. Nothing is sold here.`,
   sections: [

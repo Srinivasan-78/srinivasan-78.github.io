@@ -6,7 +6,6 @@
    plus Srinivasan's own photographs for the track (v14), if he has added
    any. A `pending` screenshot has not been captured yet and is shown as a
    labelled TODO(srini) tile. */
-import type { TodoSrini } from "../todo";
 
 export type ImageUse = "track" | "carousel" | "menu" | "socials";
 
@@ -20,7 +19,7 @@ export type SiteImage = {
   file: string;
   /** The project's title; for a photo, the place it was taken. */
   caption: string;
-  year: number | TodoSrini;
+  year: number | null;
   alt: string;
   focal: [number, number];
   use: ImageUse[];

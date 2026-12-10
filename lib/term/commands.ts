@@ -152,7 +152,7 @@ export function run(line: string, act: Actions): Block[] {
           kind: "table",
           label: "Projects",
           head: ["Project", "Year"],
-          rows: FACTS.projects.map((p) => [p.slug, p.year === null ? "year pending" : String(p.year)]),
+          rows: FACTS.projects.map((p) => [p.slug, p.year === null ? "" : String(p.year)]),
         },
       ];
     case "kubectl get projects":
@@ -161,7 +161,7 @@ export function run(line: string, act: Actions): Block[] {
           kind: "table",
           label: "Projects with status",
           head: ["Name", "Status", "Repo", "Year"],
-          rows: FACTS.projects.map((p) => [p.slug, p.status, p.private ? "private" : "public", p.year === null ? "pending" : String(p.year)]),
+          rows: FACTS.projects.map((p) => [p.slug, p.status, p.private ? "private" : "public", p.year === null ? "" : String(p.year)]),
         },
       ];
     case "uptime":

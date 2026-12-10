@@ -20,7 +20,6 @@
 import { CERTS } from "@/lib/certs";
 import { PROJECTS } from "@/lib/projects";
 import { repoStats, upstreamChange } from "@/lib/github";
-import type { TodoSrini } from "@/lib/todo";
 import CIRCUITS from "@/data/circuits.json";
 
 export type TimelineKind = "education" | "role" | "certifications" | "upstream" | "release";
@@ -29,7 +28,8 @@ export type TimelineRound = {
   round: number;
   /** What happened, in one line. The detail lives on the page in `link`. */
   event: string;
-  start: string | TodoSrini;
+  /** null: no date is known, so the round is listed last, undated. */
+  start: string | null;
   /** The end of a range, or null: a single date, or a role still running. */
   end: string | null;
   link: { href: string; label: string };
@@ -136,7 +136,7 @@ const DRAFTS: Draft[] = [
   },
   {
     event: "Sent a change to AITrading",
-    start: "TODO(srini): date AITrading PR #15 was opened (upstream is private)",
+    start: null, // not known, and the upstream is private
     end: null,
     link: { href: "/crew/#aitrading", label: "Crew" },
     kind: "upstream",
@@ -145,15 +145,15 @@ const DRAFTS: Draft[] = [
   ...releaseRounds(),
 ];
 
-/* Chronological; a TODO date sorts last. Same-month ties keep the order
+/* Chronological; a round with no date sorts last. Same-month ties keep the order
    above (degree, role, contribution). */
-function sortKey(start: string): string {
-  return start.startsWith("TODO") ? "9999" : start;
+function sortKey(start: string | null): string {
+  return start ?? "9999";
 }
 
 /* One circuit per round, never repeated while any is unused. */
-function circuitFor(start: string, used: Set<number>): number {
-  const year = Number(start.slice(0, 4));
+function circuitFor(start: string | null, used: Set<number>): number {
+  const year = Number(start?.slice(0, 4));
   let i = CIRCUITS.findIndex((c, n) => !used.has(n) && c.firstgp === year);
   if (i < 0) i = CIRCUITS.findIndex((_, n) => !used.has(n));
   if (i < 0) i = used.size % CIRCUITS.length;
@@ -171,6 +171,6 @@ export const TIMELINE: TimelineRound[] = DRAFTS.map((d, i) => ({ d, i }))
       ...d,
       round: i + 1,
       track,
-      circuit: { name: c.name, firstGp: c.firstgp, debut: String(c.firstgp) === d.start.slice(0, 4) },
+      circuit: { name: c.name, firstGp: c.firstgp, debut: String(c.firstgp) === d.start?.slice(0, 4) },
     };
   });

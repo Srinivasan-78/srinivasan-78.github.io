@@ -106,7 +106,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 {p.title}
               </h1>
               <p className="meta">
-                {p.group} · {p.year}
+                {[p.group, p.year].filter(Boolean).join(" · ")}
               </p>
               <p className="project-head__teaser">{p.teaser}</p>
               {p.private ? <p className="badge">Private repository</p> : null}
