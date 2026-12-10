@@ -144,7 +144,15 @@ Still to do here (B2):
 2. **C6, Rive.** `ui.riv`, `tracks.riv`, `transition.riv`, `rotate.riv`
    with the input names in `lib/rive.ts`, then set `RIVE_AVAILABLE` in
    that file.
-3. **C7, C10, C11**: CC0 sounds (optional), the Hershey signature of the
+3. **C7, sounds.** I turned the synthesised sounds off on the laptop
+   because they were not good enough. Find or record real ones, free to use
+   (CC0, credited in `CREDITS.md`): the start lights and launch, a radio
+   click when the menu opens, a wheel gun when a project drawer opens, and
+   a soft tick on the skill hotspots. Keep them short and quiet, load them
+   only after the first click, let me hear each one before it goes in, then
+   set `SOUNDS` to true in `lib/shell/audio.ts`: the mute button comes
+   back by itself. Restore the terminal's mute and unmute commands.
+4. **C10, C11**: the Hershey signature of the
    variant I approve, the final track outlines and the 404 scene.
 
 After every asset:
