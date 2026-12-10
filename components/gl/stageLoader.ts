@@ -15,7 +15,12 @@ import { getShell, setShell } from "@/lib/shell/store";
    page hydrates instead of after it. The download is a loader task
    ("stage"), so the start lights count it. If the chunk cannot be loaded
    after a retry, the page takes the 2D path, as it does when no renderer
-   can be created (components/gl/Stage.tsx). */
+   can be created (components/gl/Stage.tsx).
+
+   The boot script only sees that the browser knows WebGL 2. A blocked or
+   missing GPU still refuses a context, so one is tried here first: on
+   refusal the page takes the 2D path without downloading the stage, and
+   three.js never logs its error. */
 
 type StageModule = typeof import("./Stage");
 
@@ -28,9 +33,24 @@ function toFlat(err: unknown): StageModule {
   return { default: () => null } as unknown as StageModule;
 }
 
+function webglWorks(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
+  } catch {
+    return false;
+  }
+}
+
 /** The stage chunk, imported once; React.lazy and the loader share it. */
 export function loadStage(): Promise<StageModule> {
-  pending ??= import("./Stage").catch(() => import("./Stage")).catch(toFlat);
+  pending ??= Promise.resolve()
+    .then(() => {
+      if (!webglWorks()) throw new Error("no WebGL context");
+      return import("./Stage").catch(() => import("./Stage"));
+    })
+    .catch(toFlat);
   return pending;
 }
 
