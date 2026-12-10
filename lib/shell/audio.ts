@@ -8,6 +8,11 @@ import { getShell } from "./store";
    Autoplay is attempted; if the AudioContext stays suspended the loader is
    silent, with no prompt, and audio resumes on the first gesture. */
 
+/** Sounds are off (owner decision, 10 December 2026: the synthesised ones
+    were not good enough). Real recordings come on the main PC; set this to
+    true then, and the mute button and terminal commands come back. */
+export const SOUNDS: boolean = false;
+
 let ctx: AudioContext | null = null;
 let waiting = false;
 
@@ -46,11 +51,11 @@ function context(): AudioContext | null {
 }
 
 export function primeAudio() {
-  context();
+  if (SOUNDS) context();
 }
 
 function ready(): AudioContext | null {
-  if (getShell().muted) return null;
+  if (!SOUNDS || getShell().muted) return null;
   const c = context();
   return c && c.state === "running" ? c : null;
 }

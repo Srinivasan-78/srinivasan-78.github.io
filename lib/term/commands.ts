@@ -48,8 +48,6 @@ export const COMMANDS = [
   "uptime",
   "tail deploy.log",
   "boxbox",
-  "mute",
-  "unmute",
   "clear",
   "exit",
 ] as const;
@@ -63,7 +61,6 @@ const HELP: [string, string][] = [
   ["uptime", "time on track"],
   ["tail deploy.log", "the latest deploys of this site"],
   ["boxbox", "the reaction test"],
-  ["mute, unmute", "site sounds"],
   ["g w, g g, g s, g c, g p", "jump to Work, Garage, Season, Crew, Pit wall"],
   ["clear", "clear the log"],
   ["exit, Esc", "close the radio"],
@@ -174,10 +171,11 @@ export function run(line: string, act: Actions): Block[] {
     case "boxbox":
       act.boxbox();
       return [];
+    /* Sounds are off for now (lib/shell/audio.ts): the two commands still
+       answer, but they are not listed. */
     case "mute":
     case "unmute":
-      act.setMuted(lower === "mute");
-      return [text(lower === "mute" ? "Copy, sounds off." : "Copy, sounds on.")];
+      return [text("Copy, sounds are off for now.")];
     case "clear":
       act.clear();
       return [];

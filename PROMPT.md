@@ -1,8 +1,19 @@
-# srinidevops.com, F1 Edition: final build prompt (v14)
+# srinidevops.com, F1 Edition: final build prompt (v15)
 
 > **How to run:** unzip `srinidevops-f1-bundle.zip` into the root of `github.com/Srinivasan-78/srinivasan-78.github.io` (it adds this file as `PROMPT.md`, 38 skills in `.claude/skills/` and the head clip in `assets-src/head/`), then open Claude Code there (start it after unzipping, so the skills load), and say: *"Read PROMPT.md and start with Phase −1."*
 > **Split across two machines:** say *"Read PROMPT.md and start Part A."* on a laptop with no MCP servers or 3D apps, then *"Read PROMPT.md and BUILD_STATE.md, then start Part B1."* on the same laptop with a few light tools, and finally *"…then start Part B2."* on the main machine (see "Two-machine mode" in §5).
 > Claude Code works in phases and **stops at every checkpoint** for Srinivasan's approval. Nothing is pushed to `main` or deployed without an explicit "go".
+
+> **v15 owner decisions (10 December 2026), these override v14 and any older line below:**
+> - **Sounds are off** until real recordings are made on the main PC (`SOUNDS` in `lib/shell/audio.ts`).
+> - **Calm type.** The large black capitals read as threatening. Headings are sentence case, smaller and lighter, in Mona Sans; Titillium Black capitals stay only on the S78 mark and the name in the hero.
+> - **One home per fact.** Home may preview anything. Between the other pages nothing repeats: **Work** has jobs, race reports, education, languages, certifications, work rights and telemetry; **Garage** has projects, hobbies and the timing tower; **Season** is the timeline only (one line per round, linking to the page that has the detail); **Crew** has people and the community (the recommendation, upstream contributions); **Pit wall** has this site's own build numbers.
+> - **Menu:** calmer type, better link reactions, and no row of cropped white screenshots.
+> - **Helmets carry colour.** Liveries use a full colour palette, in the spirit of modern F1 helmets (metallic bases, bold panels, sponsor marks), never a copy of a real driver's or team's design or logo. The interface stays red, black, white and charcoal. The 2% red rule does not count helmets.
+> - **The home helmet carries his projects as sponsors.**
+> - **Helmets rotate in 3D on hover,** with the project's details shown on the helmet as it turns.
+> - **The visor dive must feel real:** glass, reflections, depth, the edge of the opening passing the camera.
+> - **Hero:** his portrait and helmet a little smaller, sitting on the bottom edge of the screen.
 
 > **v14 owner decisions (9 December 2026), these override any older line below:**
 > Srinivasan asked for the site to stop reading as a re-skin of the design reference and to be unique, and left the choices to Claude.
