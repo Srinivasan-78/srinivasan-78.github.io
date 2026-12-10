@@ -13,7 +13,7 @@ import {
 } from "three";
 import { celHelmet, celOutline, INK, outlineUniform, toonRamp } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT } from "@/lib/hero/helmetFit";
-import { loadHelmet } from "@/lib/hero/helmetModel";
+import { loadModel } from "@/lib/hero/helmetModel";
 import { projectLivery } from "@/lib/hero/liveryTexture";
 import { BLEED, POSE, RIG_SCALE, RIG_Y } from "./pose";
 
@@ -52,7 +52,7 @@ export type Engine = {
 };
 
 export async function createEngine(onLost: () => void): Promise<Engine> {
-  const asset = await loadHelmet();
+  const model = await loadModel();
   const canvas = document.createElement("canvas");
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   gl.outputColorSpace = SRGBColorSpace;
@@ -90,7 +90,7 @@ export async function createEngine(onLost: () => void): Promise<Engine> {
   ramp.needsUpdate = true;
   const geometries: BufferGeometry[] = [];
   const painted: Mesh[] = [];
-  asset.model.traverse((o) => {
+  model.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
     const geometry = mesh.geometry.clone();

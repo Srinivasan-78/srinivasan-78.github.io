@@ -1,11 +1,11 @@
 "use client";
 
-import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, Group, Mesh, RepeatWrapping, SRGBColorSpace, Texture } from "three";
 import { fetchWithProgress } from "@/lib/shell/assets";
 import type { HelmetLivery } from "./celMaterial";
-import { ease, formOf, stitch } from "./helmetForm";
-import { HOME_LIVERY } from "./liveryHome";
-import { paintLivery } from "./liveryPaint";
+import { decode } from "./frames";
+import { ease, formOf, stitch, unfold } from "./helmetForm";
+import { HOME } from "./liveryChart";
 
 /* The #78 helmet model (PROMPT.md §13): "Hight detail racing helm" by
    radityoarifn, CC BY 4.0, prepared by scripts/prep-helmet.ts. Meshes
@@ -24,13 +24,7 @@ export const HELMET_URL = "/models/helmet.glb";
 /** Measured by scripts/prep-helmet.ts, in helmet units. */
 export const HELMET_BOUNDS = { x: [-0.446, 0.439], y: [0, 1], z: [-0.581, 0.515] } as const;
 
-export type HelmetAsset = { model: Object3D; livery: HelmetLivery };
-
-/** Pixels per degree: the home helmet fills the hero, so it is painted
-    finer than a card's. */
-const HOME_DETAIL = 8;
-
-let asset: Promise<HelmetAsset> | null = null;
+export type HelmetAsset = { model: Group; livery: HelmetLivery };
 
 /* A minimal reader for this one GLB, instead of three's GLTFLoader (13 KB
    gzip of material, animation and extension code this file never uses; the
@@ -132,23 +126,46 @@ function smooth(group: Group) {
   stitch(places[0], places[1]);
   for (const m of meshes) {
     ease(get(m, "position"), get(m, "normal"), reach);
+    unfold(get(m, "position"), m.geometry.index!.array);
     m.geometry.computeBoundingSphere();
   }
 }
 
-export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsset> {
-  asset ??= (async () => {
-    const [buffer, livery, decoder] = await Promise.all([
-      fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)),
-      paintLivery(HOME_LIVERY, HOME_DETAIL),
-      meshopt(),
-    ]);
-    const model = readGlb(buffer, decoder);
-    smooth(model);
-    return { model, livery };
-  })();
-  asset.catch(() => {
-    asset = null;
-  });
-  return asset;
+/** The home livery's two baked pictures, as textures. */
+async function homeLivery(): Promise<HelmetLivery> {
+  const [wall, cap] = await Promise.all(
+    [HOME.wall, HOME.cap].map(async (src) => {
+      const t = new Texture(await decode(src, true));
+      t.colorSpace = SRGBColorSpace;
+      t.wrapS = RepeatWrapping;
+      t.anisotropy = 8;
+      t.needsUpdate = true;
+      return t;
+    }),
+  );
+  return { wall, cap, paint: HOME.paint };
 }
+
+/** Run once; a failure is forgotten, so a retry starts again. */
+function once<T, A extends unknown[]>(run: (...a: A) => Promise<T>) {
+  let done: Promise<T> | null = null;
+  return (...a: A) =>
+    (done ??= run(...a).catch((e: unknown) => {
+      done = null;
+      throw e;
+    }));
+}
+
+/** The helmet's shape alone: all a project's helmet needs. */
+export const loadModel = once(async (onProgress?: (f: number) => void) => {
+  const [buffer, decoder] = await Promise.all([fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)), meshopt()]);
+  const model = readGlb(buffer, decoder);
+  smooth(model);
+  return model;
+});
+
+/** The home helmet: the shape and its livery. */
+export const loadHelmet = once(async (onProgress?: (f: number) => void): Promise<HelmetAsset> => {
+  const [model, livery] = await Promise.all([loadModel(onProgress), homeLivery()]);
+  return { model, livery };
+});

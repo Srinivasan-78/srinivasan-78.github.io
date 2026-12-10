@@ -20,6 +20,10 @@
       same outline); and the project's social card,
       public/img/og/projects/<slug>.png, titled with the project's title.
 
+   Before those, the home helmet's livery (lib/hero/liveryHome.ts) is baked
+   to public/img/helmets/s78-wall and s78-cap, which the site paints its 3D
+   helmet with. `--home` does that alone.
+
    `--cards` renders the social cards of items 2 and 3 only;
    `--projects` renders item 3 only; `--only=a,b` limits it to those slugs;
    `--over` renders item 1 only.
@@ -42,6 +46,7 @@ import { chromium, type Page } from "@playwright/test";
 import { build } from "esbuild";
 import sharp from "sharp";
 import { HEAD_FRAMES } from "@/lib/hero/headFrames";
+import { HOME } from "@/lib/hero/liveryChart";
 import { PROJECTS, type Project } from "@/lib/projects";
 import { SITE_NAME, SITE_ROLE } from "@/lib/seo";
 import { CHROMIUM_ARGS } from "./lib/serve";
@@ -64,6 +69,9 @@ const LIVERY = { width: 800, height: 680, yaw: 1.4 } as const;
 const ONLY_PROJECTS = process.argv.includes("--projects");
 const ONLY_OVER = process.argv.includes("--over");
 const ONLY_CARDS = process.argv.includes("--cards");
+const ONLY_HOME = process.argv.includes("--home");
+/** Pixels per degree of the baked home livery: it fills the hero. */
+const HOME_DETAIL = 7;
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length).split(",");
 
 /** Main routes with their own card; home is public/og.png. */
@@ -128,6 +136,20 @@ async function serve() {
 async function shoot(page: Page, shot: Shot) {
   const url = await page.evaluate((s) => window.renderHelmet(s), shot);
   return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+}
+
+/* ------------------------------------------------------------ the home livery */
+
+/** The home helmet's paint, baked: the page loads two pictures instead of
+    the painter (lib/hero/liveryChart.ts HOME). */
+async function bakeHome(page: Page) {
+  const charts = await page.evaluate((k) => window.paintHome(k), HOME_DETAIL);
+  for (const [i, src] of [HOME.wall, HOME.cap].entries()) {
+    const png = Buffer.from(charts[i].slice(charts[i].indexOf(",") + 1), "base64");
+    const stem = join(PUBLIC, src.slice(1));
+    await sharp(png).removeAlpha().webp({ quality: 80, effort: 6, smartSubsample: true }).toFile(`${stem}.webp`);
+    await sharp(png).removeAlpha().avif({ quality: 50, effort: 8, chromaSubsampling: "4:4:4" }).toFile(`${stem}.avif`);
+  }
 }
 
 /* ------------------------------------------------------------ helmet-over */
@@ -327,23 +349,25 @@ async function main() {
     await render.waitForFunction(() => document.documentElement.dataset.ready === "1").catch(() => {
       throw new Error(`render-helmets: harness did not start\n${errors.join("\n")}`);
     });
-    if (!ONLY_PROJECTS && !ONLY_CARDS) await helmetOver(render);
-    if (!ONLY_PROJECTS && !ONLY_OVER) await cards(browser, render);
-    if (!ONLY_OVER) await liveries(browser, render);
+    if (!ONLY_PROJECTS && !ONLY_CARDS) await bakeHome(render);
+    if (!ONLY_HOME) {
+      if (!ONLY_PROJECTS && !ONLY_CARDS) await helmetOver(render);
+      if (!ONLY_PROJECTS && !ONLY_OVER) await cards(browser, render);
+      if (!ONLY_OVER) await liveries(browser, render);
+    }
     if (errors.length) console.warn(`render-helmets: page reported\n${errors.join("\n")}`);
   } finally {
     await browser.close();
     server.close();
   }
   const size = (f: string) => `${(statSync(f).size / 1024).toFixed(1)} KB`;
+  const all = !ONLY_HOME && !ONLY_OVER && !ONLY_PROJECTS && !ONLY_CARDS;
   const out = [
-    ...(ONLY_PROJECTS ? [] : [`${OVER}.avif`, `${OVER}.webp`]),
-    ...(ONLY_PROJECTS || ONLY_OVER ? [] : [join(PUBLIC, "og.png"), ...ROUTES.map((r) => join(OG_DIR, `${r}.png`))]),
-    ...(ONLY_OVER ? [] : projectList()).flatMap((p) => [
-      join(LIVERY_DIR, `${p.slug}.avif`),
-      join(LIVERY_DIR, `${p.slug}.webp`),
-      join(OG_PROJECTS, `${p.slug}.png`),
-    ]),
+    ...(ONLY_PROJECTS || ONLY_CARDS ? [] : [HOME.wall, HOME.cap].flatMap((f) => [`${join(PUBLIC, f.slice(1))}.avif`, `${join(PUBLIC, f.slice(1))}.webp`])),
+    ...(all || ONLY_OVER ? [`${OVER}.avif`, `${OVER}.webp`] : []),
+    ...(all || ONLY_CARDS ? [join(PUBLIC, "og.png"), ...ROUTES.map((r) => join(OG_DIR, `${r}.png`))] : []),
+    ...(all || ONLY_PROJECTS ? projectList().flatMap((p) => [join(LIVERY_DIR, `${p.slug}.avif`), join(LIVERY_DIR, `${p.slug}.webp`)]) : []),
+    ...(all || ONLY_PROJECTS || ONLY_CARDS ? projectList().map((p) => join(OG_PROJECTS, `${p.slug}.png`)) : []),
   ];
   for (const f of out) console.log(`render-helmets: ${f.slice(ROOT.length + 1)} ${size(f)}`);
 }

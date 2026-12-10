@@ -142,9 +142,9 @@ Still to do here (B2):
 
 1. **B2 reruns.** Real-ESRGAN: put `realesrgan-ncnn-vulkan` on PATH and
    rerun `npx tsx scripts/head-frames.ts` (the laptop used Lanczos; the
-   script picks the upscaler up by itself). Optional Blender: a modelled
-   visor and a livery UV layout, only if the shader projection falls short
-   in review. If the frames change, rerun `scripts/helmet-svg.ts` and
+   script picks the upscaler up by itself). Blender: rebuild the helmet
+   mesh smooth, with clean UVs and a separate visor on a real pivot (today
+   the scan is smoothed as it loads, and the visor is drawn by the shader). If the frames change, rerun `scripts/helmet-svg.ts` and
    `scripts/render-helmets.ts` after a build.
 2. **C6, Rive.** `ui.riv`, `tracks.riv`, `transition.riv`, `rotate.riv`
    with the input names in `lib/rive.ts`, then set `RIVE_AVAILABLE` in

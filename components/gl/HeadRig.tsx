@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
   type Group,
@@ -13,6 +13,7 @@ import {
   SRGBColorSpace,
   Texture,
   Vector3,
+  Vector4,
 } from "three";
 import { decode, type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
 import { celHelmet, celOutline, INK, LINE, outlineUniform } from "@/lib/hero/celMaterial";
@@ -25,10 +26,7 @@ import { prefersReducedMotion } from "@/lib/shell/gsap";
 import { getShell } from "@/lib/shell/store";
 import { type HelmetAsset, loadHelmet } from "@/lib/hero/helmetModel";
 import Helmet from "./Helmet";
-import HelmetInterior from "./HelmetInterior";
-import { interiorInk, placeInterior } from "@/lib/hero/interior";
-import { buildVisor, disposeVisor, unlit, visorUniforms } from "@/lib/hero/visorDive";
-import { driveVisor, type Rect } from "@/lib/hero/visorRig";
+import type { Rect } from "@/lib/hero/visorRig";
 import { SWEEP, visorPose } from "@/lib/hero/visorTrack";
 
 /* The head, the #78 helmet on its neck pivot, and the livery reveal.
@@ -48,7 +46,9 @@ import { SWEEP, visorPose } from "@/lib/hero/visorTrack";
    shoulders, which the clip crops, is one more plane over the frames.
 
    In the deep dive the helmet has a real visor, and the visor dive runs
-   (lib/hero/visorRig.ts places it, visorDive.ts draws it).
+   (lib/hero/visorRig.ts places it, visorDive.ts draws it). That and the
+   footer's interior are a second chunk (./dive), imported on the first
+   scroll and compiled well before either comes up.
 
    The reveal is a shader mask, not a DOM overlay: the helmet's materials
    discard every fragment outside a circle around the cursor, with a soft
@@ -70,10 +70,17 @@ const uniforms = {
   uReveal: { value: new Vector3(0, 0, 0) },
   uEdge: { value: REVEAL.edge as number },
 };
-/** The visor's uniforms: shared with the helmet's paint, so one key light
-    crosses both. Off the helmet altogether until the dive. */
-const visorU = visorUniforms();
-visorU.uSweep.value = SWEEP.off;
+/** The visor dive's key light: one set for the helmet's paint and its
+    visor, so it crosses both. Off the helmet altogether until then. */
+const keyLight = { uBox: { value: new Vector4(0, 0, 1, 1) }, uSweep: { value: SWEEP.off as number } };
+
+type Kit = typeof import("./dive");
+let kitLoad: Promise<Kit> | null = null;
+const loadKit = () =>
+  (kitLoad ??= import("./dive").catch((e: unknown) => {
+    kitLoad = null; // a later scroll tries again
+    throw e;
+  }));
 
 /* The dark helmet's outline in the deep dive, in --line so it reads on the
    dark page. Module level for the same reason: one rig, and the frame
@@ -156,8 +163,8 @@ export default function HeadRig() {
           before(shader, renderer);
           shader.uniforms.uReveal = uniforms.uReveal;
           shader.uniforms.uEdge = uniforms.uEdge;
-          shader.uniforms.uBox = visorU.uBox;
-          shader.uniforms.uSweep = visorU.uSweep;
+          shader.uniforms.uBox = keyLight.uBox;
+          shader.uniforms.uSweep = keyLight.uSweep;
           const tail =
             kind === "paint"
               ? `float s78k = smoothstep(-0.085, -0.02, s78x) * (1.0 - smoothstep(0.0, 0.006, s78x));
@@ -190,19 +197,47 @@ export default function HeadRig() {
     const paint = masked(celHelmet(helmet.livery), "paint");
     return { shell: paint, visor: paint };
   }, [masked, helmet]);
+  /* The second chunk, and the visor dive out of it: the glass on the
+     helmet and the quad over the page. The dive only where there is one:
+     the stage outlives the route, and the other pages have just the
+     footer's interior. */
+  const [kit, setKit] = useState<Kit | null>(null);
+  const [diving, setDiving] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const later = () => window.addEventListener("scroll", load, { once: true, passive: true });
+    /* Into the scene when the browser is next idle: the dive's noise
+       texture is a frame's work. */
+    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
+    const load = () => void loadKit().then((k) => idle(() => live && setKit(k)), later);
+    if (window.scrollY > 0) load();
+    else later();
+    return () => {
+      live = false;
+      window.removeEventListener("scroll", load);
+    };
+  }, []);
+  const visor = useMemo(() => {
+    if (!kit || !diving) return null;
+    const uniforms = kit.visorUniforms(keyLight);
+    return { uniforms, ...kit.buildVisor(uniforms) };
+  }, [kit, diving]);
+  useEffect(
+    () => () => {
+      if (kit && visor) kit.disposeVisor(visor);
+    },
+    [kit, visor],
+  );
   /* The same helmet with the lights off: what the deep dive shows outside
      the circle, until the key light comes over. */
   const silhouette = useMemo(() => {
-    if (!helmet) return null;
-    const dark = unlit(celHelmet(helmet.livery), visorU);
+    if (!helmet || !kit || !visor) return null;
+    const dark = kit.unlit(celHelmet(helmet.livery), visor.uniforms);
     return { shell: dark, visor: dark };
-  }, [helmet]);
+  }, [helmet, kit, visor]);
   const silhouetteRef = useRef<Group>(null);
   const paintRef = useRef<Group>(null);
   const plane = useRef<HeadFrames | null>(null);
-  /* The visor dive: the glass on the helmet and the quad over the page. */
-  const visor = useMemo(() => buildVisor(visorU), []);
-  useEffect(() => () => disposeVisor(visor), [visor]);
   const turn = useRef({ yaw: { at: 0, speed: 0 }, pitch: { at: 0, speed: 0 } });
   /* The footer's helmet interior (lib/hero/interior.ts): placed over
      #visor-anchor while the footer is on screen. */
@@ -224,9 +259,43 @@ export default function HeadRig() {
     },
     [],
   );
-  useEffect(
-    () => () => [helmetMaterials?.shell, silhouette?.shell, inkMaterials.shell].forEach((m) => m?.dispose()),
-    [helmetMaterials, silhouette, inkMaterials],
+  /* Each on its own: disposing one that is still in use recompiles it. */
+  useEffect(() => () => helmetMaterials?.shell.dispose(), [helmetMaterials]);
+  useEffect(() => () => silhouette?.shell.dispose(), [silhouette]);
+  useEffect(() => () => inkMaterials.shell.dispose(), [inkMaterials]);
+
+  /* Readies everything in the scene, shown or not: what is first met
+     mid-scroll stalls the page for a quarter of a second, whether it is a
+     shader to compile or a livery to upload. Compile first, off the main
+     thread where the browser can; then, on home, draw it all once, one
+     pixel of it, which uploads the textures and has the driver build its
+     programs. Hidden objects are shown only for the length of each call. */
+  const warm = useCallback(
+    async (when?: Promise<void>) => {
+      const all = <R,>(run: () => R): R => {
+        const hidden: { visible: boolean }[] = [];
+        scene.traverse((o) => {
+          if (o.visible) return;
+          hidden.push(o);
+          o.visible = true;
+        });
+        try {
+          return run();
+        } finally {
+          for (const o of hidden) o.visible = false;
+        }
+      };
+      /* Without the extension the synchronous compile is the same work. */
+      await all(() => (gl.extensions.has("KHR_parallel_shader_compile") ? gl.compileAsync(scene, camera) : gl.compile(scene, camera)));
+      if (!document.getElementById("head-anchor")) return;
+      await when;
+      gl.setScissorTest(true);
+      gl.setScissor(0, 0, 1, 1);
+      all(() => gl.render(scene, camera));
+      gl.setScissorTest(false);
+      invalidate();
+    },
+    [gl, scene, camera, invalidate],
   );
 
   useEffect(() => {
@@ -269,33 +338,36 @@ export default function HeadRig() {
         /* Two frames: React commits the loaded helmet, then the interior. */
         await new Promise((r) => requestAnimationFrame(r));
         await new Promise((r) => requestAnimationFrame(r));
-        /* three.js compiles visible objects only, so the deep dive's
-           silhouette and the footer interior (hidden until scrolled to)
-           used to compile mid-scroll: a 333 ms stall the first time the
-           deep dive appeared. Show everything for the compile, then put
-           every visibility back as it was. */
-        const hidden: { visible: boolean }[] = [];
-        scene.traverse((o) => {
-          if (!o.visible) {
-            hidden.push(o);
-            o.visible = true;
-          }
-        });
-        try {
-          /* compileAsync polls KHR_parallel_shader_compile; without the
-             extension the synchronous compile is the same work. */
-          if (gl.extensions.has("KHR_parallel_shader_compile")) await gl.compileAsync(scene, camera);
-          else gl.compile(scene, camera);
-        } finally {
-          for (const o of hidden) o.visible = false;
-        }
-        invalidate();
+        await warm();
       },
     });
     return () => {
       live = false;
     };
-  }, [gl, scene, camera, invalidate]);
+  }, [warm, invalidate]);
+
+  /* The second chunk, as soon as it is in the scene: its draw waits for a
+     pause in the scrolling that fetched it. */
+  useEffect(() => {
+    if (!kit || !helmet) return;
+    let timer = 0;
+    let paused = () => {};
+    const pause = new Promise<void>((done) => (paused = done));
+    const wait = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(paused, 180);
+    };
+    wait();
+    window.addEventListener("scroll", wait, { passive: true });
+    invalidate();
+    const frame = requestAnimationFrame(() => void warm(pause));
+    void pause.then(() => window.removeEventListener("scroll", wait));
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", wait);
+    };
+  }, [kit, helmet, visor, warm, invalidate]);
 
   /* Render on demand: wake for pose, pointer and scroll changes. */
   useEffect(() => {
@@ -326,16 +398,17 @@ export default function HeadRig() {
     };
     /* The interior first: it is independent of the head's visibility. Off
        under reduced motion, where the flat CSS visor frame stays. */
+    if (kit && !diving && document.getElementById("helmet-anchor")) setDiving(true);
     const inner = interiorRef.current;
-    if (inner) {
+    if (inner && kit) {
       const va = reducedMotion || document.hidden ? null : box("visor-anchor");
       const on = !!va && va.bottom > 0 && va.top < height && va.width > 0;
       inner.visible = on;
       if (va && on) {
-        const place = placeInterior({ x: va.left, y: va.top, width: va.width, height: va.height }, { width, height });
+        const place = kit.placeInterior({ x: va.left, y: va.top, width: va.width, height: va.height }, { width, height });
         inner.position.set(...place.position);
         inner.scale.set(...place.scale);
-        interiorInk.value = place.ink;
+        kit.interiorInk.value = place.ink;
       }
       if (on !== interiorLive.current) {
         interiorLive.current = on;
@@ -346,7 +419,13 @@ export default function HeadRig() {
     let mode: "head" | "helmet" = "head";
     let x = 0, y = 0, w = 0, h = 0, found = false;
     const helm = box("helmet-anchor");
-    if (helm && helm.bottom > 0 && helm.top < height) {
+    /* The pinned stage counts too: its foot is on screen after the helmet
+       has gone, and the cockpit is drawn on it. */
+    const pinned = helm && visorPose.live ? document.querySelector(".dive.is-live .dive__sticky") : null;
+    const stage = rectOf(pinned);
+    const inView = (top: number, bottom: number) => bottom > 0 && top < height;
+    if (visor) visor.quad.visible = false;
+    if (helm && (inView(helm.top, helm.bottom) || (stage && inView(stage.y, stage.y + stage.h)))) {
       mode = "helmet";
       ({ left: x, top: y, width: w, height: h } = helm);
       found = true;
@@ -382,7 +461,7 @@ export default function HeadRig() {
         found = true;
       }
     }
-    const visible = found && y + h > 0 && y < height && !document.hidden;
+    const visible = found && (mode === "helmet" || inView(y, y + h)) && !document.hidden;
     group.visible = visible;
     /* The fit matches the hold frame only, so the reveal arms once the head
        is on it: hovering during the look-up does nothing. */
@@ -422,21 +501,28 @@ export default function HeadRig() {
         follow(t.pitch, visorPose.pitch, dt);
         settled = Math.abs(t.yaw.at - helmetPose.yaw) + Math.abs(t.pitch.at - visorPose.pitch) < 4e-4 && Math.abs(t.yaw.speed) < 2e-3;
       }
-      const pinned = visorPose.live ? document.querySelector(".dive.is-live .dive__sticky") : null;
-      driveVisor({
-        rig: group,
-        helmet: hg,
-        visor,
-        uniforms: visorU,
-        camera: state.camera as PerspectiveCamera,
-        size: { width, height },
-        dpr,
-        box: { x, y, w, h },
-        stage: rectOf(pinned),
-        panel: rectOf(pinned?.querySelector(".wheel") ?? null),
-        camPose: { ...helmetPose, reach: visorPose.reach, yaw: t.yaw.at, pitch: t.pitch.at },
-        pose: visorPose,
-      });
+      if (kit && visor) {
+        kit.driveVisor({
+          rig: group,
+          helmet: hg,
+          visor,
+          uniforms: visor.uniforms,
+          camera: state.camera as PerspectiveCamera,
+          size: { width, height },
+          dpr,
+          box: { x, y, w, h },
+          stage,
+          panel: rectOf(pinned?.querySelector(".wheel") ?? null),
+          camPose: { ...helmetPose, reach: visorPose.reach, yaw: t.yaw.at, pitch: t.pitch.at },
+          pose: visorPose,
+        });
+      } else {
+        /* Still on its way: the helmet stands in its box. */
+        const scale = (h * unit) / HELMET_FRAME.height;
+        group.scale.setScalar(scale);
+        group.position.set((x + w / 2 - width / 2) * unit, -(y + h / 2 - height / 2) * unit - HELMET_FRAME.centreY * scale, 0);
+        group.rotation.set(0, t.yaw.at, 0);
+      }
       /* The drawing's line weight at rest; it grows with the helmet. */
       outlineUniform.value = ((INK.ofFrameHeight * HEAD_PLANE.height * h * unit) / HELMET_FRAME.height) * 0.8;
     } else {
@@ -448,9 +534,9 @@ export default function HeadRig() {
       outlineUniform.value = INK.ofFrameHeight * HEAD_PLANE.height * scale;
       group.position.set((x + w / 2 - width / 2) * unit, -(y + h / 2 - height / 2) * unit - HEAD_PLANE.centre.y * scale - below, 0);
       group.rotation.set(0, 0, 0);
-      visorU.uSweep.value = SWEEP.off;
+      keyLight.uSweep.value = SWEEP.off;
       hg.visible = true;
-      visor.glass.visible = visor.quad.visible = false;
+      if (visor) visor.glass.visible = false;
     }
 
     /* The hotspots: helmet space → world → CSS px, relative to the anchor
@@ -508,7 +594,7 @@ export default function HeadRig() {
 
     /* Only what can be seen is drawn: the paint where the mask is open,
        the dark helmet until the key light has crossed it. */
-    const sweep = helmetMode ? visorU.uSweep.value : SWEEP.off;
+    const sweep = helmetMode ? keyLight.uSweep.value : SWEEP.off;
     if (paintRef.current) paintRef.current.visible = m.r > 0 || sweep > SWEEP.off;
     if (silhouetteRef.current) silhouetteRef.current.visible = helmetMode && sweep < SWEEP.past;
 
@@ -518,8 +604,8 @@ export default function HeadRig() {
 
   return (
     <>
-      {helmet ? <HelmetInterior ref={interiorRef} asset={helmet} /> : null}
-      <primitive object={visor.quad} visible={false} />
+      {helmet && kit ? <kit.HelmetInterior ref={interiorRef} asset={helmet} /> : null}
+      {visor ? <primitive object={visor.quad} visible={false} /> : null}
       <group ref={rig} visible={false}>
       {/* Origin: the neck pivot. */}
       <group ref={neck}>
@@ -540,7 +626,7 @@ export default function HeadRig() {
             {helmet ? <Helmet model={helmet.model} materials={inkMaterials} renderOrder={1} /> : null}
             {helmet && helmetMaterials ? <Helmet model={helmet.model} materials={helmetMaterials} /> : null}
           </group>
-          {helmet ? <primitive object={visor.glass} visible={false} /> : null}
+          {helmet && visor ? <primitive object={visor.glass} visible={false} /> : null}
         </group>
       </group>
       </group>

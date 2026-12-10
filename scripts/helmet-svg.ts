@@ -86,7 +86,7 @@ const SPOTS_UV: P[] = [
 const GRAPHITE = "#0f0f10";
 const GRAPHITE_DEEP = "#080808";
 const GRAPHITE_RAISED = "#1a1a1c";
-const RIM = "#3e3e42"; // the 3D silhouette's rim light (celRim in HeadRig)
+const RIM = "#3e3e42"; // the dark silhouette's rim light
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 

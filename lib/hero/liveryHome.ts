@@ -1,9 +1,14 @@
+import { HOME } from "./liveryChart";
 import { type Art, type Ink, rays, type TextStyle } from "./liveryKit";
 
 /* The #78 helmet's own livery: the home page's helmet. The suit's navy and
    sky-blue piping, his red, and his projects as its sponsors: a red tongue
    over the crown, a white and red sweep round the visor, his name on the
-   visor strip. In the home page's first load, so it stays small. */
+   visor strip.
+
+   No page loads this file. scripts/render-helmets.ts --home bakes it to
+   two pictures (liveryChart.ts HOME): run that after changing it, then
+   --over and helmet-svg.ts. */
 
 const NAVY = "#0b1b36";
 const RED = "#e8112d";
@@ -25,20 +30,20 @@ const PAGE: Ink[] = [{ d: "M-36-50H14L38-24V50H-36ZM-18-4H20V6H-18ZM-18 18H20V28
 const CLOUD: Ink[] = [{ d: "M-30 34a28 28 0 0 1-2-56a36 36 0 0 1 68 2a27 27 0 0 1-2 54Z", fill: WHITE }];
 
 export const HOME_LIVERY: Art = {
-  paint: { visor: ["#05070b", "#24639a"], flip: "#2f86d8", sheen: 1, strip: 0.45 },
+  paint: HOME.paint,
   draw(b) {
     b.base({ v: [[-50, "#04070e"], [-18, "#0a1830"], [30, "#12294f"], [90, "#0d1f40"]] });
     b.area(rays([0, 4], 30, 160, 26, 0.5, 3), "rgb(60 130 210 / 0.1)", [], "near");
 
     /* The sweep: out from under the visor, back and up to the tail. */
     b.sweep("-12,-27 -48,-25 -78,-14 -108,5 -142,17 -184,19", [0, 3, 8, 9, 8, 7], RED, [[INK, 0.8]]);
-    b.sweep("0,-22.8 -30,-21.5 -58,-14 -82,3 -112,21 -150,32 -184,34", [1.6, 4, 9, 13, 12, 11, 12], WHITE, [[SKY, 1.6], [INK, 0.8]], "whole");
+    b.sweep("0,-22.8 -15,-22.5 -32,-21 -58,-14 -82,3 -112,21 -150,32 -184,34", [3.4, 4.2, 9, 13, 12, 11, 12], WHITE, [[SKY, 1.6], [INK, 0.8]], "whole");
 
     /* The red tongue: from the strip, over the crown, to a shield behind. */
     b.crown("0,72 | 9,57 15,40 16,10 11,-26 13,-46 23,-66 20,-84 | 0,-104 | -20,-84 -23,-66 -13,-46 -11,-26 -16,10 -15,40 -9,57 0,72", RED, [[SKY, 4], [INK, 3.1], [WHITE, 2.4]]);
 
     /* The chin's lip. */
-    b.area("0,-37.5 -22,-38 -44,-35.5 -62,-30 | -56,-37 -40,-45 -22,-48 0,-48", RED, [[INK, 1.6], [WHITE, 1]], "whole");
+    b.area("0,-37.7 -12,-37.9 -25,-37.7 -44,-35.5 -62,-30 | -56,-37 -40,-45 -22,-48 0,-48", RED, [[INK, 1.6], [WHITE, 1]], "whole");
 
     /* The strip and his name, with a red flick off each end. */
     b.strip(WHITE, [[SKY, 1.5], [INK, 0.5]]);
@@ -56,8 +61,8 @@ export const HOME_LIVERY: Art = {
     b.text("doc2md", -25, -41.8, 3.8, WHITE, { ...mona, side: "far", turn: 4 });
     b.text("Cairn", -31, 34.5, 4.2, WHITE, { ...mona, icon: STONES, turn: -8, side: "near" });
     b.text("multi*AI*", -29.5, 34.2, 4, WHITE, { ...mona, alt: SKY, turn: -8, side: "far" });
-    b.text("Pi Image Tools", -78, -36, 3.2, NAVY, { ...mona, weight: 800, plate: [WHITE, 34, 34, 26] });
-    b.text("SELF-HEALING", -114, -32, 2.6, WHITE, { icon: LOOP, track: 0.04 });
+    b.text("Pi Image Tools", -76, -36, 3.2, NAVY, { ...mona, weight: 800, plate: [WHITE, 34, 34, 26] });
+    b.text("SELF-HEALING", -118, -31.5, 2.6, WHITE, { icon: LOOP, track: 0.04 });
     b.text("authormark", -144, 4, 3.2, WHITE, { ...mona, icon: EYE });
     b.text("PDF TOOLS", -144, -4, 3.2, WHITE, { icon: PAGE });
     b.text("multi-cloud", -144, -12, 3.2, WHITE, { ...mona, weight: 600, icon: CLOUD });

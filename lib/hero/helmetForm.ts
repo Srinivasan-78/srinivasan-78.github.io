@@ -150,3 +150,21 @@ export function ease(p: Float32Array, n: Float32Array, reach: Reach) {
     p[i + 2] = cz + z * r;
   }
 }
+
+/** Where the scan overhung (a vent's lip, the tail), easing folds it flat,
+    and the fold's underside faces out: the ink hull showed there as stray
+    strokes. Close those triangles up; the surface over them stays. */
+export function unfold(p: Float32Array, index: { [i: number]: number; length: number }) {
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3];
+    if (!clearOfHem(p[a + 1], p[a + 2])) continue;
+    const ux = p[b] - p[a];
+    const uy = p[b + 1] - p[a + 1];
+    const uz = p[b + 2] - p[a + 2];
+    const vx = p[c] - p[a];
+    const vy = p[c + 1] - p[a + 1];
+    const vz = p[c + 2] - p[a + 2];
+    const out = (uy * vz - uz * vy) * (p[a] - MIDDLE[0]) + (uz * vx - ux * vz) * (p[a + 1] - MIDDLE[1]) + (ux * vy - uy * vx) * (p[a + 2] - MIDDLE[2]);
+    if (out < 0) index[i + 1] = index[i + 2] = index[i];
+  }
+}

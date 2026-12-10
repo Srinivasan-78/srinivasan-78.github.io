@@ -1,5 +1,5 @@
 /* The livery paint kit (v15): how every #78 helmet is painted, the home
-   helmet (liveryHome.ts) and the 23 project helmets (liveryArt.ts).
+   helmet (liveryHome.ts) and the project helmets (liveryArt.ts).
 
    The model's UVs are a scan atlas, so paint is placed by direction: every
    point of the shell has a longitude t (0 at the visor, +90 the side that
@@ -13,8 +13,12 @@
    Because every side is painted from outside, lettering reads the right
    way all the way round.
 
-   A third chart (scripts/lib: the flat side view) implements the same
-   Chart interface and writes SVG. */
+   A third chart (scripts/lib/flat-livery.ts, the flat side view)
+   implements the same Chart interface and writes SVG. No page loads this
+   file at first: the home helmet's two canvases are baked to pictures
+   (liveryHome.ts), and a project's are painted on hover. */
+
+import { CAP, type HelmetPaint, WALL } from "./liveryChart";
 
 export type Pt = [number, number];
 export type Loop = Pt[];
@@ -147,9 +151,6 @@ export const wedge = (c: Pt, r0: number, r1: number, a0: number, a1: number): Lo
 /** n rays round c, each `duty` of its slot wide. */
 export const rays = (c: Pt, r0: number, r1: number, n: number, duty = 0.5, a0 = 0, span = 360): Loop[] =>
   Array.from({ length: n }, (_, i) => wedge(c, r0, r1, a0 + (span / n) * i, a0 + (span / n) * (i + duty)));
-/** A star (or a burst) of n points. */
-export const star = (c: Pt, r0: number, r1: number, n: number, a0 = 0): Loop =>
-  Array.from({ length: n * 2 }, (_, i) => polar(c, i % 2 ? r0 : r1, a0 + (180 / n) * i));
 /** A regular polygon. */
 export const gon = (c: Pt, r: number, n: number, a0 = 0): Loop => Array.from({ length: n }, (_, i) => polar(c, r, a0 + (360 / n) * i));
 /** Points given flat round c (x right, y up, degrees), set on the curve. */
@@ -180,12 +181,6 @@ function crown(d: Pt[], whole: boolean): Loop[] {
 }
 
 /* --------------------------------------------------------------- charts */
-
-/** Degrees of latitude on the wall, and the cap's radius from the pole.
-    The shader crosses from one to the other at JOIN. */
-export const WALL = { top: 56, bottom: -62 } as const;
-export const CAP = 54;
-export const JOIN = 42;
 
 let fams: Record<Face, string> | null = null;
 /** The site's own two families, named by next/font on <html>. */
@@ -445,21 +440,6 @@ export class Brush {
     this.area("0,25.6 -22,25.6 -34.5,24.5 -45.2,22.4 -53.4,19.8 -60,16.4 | -63,12.6 -61,8 -40,7 0,7", p, edges, "whole");
   }
 }
-
-/** The shader's share of a livery. */
-export type HelmetPaint = {
-  /** The visor's tint, and the colour its lower half reflects. */
-  visor: [string, string];
-  /** The sheen at the shell's edges: the pearl or candy flip. */
-  flip: string;
-  /** How strong the flip is, 0 to 1. */
-  sheen?: number;
-  /** The visor strip's lower edge, up the visor from its middle (0) to its
-      top (1). Above it the paint shows; 1 is no strip. */
-  strip?: number;
-  /** The trim round the bottom edge. */
-  trim?: string;
-};
 
 export type Art = { paint: HelmetPaint; draw(b: Brush): void };
 

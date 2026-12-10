@@ -63,7 +63,7 @@
 }
 /* A dark edge, so a wire reads on a light livery too. */
 .h3d__wires g {
-  filter: drop-shadow(0 0 1px var(--graphite));
+  filter: drop-shadow(0 0 1px rgb(var(--shadow) / 1));
 }
 .h3d__call {
   position: absolute;

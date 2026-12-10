@@ -8,9 +8,9 @@ import { paintLivery } from "./liveryPaint";
 
      import { celHelmet, celOutline, outlineUniform } from "@/lib/hero/celMaterial";
      import { projectLivery } from "@/lib/hero/liveryTexture";
-     import { loadHelmet } from "@/lib/hero/helmetModel";
+     import { loadModel } from "@/lib/hero/helmetModel";
 
-     const { model } = await loadHelmet();            // cached: one GLB fetch per page
+     const model = await loadModel();                 // cached: one GLB fetch per page
      const own = await projectLivery("repo2graph");   // any slug in lib/projects.ts
      const paint = celHelmet(own.livery, own.paint);  // ONE material for both meshes (shell, visor)
      const ink = celOutline();                        // the ink hull: the same model drawn again
@@ -18,6 +18,8 @@ import { paintLivery } from "./liveryPaint";
      // (INK.ofFrameHeight × 2 × the helmet's world height is a good line)
      // on unmount:
      paint.dispose(); ink.dispose(); own.dispose();
+
+   (loadModel, not loadHelmet: that one also fetches the home livery.)
 
    What you get back ({ livery, paint, dispose }) is opaque: pass livery and
    paint straight to celHelmet. The whole shell is painted (both cheeks,

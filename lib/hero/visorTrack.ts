@@ -1,8 +1,8 @@
 /* The visor dive's cue sheet (PROMPT.md §10 section 6, v15 "the visor dive
    must feel real"). Plain numbers, no three.js, so the section's scroll
    handler (components/sections/DeepDive.tsx) can set them on both paths;
-   the 3D stage reads them every frame (components/gl/VisorDive.tsx), the 2D
-   path moves its layers by them.
+   the 3D stage reads them every frame (components/gl/HeadRig.tsx), the 2D
+   path moves its layers by them (visorPort.ts).
 
    The camera itself (the turn, the nod, the dolly) is keyframed in
    theatre-state.json. This sheet is everything the camera passes through,
@@ -12,10 +12,10 @@
      0.39  the key light crosses it, and paints the livery in as it goes
      0.41  five red lights come on in the visor's reflection
      0.56  lights out: the glass clears and the dolly runs
-     0.62  the eye port sweeps past; the rush
-     0.67  inside: breath fog, then the cockpit
-     0.72  the wheel comes up to meet the camera
-     0.78  its display scans on; the rev lights follow (hud.css)
+     0.60  the eye port sweeps past, into the rush
+     0.69  inside: breath on the glass, then the cockpit
+     0.70  the wheel comes up to meet the camera
+     0.80  its display scans on; the rev lights follow (hud.css)
 
    Every cue is a spline through [scroll, value] points: smooth, and it
    never overshoots a point, so scrubbing back plays it exactly in reverse. */

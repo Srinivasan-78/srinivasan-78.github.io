@@ -5,7 +5,7 @@
    stills match the 3D path: the painted helmet (celMaterial, helmetModel),
    the same helmet with the lights off, the glass, and the full-screen quad
    (visorDive). The stage mirrors components/gl/Stage.tsx. */
-import { ACESFilmicToneMapping, Group, type Material, type Mesh, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, Group, type Material, type Mesh, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Vector4, WebGLRenderer } from "three";
 import { celHelmet, celOutline, INK, LINE, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
 import { loadHelmet } from "@/lib/hero/helmetModel";
@@ -56,9 +56,8 @@ window.renderStill = async (s) => {
   const camera = new PerspectiveCamera(30, s.width / s.height, 0.1, 50);
   camera.position.set(0, 0, 10);
   const scene = new Scene();
-  const uniforms = visorUniforms();
+  const uniforms = visorUniforms({ uBox: { value: new Vector4(0, 0, 1, 1) }, uSweep: { value: 9 } });
   const visor = buildVisor(uniforms);
-  uniforms.uSweep.value = 9;
   uniforms.uFocus.value = 0.75;
   for (const [k, v] of Object.entries(s.set ?? {})) (uniforms as unknown as Record<string, { value: number }>)[`u${k}`].value = v;
 

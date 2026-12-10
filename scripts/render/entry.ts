@@ -25,10 +25,10 @@ import {
   SRGBColorSpace,
   WebGLRenderer,
 } from "three";
-import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
+import { celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
-import { loadHelmet } from "@/lib/hero/helmetModel";
-import type { Art } from "@/lib/hero/liveryKit";
+import { loadModel } from "@/lib/hero/helmetModel";
+import { type Art, fontsReady, paintCharts } from "@/lib/hero/liveryKit";
 import { paintLivery } from "@/lib/hero/liveryPaint";
 import { HOME_LIVERY } from "@/lib/hero/liveryHome";
 import { projectLivery } from "@/lib/hero/liveryTexture";
@@ -50,11 +50,9 @@ export type Shot = {
   /** Paint the helmet in this project's livery (lib/hero/liveryArt.ts)
       instead of the home one. */
   project?: { slug: string };
-  /** "dive": the deep dive's dark silhouette (celDive), as HeadRig draws
-      it outside the reveal circle, for checking that look. "parts": the
-      shell green, the visor blue and the highlights white, for tracing
-      (scripts/helmet-svg.ts). */
-  look?: "cel" | "dive" | "parts";
+  /** "parts": the shell green, the visor blue and the highlights white, for
+      tracing (scripts/helmet-svg.ts). */
+  look?: "cel" | "parts";
   /** "parts" only: where the visor's strip starts (1 is no strip). */
   strip?: number;
   /** A solid background instead of transparent (the page tone). */
@@ -64,6 +62,8 @@ export type Shot = {
 declare global {
   interface Window {
     renderHelmet: (shot: Shot) => Promise<string>;
+    /** The home livery's two charts, to bake: the wall and the cap. */
+    paintHome: (detail: number) => Promise<[string, string]>;
   }
 }
 
@@ -84,7 +84,7 @@ const parts = (strip: number): Art => ({
 });
 
 window.renderHelmet = async (shot) => {
-  const { model } = await loadHelmet();
+  const model = await loadModel();
   const livery =
     shot.look === "parts"
       ? await paintLivery(parts(shot.strip ?? 1), 1)
@@ -120,17 +120,7 @@ window.renderHelmet = async (shot) => {
   helmet.rotation.set(...HELMET_FIT.rotation);
   helmet.scale.set(...HELMET_FIT.scale);
   const paint = celHelmet(livery);
-  if (shot.look === "dive") {
-    /* The deep dive's resting look, drawn as HeadRig draws it outside the
-       reveal circle. */
-    const dive = celDive();
-    const parts = model.clone(true);
-    parts.traverse((o) => {
-      const mesh = o as Mesh;
-      if (mesh.isMesh) mesh.material = /visor/i.test(mesh.name) ? dive.visor : dive.shell;
-    });
-    helmet.add(dress(model, dive.line), parts);
-  } else helmet.add(dress(model, celOutline()), dress(model, paint));
+  helmet.add(dress(model, celOutline()), dress(model, paint));
   rig.add(helmet);
   scene.add(rig);
 
@@ -160,6 +150,12 @@ window.renderHelmet = async (shot) => {
   gl.dispose();
   canvas.remove();
   return url;
+};
+
+window.paintHome = async (detail) => {
+  await fontsReady();
+  const { wall, cap } = paintCharts(HOME_LIVERY, detail);
+  return [wall.toDataURL("image/png"), cap.toDataURL("image/png")];
 };
 
 /* The site's two families, under the names next/font gives them on <html>:

@@ -6,9 +6,10 @@
    React so pointer moves never re-render anything. */
 
 export const REVEAL = {
-  /** Radius in CSS px: 140 on the 3D path, 150 under a finger on the 2D path. */
+  /** Radius in CSS px: 140 on the 3D path, 190 under a finger on the 2D
+      path, which is the whole helmet on a phone. */
   radius3d: 140,
-  radius2d: 150,
+  radius2d: 190,
   /** On the hero head the 3D radius grows with the head: this fraction of
       the head box's height, never under radius3d. Wide enough that, held
       over the face, the helmet covers his hair as a helmet would. */

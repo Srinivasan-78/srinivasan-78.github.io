@@ -1,15 +1,16 @@
-import { type Art, belt, type Brush, disc, type Edges, flat, gon, type Ink, type Loop, polar, type Pt, pts, rays, star, sweep, type TextStyle, wedge } from "./liveryKit";
+import { type Art, type Brush, disc, type Edges, flat, gon, type Ink, type Loop, polar, type Pt, pts, rays, sweep, type TextStyle, wedge } from "./liveryKit";
 
 /* The project helmets (v15): one livery each, by slug. Lazy only: reached
    through liveryTexture.ts (and the scripts), never from the home page's
    first load, and nothing here imports lib/projects.ts.
 
    Each has its own base coat, its own composition and its own place for
-   the 78; what they share is a helmet's grammar (.cache/round2/
-   helmet-principles.md): a dark or candy base, one big move, pinstriped
-   edges, a crown to be seen from above, a name on the visor strip, the
-   project's emblem. Shapes are given for the near side (t −180 the rear,
-   0 the visor): liveryKit.ts explains the coordinates. */
+   the 78. What they share is a real helmet's grammar, never a real
+   helmet's design: a metal or candy base, one big move, pinstriped edges,
+   a crown to be seen from above, a block on the chin, a name on the visor
+   strip, the project's emblem and a finished rear. Two at most are pale.
+   Shapes are given for the near side (t −180 the rear, 0 the visor):
+   liveryKit.ts explains the coordinates. */
 
 /** The ink between panels. */
 const K = "#060607";
@@ -52,7 +53,7 @@ const MARK = {
   loop: (a: string): Ink[] => [st("M40 8A41 41 0 1 1 18-37M22-60v28h-28", a, 15)],
   hash: (a: string): Ink[] => [st("M-14-46L-26 46M24-46L12 46M-44-18H40M-46 18H38", a, 15)],
   stones: (a: string): Ink[] => [fl("M-48 36c0-30 96-30 96 0s-96 20-96 0ZM-33-1c0-24 66-24 66 0s-66 18-66 0ZM-19-34c0-21 38-21 38 0s-38 14-38 0Z", a)],
-  hammer: (a: string): Ink[] => [fl("M-44-46H26Q44-46 48-28H12V50H-12V-16H-44Z", a)],
+  hammer: (a: string): Ink[] => [fl("M-46-48H-30V-52H10C30-52 44-40 50-18C38-30 26-30 14-26V-18H-30V-22H-46ZM-20-10H4L8 54H-24Z", a)],
   token: (a: string): Ink[] => [fl(dot(0, 0, 50) + "M0-28L28 0L0 28L-28 0Z", a)],
   eye: (a: string, c: string): Ink[] => [st("M-52 0C-28-42 28-42 52 0C28 42-28 42-52 0Z", a, 11), fl(dot(0, 0, 18), c)],
   cloud: (a: string): Ink[] => [fl("M-30 34a28 28 0 0 1-2-56a36 36 0 0 1 68 2a27 27 0 0 1-2 54Z", a)],
@@ -97,7 +98,7 @@ const repo2graph: Art = {
       });
     n.slice(1).forEach((p, i) => b.area(disc(p, i % 3 ? 1.9 : 2.8, 20), "#ffc48a", [[K, 0.5]]));
     /* The copper keel. */
-    b.area("0,-33 -30,-36 -62,-38 -100,-35 -140,-24 -180,-19 | -180,-60 0,-60", { h: [[0, "#ffd2a0"], [60, "#ee9c55"], [110, "#b5622a"], [150, "#ee9c55"], [180, "#a4551f"]] }, [[CREAM, 1.5], [K, 0.7]], "whole");
+    b.area("0,-34.5 -15,-34.9 -32,-36.4 -62,-38 -100,-35 -140,-24 -180,-19 | -180,-60 0,-60", { h: [[0, "#ffd2a0"], [60, "#ee9c55"], [110, "#b5622a"], [150, "#ee9c55"], [180, "#a4551f"]] }, [[CREAM, 1.5], [K, 0.7]], "whole");
     num(b, -106, -6, 27, CREAM, [["#02191e", 2.6], ["#e8954f", 1.1]]);
     b.crown("0,56 | 14,30 18,0 13,-30 8,-56 | -8,-56 -13,-30 -18,0 -14,30 0,56", "#03272e", [["#e8954f", 1.2]]);
     for (const [x, y] of [[0, 40], [-11, 12], [11, 12], [-7, -22], [7, -22]]) b.crown([[0, -2], [0.7, -2], [x + 0.5, y], [x - 0.5, y]], "#e8954f");
@@ -222,13 +223,13 @@ const pennywright: Art = {
       b.crown([[29.5, -0.05], [33, -0.05], [33, 0.05], [29.5, 0.05]].map(([r, o]): Pt => [r * Math.sin(a + o), r * Math.cos(a + o)]), "#8a5c16");
     }
     coin(27, "#b37d22", [["#ffe9a6", 0.8]]);
-    b.mark(0, 88, 30, MARK.hammer("#2a1a04"));
+    b.mark(0, 88, 30, MARK.hammer("#2a1a04"), { turn: 32 });
     b.strip(gold, [[K, 0.7]]);
     sign(b, "PENNYWRIGHT", "#1a1206", { size: 4.6 });
     b.text("Pennywright", 0, -38, 4.4, "#f5cf6b", mona(600));
     b.area(disc([180, -2], 13), gold, [[K, 1]], "near");
     b.area(disc([180, -2], 10.5), "#b37d22", [["#ffe9a6", 0.7]], "near");
-    b.mark(180, -2, 13, MARK.hammer("#2a1a04"));
+    b.mark(180, -2, 13, MARK.hammer("#2a1a04"), { turn: 32 });
     b.text("No. 78", 180, -23, 3.6, "#f5cf6b", { ...mona(500), track: 0.1 });
   },
 };
@@ -251,7 +252,6 @@ const tokenmiser: Art = {
     b.crown("-7,60 7,60 7,-60 -7,-60", "#14181c", [[K, 0.6]]);
     b.strip("#0c0f0a", [["#b8f000", 1]]);
     sign(b, "TOKENMISER", "#c8ff1e", { size: 4.8 });
-    b.mark(-146, -30, 11, MARK.token("#14181c"));
     b.mark(0, -34, 12, MARK.token("#b8f000"));
     b.text("tokenmiser", 180, 12, 5, WHITE, { ...mona(800), plate: ["#14181c", 40, 60, 24] });
     b.text("SPEND LESS", 180, -1, 2.8, "#c8ff1e", { track: 0.2, plate: ["#14181c", 60, 60, 30] });
@@ -734,7 +734,7 @@ const photoBrowser: Art = {
     b.area([...top, [-180, -62], [0, -62]], "#0d0712", [["#ffd9b0", 1]], "whole");
     for (let i = 4; i < top.length; i += 3) {
       const [t, f] = top[i];
-      b.area(box(t, f - 4, 3.6, 3), "#ffd9b0");
+      if (t < -27) b.area(box(t, f - 4, 3.6, 3), "#ffd9b0");
     }
     const o = (q: number) => Array.from({ length: 64 }, (_, j): Pt => [q * Math.sin(j * 0.09817), q * Math.cos(j * 0.09817)]);
     ["#0d0712", "#3e1260", "#0d0712", "#8f1f7d", "#1f0a3d", "#0d0712"].forEach((x, i) => b.crown(o(36 - i * 5.4), x, i ? [] : [["#ffd9b0", 1]]));
@@ -813,7 +813,3 @@ export const ARTS: Record<string, Art> = {
   "local-photo-browser": photoBrowser,
   speedtestdd: ddBench,
 };
-
-/* Unused helpers are dropped by the bundler; these two keep their names in
-   one place for new liveries. */
-export { belt, star };

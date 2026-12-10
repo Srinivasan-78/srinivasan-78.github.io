@@ -144,9 +144,10 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
             <TrackGlyph className="ship__glyph" round={0} />
             <span className="eyebrow ship__eyebrow">Latest ship</span>
             <span className="ship__name">
-              {ship.title}
+              {/* The space is outside the date, so a narrow card breaks there. */}
+              {ship.title}{" "}
               <span className="ship__date">
-                {" · "}
+                {"· "}
                 <span className="sr-only">{ship.kind === "release" ? "released " : "updated "}</span>
                 <time dateTime={ship.date}>{ship.dateLabel}</time>
               </span>

@@ -30,7 +30,7 @@ export const IMAGE_SET: ImageSource[] = [
   { id: "self-healing-dashboard", slug: "self-healing-deployment", kind: "screenshot", source: "desktop", alt: "The Self-Healing Deployment dashboard, showing a release moving through its health gates.", focal: [0.5, 0.35], use: ["carousel", "menu"] },
   /* The track's own Self-Healing tile, so no screenshot shows in both the carousel and the track. */
   { id: "self-healing-phone", slug: "self-healing-deployment", kind: "screenshot", source: "phone", alt: "The Self-Healing Deployment dashboard on a phone screen, with its deployment timeline and one rollback.", focal: [0.5, 0.3], use: ["track"] },
-  { id: "repo2graph-livery", slug: "repo2graph", kind: "generated", source: "livery", alt: "The repo2graph helmet livery, side view, with 78 on the side and the red brand stripe over the crown.", focal: [0.5, 0.5], use: ["track", "carousel", "menu", "socials"] },
+  { id: "repo2graph-livery", slug: "repo2graph", kind: "generated", source: "livery", alt: "The repo2graph helmet: teal, with a copper node graph around the number 78.", focal: [0.5, 0.5], use: ["track", "carousel", "menu", "socials"] },
   { id: "pdf-tools-app", slug: "pdf-tools", kind: "screenshot", source: "desktop", alt: "PDF Tools running in the browser, with its list of PDF operations.", focal: [0.5, 0.3], use: ["track", "carousel", "menu"] },
   { id: "cairn-livery", slug: "cairn", kind: "generated", source: "livery", alt: "The Cairn helmet livery, side view.", focal: [0.5, 0.5], use: ["track", "carousel", "menu"] },
   { id: "doc2md-site", slug: "doc2md-action", kind: "screenshot", source: "desktop", alt: "The doc2md-action site, showing a document converted to Markdown.", focal: [0.5, 0.3], use: ["track", "carousel", "menu"] },

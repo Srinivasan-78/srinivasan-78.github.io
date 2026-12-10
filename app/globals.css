@@ -701,13 +701,14 @@ html.js.is-loading .loader {
      75svh the head is 46% of the screen. --fig-foot hangs the frame off
      the bottom edge (HERO_SHOWN in components/gl/HeadRig.tsx): the cut
      falls between the suit's two rows of lettering, below the shoulders.
-     Phones: what the bill above leaves. */
-  --fig: min(75svh, 96vw);
+     Hair to cut is 0.847 of the frame, and never more than the bill over
+     it leaves, so there is always clear air above his hair. */
+  --fig: min(75svh, 96vw, calc((100svh - 24rem) / 0.847));
   --fig-foot: calc(var(--fig) * -0.078);
 }
 @media (max-width: 767px) {
   .hero {
-    --fig: min(66svh, calc((100svh - 21rem) / 0.855));
+    --fig: min(66svh, calc((100svh - 21rem) / 0.847));
   }
 }
 .hero__sticky {
@@ -847,9 +848,13 @@ html.js.is-loading .loader {
     font-size: var(--fs-lockup-tall);
   }
 }
-/* Landscape screens wide enough: the card stands in the bottom corner, in
-   the room right of the sleeve (0.475 of the frame from the centre line). */
-@media (min-width: 1200px) and (min-aspect-ratio: 7/5) {
+/* Landscape screens: the card stands in the bottom corner, in the room
+   right of the sleeve (0.475 of the frame from the centre line), and the
+   portrait has the height it took. */
+@media (min-width: 1000px) and (min-aspect-ratio: 6/5) {
+  .hero {
+    --fig: min(75svh, calc((100svh - 19.5rem) / 0.847));
+  }
   .hero .ship {
     grid-row: 3;
     place-self: end;
