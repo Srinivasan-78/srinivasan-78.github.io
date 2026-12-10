@@ -26,6 +26,18 @@ export const HEAD_PLANE = {
   centre: { x: (HEAD_FRAMES.desktop.width / 2 - 365) / PX, y: (695 - HEAD_FRAMES.desktop.height / 2) / PX },
 } as const;
 
+/* The rest of both shoulders (scripts/head-sleeves.ts), which the clip
+   crops: one image over the frames, in frame px, and where its plane sits
+   from the neck pivot. */
+const SLEEVE_BOX = { x: -104, y: 716, w: 949, h: 284 };
+export const SLEEVES = {
+  src: "/img/head/sleeves",
+  ...SLEEVE_BOX,
+  width: SLEEVE_BOX.w / PX,
+  height: SLEEVE_BOX.h / PX,
+  centre: { x: (SLEEVE_BOX.x + SLEEVE_BOX.w / 2 - 365) / PX, y: (695 - (SLEEVE_BOX.y + SLEEVE_BOX.h / 2)) / PX },
+} as const;
+
 export const HELMET_FIT = {
   /** Applied to the helmet's own group, in the pivot's space. The model is
       1 unit tall with its origin at the bottom of the chin bar

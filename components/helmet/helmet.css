@@ -74,7 +74,10 @@
 }
 .h3d__call b {
   font-weight: 650;
-  color: var(--text);
+}
+.h3d__call i {
+  font-style: normal;
+  color: var(--text-muted);
 }
 .h3d__call--top {
   top: var(--s-2);
@@ -96,6 +99,16 @@
   width: auto;
   max-width: none;
   color: var(--text-muted);
+}
+/* In a strip's frame: room below it for the front's callout. */
+.h3d--tile {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-block: var(--s-4) var(--s-8);
+}
+.h3d--tile .h3d__call {
+  -webkit-line-clamp: 1;
 }
 @container (max-width: 270px) {
   .h3d__call {
@@ -131,7 +144,7 @@
 /* The drawer's and the project page's helmet: room above and below it
    for the callouts. */
 .h3d--stage {
-  padding-block: var(--s-12);
+  padding-block: var(--s-12) var(--s-16);
   border-radius: var(--r-card);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
@@ -152,6 +165,7 @@
 }
 .drawer .h3d--stage {
   width: 100%;
+  padding-block: var(--s-8) var(--s-12);
   background: var(--graphite);
 }
 .project-head__spin {

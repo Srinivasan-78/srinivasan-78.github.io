@@ -4,7 +4,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
    sideways drag or keyboard focus, then one live canvas over it, and the
    still again afterwards. */
 
-/** Counts the WebGL contexts the page creates. */
+/** Counts the WebGL contexts the viewer's engine creates (the site's own
+    Stage makes one too, and may make it again when its tier drops). */
 async function countContexts(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __gl: number };
@@ -12,7 +13,7 @@ async function countContexts(page: Page) {
     const real = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: Parameters<typeof real>) {
       const c = real.apply(this, a);
-      if (c && String(a[0]).startsWith("webgl")) {
+      if (c && String(a[0]).startsWith("webgl") && new Error().stack?.includes("createEngine")) {
         const mark = this as HTMLCanvasElement & { __seen?: boolean };
         if (!mark.__seen) w.__gl++;
         mark.__seen = true;

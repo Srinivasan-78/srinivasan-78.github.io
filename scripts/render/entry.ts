@@ -27,7 +27,7 @@ import {
 } from "three";
 import { celDive, celHelmet, celOutline, INK, outlineUniform } from "@/lib/hero/celMaterial";
 import { HEAD_PLANE, HELMET_FIT, HELMET_FRAME } from "@/lib/hero/helmetFit";
-import { type LiveryProject, loadHelmet } from "@/lib/hero/helmetModel";
+import { loadHelmet } from "@/lib/hero/helmetModel";
 import { projectLivery } from "@/lib/hero/liveryTexture";
 
 export type Shot = {
@@ -40,12 +40,13 @@ export type Shot = {
   mode: "head" | "helmet";
   /** Turn about the vertical axis, radians (the deep dive's yaw). */
   yaw?: number;
+  /** Nod, radians: positive shows the crown. */
+  pitch?: number;
   /** The deep dive's zoom on the helmet box. */
   zoom?: number;
-  /** Paint the helmet in this project's livery instead of the brand one
-      (lib/hero/liveryTexture.ts): its side textures, and its base tone,
-      crown stripes and visor tint over the rest of the shell. */
-  project?: LiveryProject;
+  /** Paint the helmet in this project's livery (lib/hero/liveryArt.ts)
+      instead of the home one. */
+  project?: { slug: string };
   /** "dive": the deep dive's dark silhouette (celDive), as HeadRig draws
       it outside the reveal circle, for checking that look. */
   look?: "cel" | "dive";
@@ -70,7 +71,7 @@ function dress(model: Object3D, material: Material) {
 window.renderHelmet = async (shot) => {
   const asset = await loadHelmet();
   const { model } = asset;
-  const own = shot.project ? await projectLivery(shot.project.slug) : null;
+  const own = shot.project ? await projectLivery(shot.project.slug, 4096 / 360) : null;
   const livery = own?.livery ?? asset.livery;
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
@@ -123,6 +124,14 @@ window.renderHelmet = async (shot) => {
   rig.scale.setScalar(scale);
   rig.position.set(0, -centre * scale, 0);
   rig.rotation.y = helmetMode ? (shot.yaw ?? 0) : 0;
+  if (shot.pitch) {
+    /* Nods about the middle of the box. */
+    const tilt = new Group();
+    tilt.rotation.x = shot.pitch;
+    scene.remove(rig);
+    tilt.add(rig);
+    scene.add(tilt);
+  }
   outlineUniform.value = INK.ofFrameHeight * HEAD_PLANE.height * scale;
 
   gl.render(scene, camera);
@@ -134,4 +143,19 @@ window.renderHelmet = async (shot) => {
   return url;
 };
 
-document.documentElement.dataset.ready = "1";
+/* The site's two families, under the names next/font gives them on <html>:
+   the liveries' lettering is set in them (lib/hero/liveryKit.ts). The
+   server in each script serves app/fonts as /fonts. */
+async function fonts() {
+  const root = document.documentElement.style;
+  for (const [name, file, weight] of [
+    ["titillium", "TitilliumWeb-Black-latin.woff2", "900"],
+    ["mona", "MonaSans-VF.woff2", "200 900"],
+  ]) {
+    document.fonts.add(await new FontFace(`s78-${name}`, `url(/fonts/${file})`, { weight }).load());
+    root.setProperty(`--font-${name}`, `"s78-${name}"`);
+  }
+}
+void fonts().then(() => {
+  document.documentElement.dataset.ready = "1";
+});

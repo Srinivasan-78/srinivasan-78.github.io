@@ -51,7 +51,7 @@
   letter-spacing: var(--track-title);
   text-decoration: none;
   color: var(--offwhite);
-  transition: color var(--d-press) ease;
+  transition: color var(--d-press) var(--ease-out);
 }
 .menu__label {
   transition: translate var(--d-ui) var(--ease-out);
@@ -70,7 +70,7 @@
   opacity: 0;
   transition:
     transform var(--d-ui) var(--ease-out),
-    opacity var(--d-press) ease;
+    opacity var(--d-press) var(--ease-out);
 }
 .menu__link[aria-current="page"] .menu__mark {
   width: var(--s-2);
@@ -125,7 +125,7 @@
   min-height: var(--hit);
   color: rgb(245 245 244 / 0.72);
   text-decoration: none;
-  transition: color var(--d-press) ease;
+  transition: color var(--d-press) var(--ease-out);
 }
 
 .menu__preview {
@@ -164,7 +164,7 @@
     grid-area: 1 / 1;
     opacity: 0;
     transition:
-      opacity var(--d-ui) ease,
+      opacity var(--d-ui) var(--ease-out),
       translate var(--d-ui-open) var(--ease-out);
   }
   .menu__scene {
@@ -211,8 +211,8 @@
   .menu__note {
     transition-property: opacity;
   }
-  .menu__link:is(:hover, :focus-visible) .menu__label,
-  .menu__scene {
+  .menu .menu__link .menu__label,
+  .menu .menu__scene {
     translate: none;
   }
   .menu__mark {

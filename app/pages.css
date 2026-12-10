@@ -90,9 +90,17 @@
   }
 }
 @media (min-width: 1024px) {
+  /* Tall enough for the art beside a one-line title, so the next group
+     never starts under the picture. */
   .page-head--art {
+    --art-w: clamp(14rem, 20vw, 26rem);
     position: relative;
     isolation: isolate;
+    align-content: start;
+    min-height: calc(var(--nav-h) + var(--page-top) + var(--art-w) * 0.85 + var(--s-12));
+  }
+  .page-head--art:has(.page-head__track) {
+    --art-w: clamp(12rem, 17vw, 22rem);
   }
   .page-head__art {
     position: absolute;
@@ -100,7 +108,7 @@
     right: var(--gutter);
     z-index: -1;
     display: block;
-    width: clamp(14rem, 20vw, 26rem);
+    width: var(--art-w);
     pointer-events: none;
   }
   .page-head__helmet {
@@ -1485,6 +1493,14 @@
   .page .section.band,
   .page-head {
     padding: 0 0 8mm;
+  }
+  /* The picture beside a title stays off paper, with the room it took. */
+  .page-head__art {
+    display: none !important;
+  }
+  header.page-head--art.page-head {
+    min-height: 0;
+    padding: 0 0 8mm !important;
   }
   .page-head__title {
     font-size: 28pt;

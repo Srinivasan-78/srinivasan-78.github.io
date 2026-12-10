@@ -24,7 +24,7 @@ export type HeadFrames = {
 
 let avif: boolean | null = null;
 
-async function decode(base: string, flipY: boolean): Promise<ImageBitmap> {
+export async function decode(base: string, flipY: boolean): Promise<ImageBitmap> {
   const opts: ImageBitmapOptions = { imageOrientation: flipY ? "flipY" : "from-image", premultiplyAlpha: "none" };
   if (avif !== false) {
     try {

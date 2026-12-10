@@ -4,10 +4,14 @@ import state from "./theatre-state.json";
 
 /* The deep-dive camera (PROMPT.md §4, §7 "pose to pose", §10 section 6):
    Theatre project "s78", sheet "deepDive", object "camera" with
-   { yaw, zoom, lift }. The keyframes live in theatre-state.json, in
-   Theatre's own state format; the section's ScrollTrigger maps scroll
-   progress 0 → 1 onto the sequence linearly, and the easing lives in the
-   keyframes: the three-quarter turn, the 3% pull-back, then the dolly.
+   { yaw, pitch, zoom, lift, reach }. The keyframes live in
+   theatre-state.json, in Theatre's own state format; the section's
+   ScrollTrigger maps scroll progress 0 → 1 onto the sequence linearly, and
+   the easing lives in the keyframes: the three-quarter turn and its hold,
+   the wind-up (a pull-back and a nod), the swing to face the camera, a
+   little past it and back, then the dolly. `reach` is the dolly: 0 where
+   the helmet rests, 1 inside it (lib/hero/visorRig.ts turns it into a
+   distance). What the camera passes through is in visorTrack.ts.
 
    Production does not ship @theatre/core: it would put the home route
    ~33 KB gzip over its 450 KB budget (465.7 KB measured). Instead this
@@ -17,13 +21,13 @@ import state from "./theatre-state.json";
    keyframes can be edited live; export the state from the studio and
    paste it into theatre-state.json to ship it. */
 
-export type DiveCamera = { yaw: number; zoom: number; lift: number };
+export type DiveCamera = { yaw: number; pitch: number; zoom: number; lift: number; reach: number };
 type Keyframe = (typeof state.sheetsById.deepDive.sequence.tracksByObject.camera.trackData)["cam-yaw"]["keyframes"][number];
 
 const sequence = state.sheetsById.deepDive.sequence;
 export const DIVE_LENGTH = sequence.length;
 
-const DEFAULTS: DiveCamera = { yaw: 0, zoom: 1, lift: 0 };
+const DEFAULTS: DiveCamera = { yaw: 0, pitch: 0, zoom: 1, lift: 0, reach: 0 };
 const camTracks = sequence.tracksByObject.camera;
 const tracks = (Object.keys(DEFAULTS) as (keyof DiveCamera)[]).map((prop) => {
   const id = (camTracks.trackIdByPropPath as Record<string, string>)[JSON.stringify([prop])];
@@ -82,8 +86,10 @@ if (process.env.NODE_ENV === "development" && typeof window !== "undefined" && n
     const sheet = core.getProject("s78", { state }).sheet("deepDive");
     const camera = sheet.object("camera", {
       yaw: core.types.number(0, { range: [-1, 1] }),
+      pitch: core.types.number(0, { range: [-0.5, 0.5] }),
       zoom: core.types.number(1, { range: [0.5, 4] }),
       lift: core.types.number(0, { range: [-0.5, 0.5] }),
+      reach: core.types.number(0, { range: [0, 1] }),
     });
     camera.onValuesChange((v) => onEdit?.(v));
     live = {

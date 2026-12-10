@@ -21,6 +21,11 @@ import Hero2D from "./Hero2D";
    Staging: only one thing moves for attention at a time. The eyebrow, chip
    and Latest ship card fade in place after the name has landed.
 
+   Composition: the bill (role, number, name) is set over the portrait, and
+   the portrait stands on the bottom edge of the screen, its suit running
+   off it. Nothing is set over the suit, which has lettering of its own.
+   The portrait's size is --fig (app/globals.css), shared by both paths.
+
    Hero budget (§8): one button (Resume, in the nav) and three links (S78,
    the menu, Latest ship). The "Show helmet" toggle is a control. */
 
@@ -103,16 +108,21 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
         </h1>
         <div className="hero__head-anchor" id="head-anchor" aria-hidden="true" />
         <Hero2D />
-        <div className="hero__meta">
-          <p className="eyebrow" data-hero-quiet>
-            SRE &amp; AI Engineer · on track since 2021
-          </p>
-          <p className="hero__number" data-hero-quiet>
-            <span className="sr-only">Driver number </span>78
-          </p>
-          <p className="chip" data-hero-quiet>
-            <span className="chip__dot" aria-hidden="true" />
-            Open to SRE &amp; AI roles
+        <div className="hero__bill">
+          <div className="hero__meta">
+            <p className="eyebrow" data-hero-quiet>
+              SRE &amp; AI Engineer · on track since 2021
+            </p>
+            <p className="hero__number" data-hero-quiet>
+              <span className="sr-only">Driver number </span>78
+            </p>
+            <p className="chip" data-hero-quiet>
+              <span className="chip__dot" aria-hidden="true" />
+              Open to SRE &amp; AI roles
+            </p>
+          </div>
+          <p className="lockup" aria-hidden="true">
+            SRINIVASAN
           </p>
         </div>
         <button
@@ -129,25 +139,20 @@ export default function Hero({ ship }: { ship: LatestShip | null }) {
               helmet, so the first press hides it. */}
           {helmet ? "Hide helmet" : "Show helmet"}
         </button>
-        <div className="hero__foot">
-          <p className="lockup" aria-hidden="true">
-            SRINIVASAN
-          </p>
-          {ship ? (
-            <Link href={`/projects/${ship.slug}/`} className="ship" data-hero-quiet>
-              <TrackGlyph className="ship__glyph" round={0} />
-              <span className="eyebrow ship__eyebrow">Latest ship</span>
-              <span className="ship__name">
-                {ship.title}
-                <span className="ship__date">
-                  {" · "}
-                  <span className="sr-only">{ship.kind === "release" ? "released " : "updated "}</span>
-                  <time dateTime={ship.date}>{ship.dateLabel}</time>
-                </span>
+        {ship ? (
+          <Link href={`/projects/${ship.slug}/`} className="ship" data-hero-quiet>
+            <TrackGlyph className="ship__glyph" round={0} />
+            <span className="eyebrow ship__eyebrow">Latest ship</span>
+            <span className="ship__name">
+              {ship.title}
+              <span className="ship__date">
+                {" · "}
+                <span className="sr-only">{ship.kind === "release" ? "released " : "updated "}</span>
+                <time dateTime={ship.date}>{ship.dateLabel}</time>
               </span>
-            </Link>
-          ) : null}
-        </div>
+            </span>
+          </Link>
+        ) : null}
       </div>
     </section>
   );

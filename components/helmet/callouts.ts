@@ -13,7 +13,7 @@ const SIDES: Record<Side, { at: [number, number, number]; faces: number; top: bo
   left: { at: [-0.36, 0.79, -0.06], faces: Math.PI / 2, top: true },
   right: { at: [0.36, 0.79, -0.06], faces: -Math.PI / 2, top: true },
   front: { at: [0, 0.13, 0.46], faces: 0, top: false },
-  rear: { at: [0, 0.2, -0.47], faces: Math.PI, top: false },
+  rear: { at: [0, 0.36, -0.52], faces: Math.PI, top: false },
 };
 export const SIDE_NAMES: Record<Side, string> = { left: "Left side", right: "Right side", front: "Front", rear: "Rear" };
 const ON = 0.55;
@@ -44,6 +44,7 @@ export class Callouts {
   constructor(
     private plate: HTMLElement,
     info: HelmetInfo,
+    opens: boolean,
   ) {
     this.layer.setAttribute("aria-hidden", "true");
     this.svg.setAttribute("class", "h3d__wires");
@@ -52,7 +53,7 @@ export class Callouts {
       if (!text) return;
       const label = el(`h3d__call h3d__call--${SIDES[side].top ? "top" : "bottom"}`);
       label.dataset.side = side;
-      const b = document.createElement("b");
+      const b = document.createElement(side === "front" || (side === "rear" && opens) ? "b" : "i");
       b.textContent = key;
       label.append(b, text ? ` ${text}` : "");
       const line = document.createElementNS(SVG, "line");
@@ -68,7 +69,8 @@ export class Callouts {
     add("left", "Stack", info.stack.slice(0, 5).join(", "));
     add("right", "Status", info.status.join(", "));
     add("front", info.title, info.teaser);
-    add("rear", "Open project", "\u2192");
+    if (opens) add("rear", "Open project", "\u2192");
+    else add("rear", "Also", info.stack.slice(5, 9).join(", "));
     this.layer.append(this.hint);
     plate.append(this.layer);
   }

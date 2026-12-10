@@ -44,7 +44,7 @@
   --fs-4xl: clamp(2rem, 1.72rem + 1.14vw, 2.75rem); /* 32 → 44: section heads */
   --fs-title: clamp(2.25rem, 1.85rem + 2.1vw, 4rem); /* 38 at 390, 60 at 1440, 64 cap: page titles */
   --fs-statement: clamp(2rem, 1.45rem + 2.3vw, 3.75rem); /* 32 at 390, 56 at 1440 */
-  --fs-figure: clamp(2.25rem, 2rem + 2vw, 4rem); /* 40 at 390, 61 at 1440: HUD figures */
+  --fs-figure: clamp(2.25rem, 1.85rem + 2.9vw, 4.5rem); /* 41 at 390, 71 at 1440: HUD figures */
   --fs-display: clamp(3rem, 1.55rem + 7.6vw, 8.25rem); /* the hero name only: 54 at 390, 132 at 1440 */
   /* The hero name beside the Latest ship card (≥ 1024 px): the display size,
      or smaller if needed to fit the space left of the card's 20rem column. */
@@ -203,7 +203,7 @@ a {
   text-underline-offset: 0.25em;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color var(--d-press) ease;
+  transition: text-decoration-color var(--d-press) var(--ease-out);
 }
 /* Links answer by their underline alone: it comes up to full strength. */
 @media (hover: hover) and (pointer: fine) {
@@ -376,8 +376,8 @@ html.scroll-locked {
   touch-action: manipulation;
   transition:
     scale var(--d-ui) var(--ease-out),
-    background-color var(--d-press) ease,
-    border-color var(--d-press) ease;
+    background-color var(--d-press) var(--ease-out),
+    border-color var(--d-press) var(--ease-out);
 }
 /* Press and release: in fast (150 ms), out a touch slower (200 ms) on the
    brand curve's long tail, so the release settles like a spring without
@@ -458,7 +458,7 @@ html.scroll-locked {
   cursor: pointer;
   transition:
     scale var(--d-ui) var(--ease-out),
-    background-color var(--d-press) ease;
+    background-color var(--d-press) var(--ease-out);
 }
 
 /* ---------------------------------------------------------------
@@ -696,40 +696,57 @@ html.js.is-loading .loader {
   /* One screen: the look-up plays in place and the head's travel into
      section 2 starts as soon as the page scrolls. No held stretch. */
   height: 100svh;
+  /* The portrait. --fig is how tall its frame (1,000 px, lib/hero/
+     headFrames.ts) stands on screen; hair to chin is 0.615 of that, so at
+     75svh the head is 46% of the screen. --fig-foot hangs the frame off
+     the bottom edge: the cut falls between the suit's two rows of
+     lettering, below the shoulders. Phones: what the bill above leaves. */
+  --fig: min(75svh, 96vw);
+  --fig-foot: calc(var(--fig) * -0.07);
+}
+@media (max-width: 767px) {
+  .hero {
+    --fig: min(66svh, calc((100svh - 21rem) / 0.855));
+  }
 }
 .hero__sticky {
   position: sticky;
   top: 0;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  gap: var(--s-4);
   min-height: 100svh;
   padding: calc(var(--nav-h) + var(--s-6)) var(--gutter) max(var(--s-8), env(safe-area-inset-bottom));
   overflow: hidden;
+  container-type: inline-size;
 }
-/* The head reads at about 60% of the viewport height: the box is near full
-   height (hair to chin is 0.615 of the frame) and the chest runs behind the
-   name, type over the portrait. 50rem wide caps the box at 1,000 px tall,
-   the frames' own height (public/img/head, 741 × 1000), so it never
-   upscales on a 1x screen. */
 .hero__head-anchor {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: min(50rem, 70vw, 78svh);
+  bottom: var(--fig-foot);
+  height: var(--fig);
   aspect-ratio: 4 / 5;
-  translate: -50% -50%;
+  translate: -50% 0;
   z-index: var(--z-content);
   pointer-events: none; /* a layout box for the WebGL head; touches reach the 2D hero */
 }
-.hero__meta {
+/* The bill: role, number and name over the portrait, on its centre line. */
+.hero__bill {
   pointer-events: none;
   position: relative;
   z-index: calc(var(--z-content) + 1);
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  text-align: center;
+}
+.hero__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
-  align-self: start;
+  justify-content: center;
+  gap: var(--s-2) var(--s-3);
   font-size: var(--fs-sm);
 }
 .hero__number {
@@ -773,13 +790,6 @@ html.js.is-loading .loader {
   border-radius: var(--r-pill);
   background: var(--red);
 }
-.hero__foot {
-  position: relative;
-  z-index: calc(var(--z-content) + 1);
-  display: grid;
-  gap: var(--s-6);
-  align-items: end;
-}
 .lockup {
   font-family: var(--font-display);
   font-weight: 900;
@@ -791,6 +801,8 @@ html.js.is-loading .loader {
   padding-bottom: 0.06em; /* descenders and the mask never clip */
 }
 .ship {
+  position: relative;
+  z-index: calc(var(--z-content) + 1);
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--s-1) var(--s-3);
@@ -825,28 +837,22 @@ html.js.is-loading .loader {
 .ship__date {
   white-space: nowrap; /* "7 Dec 2026" never breaks */
 }
-/* Name and card side by side only where both fit: the card takes a fixed
-   column and the name is sized to the rest (SRINIVASAN sets at ~5.4em). */
-@media (min-width: 1024px) {
-  .hero__foot {
-    container-type: inline-size;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-  }
-  .hero__foot .lockup {
-    font-size: var(--fs-lockup-fit);
+/* Never taller than the air over the portrait leaves room for. */
+.hero .lockup {
+  font-size: min(var(--fs-display), 17svh);
+}
+@media (min-width: 1600px) {
+  .hero .lockup {
+    font-size: var(--fs-lockup-tall);
   }
 }
-/* 1600 px and up: no dead band on the right. The name drops the display
-   cap and runs to the card's column (held under a quarter of the height so
-   it never climbs into the head), and the head grows with the viewport and
-   stands right of centre, over the name's right half. */
-@media (min-width: 1600px) {
-  .hero__head-anchor {
-    left: 57%;
-    width: min(50rem, 40vw, 78svh);
-  }
-  .hero__foot .lockup {
-    font-size: var(--fs-lockup-tall);
+/* Landscape screens wide enough: the card stands in the bottom corner, in
+   the room right of the sleeve (0.475 of the frame from the centre line). */
+@media (min-width: 1200px) and (min-aspect-ratio: 7/5) {
+  .hero .ship {
+    grid-row: 3;
+    place-self: end;
+    width: min(20rem, calc(50cqi - var(--fig) * 0.475 - var(--s-6)));
   }
 }
 
@@ -854,16 +860,20 @@ html.js.is-loading .loader {
 .hero2d {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   touch-action: pan-y;
   -webkit-touch-callout: none;
   user-select: none;
 }
+/* The same box as the 3D path's anchor: the phone frames (720 × 900) are
+   the desktop frame at 0.9, so one height fits both. */
 .hero2d__frame {
-  position: relative;
-  width: min(24rem, 78vw, 62svh);
+  position: absolute;
+  inset-inline: -100vw;
+  bottom: var(--fig-foot);
+  height: var(--fig);
   aspect-ratio: 4 / 5;
+  margin-inline: auto;
 }
 .hero2d__frame > * {
   position: absolute;
@@ -871,9 +881,17 @@ html.js.is-loading .loader {
   width: 100%;
   height: 100%;
 }
-.hero2d__still img {
+.hero2d__still img,
+.hero2d__sleeves img {
   width: 100%;
   height: 100%;
+}
+/* The rest of the shoulders (scripts/head-sleeves.ts), in the phone
+   frame's own proportions: SLEEVES in lib/hero/helmetFit.ts. */
+.hero2d__frame > .hero2d__sleeves {
+  inset: 71.49% auto auto -9.32%;
+  width: 118.63%;
+  height: 28.4%;
 }
 .hero2d__frame.is-live .hero2d__still {
   visibility: hidden;
@@ -881,21 +899,13 @@ html.js.is-loading .loader {
 .hero2d svg {
   overflow: visible;
 }
-/* The helmet's ghost (the 3D path draws the same in its shader): faint,
-   and only once the head is on the hold frame the helmet is fitted to. */
-.hero2d__ghost {
-  opacity: 0;
-  transition: opacity var(--d-ui-open) var(--ease-out);
-}
-.hero2d__frame.is-held .hero2d__ghost {
-  opacity: 0.08;
-}
 /* Shown only with JavaScript (the hold needs it) and until the first hold
    (useHoldReveal sets data-seen). It sits on the chest, under the face. */
 .hero2d__hint {
   position: absolute;
-  top: calc(50% + min(12rem, 39vw, 31svh) * 0.78);
-  translate: 0 -50%;
+  left: 50%;
+  bottom: max(var(--s-4), env(safe-area-inset-bottom));
+  translate: -50% 0;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);

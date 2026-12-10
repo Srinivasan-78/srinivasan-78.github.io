@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import { type HeadFrames, loadHeadFrames } from "@/lib/hero/frames";
 import { HEAD_FRAMES } from "@/lib/hero/headFrames";
-
-const HELMET_2D_FILE = "/img/helmets/s78-front.svg";
-const HELMET_2D_GHOST = "/img/helmets/s78-ghost.svg";
+import { SLEEVES } from "@/lib/hero/helmetFit";
 import { assets } from "@/lib/shell/assets";
 import { prefersReducedMotion } from "@/lib/shell/gsap";
 import { headPose, onHeadPose } from "@/lib/shell/head";
 import { getShell, useShell } from "@/lib/shell/store";
 import { useHoldReveal } from "@/lib/shell/useHoldReveal";
+
+const HELMET_2D_FILE = "/img/helmets/s78-front.svg";
 
 /* The hero head on the 2D path (PROMPT.md §12): phones, lite mode, no WebGL,
    and visitors without JavaScript. No WebGL context is created here.
@@ -58,11 +58,7 @@ export default function Hero2D() {
       ctx.drawImage(bmp, 0, 0, c.width, c.height);
       shown = bmp;
       frame.current?.classList.add("is-live");
-      if (bmp === frames.hold) {
-        /* On the hold frame the helmet fits the head: the ghost fades in. */
-        frame.current?.classList.add("is-held");
-        frames.release();
-      }
+      if (bmp === frames.hold) frames.release();
     };
     const holdOnly = window.location.pathname !== "/" || getShell().loader === "done" || prefersReducedMotion();
     const load = (onProgress?: (f: number) => void) =>
@@ -88,6 +84,10 @@ export default function Hero2D() {
           <img src={`${HOLD}.webp`} width={VIEW.w} height={VIEW.h} alt="" decoding="async" />
         </picture>
         <canvas ref={canvas} className="hero2d__canvas" width={VIEW.w} height={VIEW.h} />
+        <picture className="hero2d__sleeves">
+          <source type="image/avif" srcSet={`${SLEEVES.src}.avif`} />
+          <img src={`${SLEEVES.src}.webp`} width={SLEEVES.w} height={SLEEVES.h} alt="" decoding="async" />
+        </picture>
         <svg ref={svg} viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true">
           <defs>
             <radialGradient id="hero2d-soft">
@@ -101,8 +101,6 @@ export default function Hero2D() {
           {/* The cel #78 helmet traced from the hold frame (scripts/helmet-svg.ts). */}
           {/* An <image>, not inline markup: the traced SVG is 15 KB of path data
               the home script budget does not need to carry. */}
-          {/* The ghost: the shell's outline, faint, outside the reveal. */}
-          <image className="hero2d__ghost" href={HELMET_2D_GHOST} width={VIEW.w} height={VIEW.h} />
           <image className="hero2d__helmet" href={HELMET_2D_FILE} width={VIEW.w} height={VIEW.h} mask="url(#hero2d-mask)" />
         </svg>
       </div>

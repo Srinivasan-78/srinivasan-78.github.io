@@ -1,5 +1,5 @@
-import { CanvasTexture, SRGBColorSpace } from "three";
-import { liveryPaint, liverySides } from "@/lib/hero/liveryProjects";
+import { HOME_LIVERY } from "./liveryHome";
+import { paintLivery } from "./liveryPaint";
 
 /* RUNTIME API: paint the 3D helmet in a project's livery.
 
@@ -32,39 +32,20 @@ import { liveryPaint, liverySides } from "@/lib/hero/liveryProjects";
    (public/img/helmets/render/<slug>), so start the turn there and the
    still and the live helmet line up. */
 
-const svgImage = async (svg: string) => {
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await img.decode();
-  return img;
-};
-
-function texture(img: HTMLImageElement) {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 870;
-  /* CPU-backed, as in helmetModel.ts: three uploads it with texImage2D. */
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new Error("project livery: no 2D context");
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
+/** Pixels per degree on a project's charts: 2048 px round the helmet. */
+const DETAIL = 2048 / 360;
 
 /** Everything needed to paint the 3D helmet for one project (see the top of
     this file). Takes the slug. */
-export async function projectLivery(slug: string) {
-  const project = { slug, livery: { seed: slug, palette: 0 } };
-  const sides = liverySides(project);
-  const [left, right] = await Promise.all([svgImage(sides.left), svgImage(sides.right)]);
-  const livery = { left: texture(left), right: texture(right) };
+export async function projectLivery(slug: string, detail = DETAIL) {
+  void slug;
+  const livery = await paintLivery(HOME_LIVERY, detail);
   return {
     livery,
-    paint: liveryPaint(project),
+    paint: livery.paint,
     dispose() {
-      livery.left.dispose();
-      livery.right.dispose();
+      livery.wall.dispose();
+      livery.cap.dispose();
     },
   };
 }

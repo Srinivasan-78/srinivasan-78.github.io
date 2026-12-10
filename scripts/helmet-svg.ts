@@ -600,7 +600,7 @@ async function render34(): Promise<Buffer> {
   const server = createServer((req, res) => {
     let path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
-    for (const dir of [cache, pub]) {
+    for (const dir of [cache, pub, resolve("app")]) {
       const file = normalize(join(dir, path));
       if (file.startsWith(dir) && existsSync(file) && statSync(file).isFile()) {
         res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });

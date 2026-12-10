@@ -42,7 +42,7 @@ async function paintFor(slug: string) {
   };
 }
 
-const KEEP = 3; /* liveries kept painted */
+const KEEP = 2; /* liveries kept painted */
 
 export type Engine = {
   prepare: (slug: string) => Promise<void>;

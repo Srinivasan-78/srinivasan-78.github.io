@@ -61,6 +61,9 @@ function wake(): Promise<Engine> {
   return engine;
 }
 
+function rest() {
+  if (!slots.size) sleep();
+}
 function sleep() {
   live?.dispose();
   live = null;
@@ -144,6 +147,7 @@ class Slot {
 
   private yaw: number = POSE.yaw;
   private pitch = 0;
+  private lag = 0;
   private vy = 0;
   private vp = 0;
   private base: number = POSE.yaw; /* where the helmet rests while in use */
@@ -165,7 +169,7 @@ class Slot {
     const on = (t: string, f: (e: never) => void, o: AddEventListenerOptions = {}, target: EventTarget = host) =>
       target.addEventListener(t, f as EventListener, { signal: this.off.signal, ...o });
     this.rect = img.getBoundingClientRect();
-    if (kind !== "head") this.calls = new Callouts(host.querySelector<HTMLElement>("[data-h3d-plate]") ?? (host.matches("[data-h3d-plate]") ? host : art), info);
+    if (kind !== "head") this.calls = new Callouts(host.querySelector<HTMLElement>("[data-h3d-plate]") ?? (host.matches("[data-h3d-plate]") ? host : art), info, kind === "wall");
     this.size.observe(img);
     on("pointerenter", this.enter);
     on("pointermove", this.move);
@@ -382,8 +386,9 @@ class Slot {
     this.measure();
     this.state = "live";
     /* Whatever turned while it loaded is caught up with from the still's
-       own pose, unless a finger is holding it. */
+       own pose, quickly if a finger is holding it. */
     if (!this.turning) this.yaw = POSE.yaw;
+    this.lag = POSE.yaw - this.yaw;
     this.vy = this.vp = this.pitch = 0;
     run();
   }
@@ -468,9 +473,15 @@ class Slot {
       this.end();
       return false;
     }
-    live.draw(this.info.slug, this.yaw, this.pitch, this.out);
+    if (this.lag) {
+      this.lag *= Math.exp(-11 * dt);
+      if (Math.abs(this.lag) < 0.003) this.lag = 0;
+      else moving = true;
+    }
+    const yaw = this.yaw + this.lag;
+    live.draw(this.info.slug, yaw, this.pitch, this.out);
     this.art.dataset.h3dLive = "";
-    this.calls?.place(this.yaw, this.pitch, active);
+    this.calls?.place(yaw, this.pitch, active);
     this.calls?.say(active && !dragged ? (this.hovered ? "Drag to turn" : this.focused ? "Arrow keys turn it" : null) : null);
     if (this.host.getAttribute("role") === "slider") {
       const side = SIDE_NAMES[facing(this.yaw)];
@@ -500,7 +511,7 @@ class Slot {
     this.calls?.remove();
     if (!slots.size) {
       window.clearTimeout(idle);
-      idle = window.setTimeout(sleep, IDLE);
+      idle = window.setTimeout(rest, IDLE);
     }
   }
 }

@@ -51,7 +51,7 @@ const PAGES: Record<Href, { note: string; art: ReactNode }> = {
   },
   "/season/": {
     note: "The career as a race calendar, one line per round.",
-    art: <TrackGlyph round={0} />,
+    art: <TrackGlyph round={8} />,
   },
   "/crew/": {
     note: "The people, and the code I have sent to other people’s projects.",

@@ -1476,7 +1476,8 @@ html:not(.path-3d) .dive__helmet {
   position: relative;
   display: block;
   container-type: inline-size;
-  padding: var(--s-4);
+  /* Deeper below: the callouts' strip (components/helmet). */
+  padding: var(--s-6) var(--s-4) var(--s-12);
   border-radius: var(--r-card);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--line);
@@ -1675,7 +1676,7 @@ html:not(.path-3d) .dive__helmet {
   justify-items: start;
 }
 .drawer__thumb {
-  width: min(18rem, 70%);
+  width: min(16rem, 70%);
   height: auto;
   aspect-ratio: 400 / 340;
 }

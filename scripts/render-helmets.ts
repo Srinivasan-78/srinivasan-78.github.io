@@ -93,14 +93,15 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".glb": "model/gltf-binary",
+  ".woff2": "font/woff2",
 };
 
-/* .cache/render first, then public/ (the model). */
+/* .cache/render first, then public/ (the model) and app/ (the fonts). */
 async function serve() {
   const server = createServer((req, res) => {
     let path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
-    for (const dir of [CACHE, PUBLIC]) {
+    for (const dir of [CACHE, PUBLIC, join(ROOT, "app")]) {
       const file = normalize(join(dir, path));
       if (file.startsWith(dir) && existsSync(file) && statSync(file).isFile()) {
         const body = readFileSync(file);
@@ -217,7 +218,7 @@ async function fitTitle(page: Page) {
 /** The card's helmet, 540×540, in the brand livery or a project's. */
 async function cardHelmet(render: Page, project?: Project) {
   const shot: Shot = { width: 540, height: 540, pixelRatio: 2, mode: "helmet", yaw: project ? LIVERY.yaw : 1.2 };
-  if (project) shot.project = { slug: project.slug, title: project.title, livery: project.livery };
+  if (project) shot.project = { slug: project.slug };
   return sharp(await shoot(render, shot)).resize(540, 540, { kernel: "lanczos3" }).png().toBuffer();
 }
 
@@ -258,7 +259,7 @@ async function liveries(browser: import("@playwright/test").Browser, render: Pag
   const { card, close } = await cardMaker(browser);
   let mask = false;
   for (const p of projectList()) {
-    const project = { slug: p.slug, title: p.title, livery: p.livery };
+    const project = { slug: p.slug };
     /* Drawn at 2× and reduced, for a clean ink edge. */
     const png = await sharp(
       await shoot(render, { width: LIVERY.width, height: LIVERY.height, pixelRatio: 2, mode: "helmet", yaw: LIVERY.yaw, project }),

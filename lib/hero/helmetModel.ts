@@ -1,9 +1,10 @@
 "use client";
 
-import { BufferAttribute, BufferGeometry, CanvasTexture, Group, Mesh, type Object3D, SRGBColorSpace } from "three";
-import { helmetSvg } from "@/lib/livery";
-import type { Project } from "@/lib/projects";
+import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D } from "three";
 import { fetchWithProgress } from "@/lib/shell/assets";
+import { HELMET_PAINT, type HelmetLivery } from "./celMaterial";
+import { HOME_LIVERY } from "./liveryHome";
+import { paintLivery } from "./liveryPaint";
 
 /* The #78 helmet model (PROMPT.md §13): "Hight detail racing helm" by
    radityoarifn, CC BY 4.0, prepared by scripts/prep-helmet.ts. Meshes
@@ -22,12 +23,11 @@ export const HELMET_URL = "/models/helmet.glb";
 /** Measured by scripts/prep-helmet.ts, in helmet units. */
 export const HELMET_BOUNDS = { x: [-0.446, 0.439], y: [0, 1], z: [-0.581, 0.515] } as const;
 
-const BRAND: LiveryProject = { slug: "s78", title: "The #78 helmet", livery: { seed: "s78-brand", palette: 0 } };
+export type HelmetAsset = { model: Object3D; livery: HelmetLivery };
 
-/** What a livery is drawn from: any project, or the brand helmet. */
-export type LiveryProject = Pick<Project, "slug" | "title" | "livery">;
-
-export type HelmetAsset = { model: Object3D; livery: { right: CanvasTexture; left: CanvasTexture } };
+/** Pixels per degree: the home helmet fills the hero, so it is painted
+    finer than a card's. */
+const HOME_DETAIL = 8;
 
 let asset: Promise<HelmetAsset> | null = null;
 
@@ -121,71 +121,120 @@ function readGlb(buffer: ArrayBuffer, MeshoptDecoder: Awaited<ReturnType<typeof 
   return group;
 }
 
-/* The brand livery as a side view (lib/livery.ts, facing right), without
-   its clip and its drawn visor: the shader draws the visor.
-   - left: the livery as drawn. Seen from the helmet's left (−X) the front
-     is on the viewer's right, as in the SVG.
-   - right: seen from +X the front is on the viewer's left, so the livery is
-     mirrored, and the "78" is then drawn again the right way round at the
-     mirrored spot, so it reads correctly from both sides. */
-const GLYPH = /<g fill="none" stroke="[^"]*" stroke-width="12"[^>]*>.*?<\/g>/;
-const GLYPH_X = [84, 194] as const; // the "78" in the 400-wide side view
+/* The model is a scan of a real helmet: its surface carries the scan's
+   grain, the ghost of that helmet's lettering, and stepped vents that broke
+   the paint's edges and the gloss into flecks. So the shell is eased onto
+   its own smooth form: how far the surface sits from the middle, in every
+   direction, averaged over a few degrees. The same field gives both meshes
+   their positions and normals, so they stay one skin. The bottom edge is
+   left as it was, and the fit over the head does not change. */
+const FIELD = { cell: 2, t: 180, f: 90, blur: 4 } as const;
+const RAD = Math.PI / 180;
 
-const svgImage = async (svg: string) => {
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await img.decode();
-  return img;
-};
-
-async function liveryTextures(project: LiveryProject = BRAND, nudge = 0) {
-  const full = helmetSvg(project, `${project.slug}-3d`, true)
-    .replace(/ clip-path="url\([^)]*\)"/, "")
-    .replace(/<path d="[^"]*" fill="#080808"\/>/, "");
-  const glyph = full.match(GLYPH)?.[0] ?? "";
-  const open = full.slice(0, full.indexOf(">") + 1);
-  const shift = 400 - GLYPH_X[1] - GLYPH_X[0];
-  const bare = full.replace(GLYPH, "");
-  const [plain, blank, mark] = await Promise.all([
-    svgImage(nudge ? bare.replace("</svg>", `<g transform="translate(${nudge} 0)">${glyph}</g></svg>`) : full),
-    svgImage(bare),
-    svgImage(`${open}<g transform="translate(${shift - nudge} 0)">${glyph}</g></svg>`),
-  ]);
-  const canvas = () => {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 870;
-    /* CPU-backed: three uploads it with texImage2D, with no GPU-canvas blit
-       (Chromium logged a blit feedback-loop error on the GPU path). */
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    if (!ctx) throw new Error("helmet livery: no 2D context");
-    return { c, ctx };
+function ease(group: Group) {
+  const { cell, t: T, f: F, blur } = FIELD;
+  const [cx, cy, cz] = HELMET_PAINT.middle;
+  let sum = new Float32Array(T * F);
+  let count = new Float32Array(T * F);
+  const meshes = group.children as Mesh<BufferGeometry>[];
+  for (const { geometry } of meshes) {
+    const p = geometry.getAttribute("position").array;
+    for (let i = 0; i < p.length; i += 3) {
+      const [x, y, z] = [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz];
+      const r = Math.hypot(x, y, z);
+      const a = Math.min(T - 1, Math.floor((Math.atan2(x, z) / RAD + 180) / cell));
+      const b = Math.min(F - 1, Math.floor((Math.asin(y / r) / RAD + 90) / cell));
+      sum[b * T + a] += r;
+      count[b * T + a] += 1;
+    }
+  }
+  /* A box blur, three times over (nearly a Gaussian), as wide in degrees
+     of arc at the crown as at the middle. Both the radii and their counts
+     are blurred, so an empty cell takes its neighbours' mean. */
+  const pass = (src: Float32Array) => {
+    const mid = new Float32Array(T * F);
+    const out = new Float32Array(T * F);
+    for (let b = 0; b < F; b++) {
+      const w = Math.min(T / 2 - 1, Math.round(blur / cell / Math.max(0.03, Math.cos((b * cell + cell / 2 - 90) * RAD))));
+      let s = 0;
+      for (let k = -w; k <= w; k++) s += src[b * T + ((k + T) % T)];
+      for (let a = 0; a < T; a++) {
+        mid[b * T + a] = s / (2 * w + 1);
+        s += src[b * T + ((a + w + 1) % T)] - src[b * T + ((a - w + T) % T)];
+      }
+    }
+    const h = Math.round(blur / cell);
+    for (let b = 0; b < F; b++)
+      for (let a = 0; a < T; a++) {
+        let s = 0;
+        for (let k = -h; k <= h; k++) s += mid[Math.max(0, Math.min(F - 1, b + k)) * T + a];
+        out[b * T + a] = s / (2 * h + 1);
+      }
+    return out;
   };
-  const texture = (c: HTMLCanvasElement) => {
-    const t = new CanvasTexture(c);
-    t.colorSpace = SRGBColorSpace;
-    return t;
+  for (let n = 0; n < 3; n++) [sum, count] = [pass(sum), pass(count)];
+  const field = sum.map((v, i) => v / (count[i] || 1));
+  /* The field in the direction (x, y, z), between cells. */
+  const reach = (x: number, y: number, z: number) => {
+    const l = Math.hypot(x, y, z);
+    const a = (Math.atan2(x, z) / RAD + 180) / cell - 0.5;
+    const b = Math.max(0, Math.min(F - 1.001, (Math.asin(y / l) / RAD + 90) / cell - 0.5));
+    const a0 = Math.floor(a);
+    const b0 = Math.floor(b);
+    const at = (q: number, w: number) => field[w * T + ((q + T) % T)];
+    const [u, v] = [a - a0, b - b0];
+    return (at(a0, b0) * (1 - u) + at(a0 + 1, b0) * u) * (1 - v) + (at(a0, b0 + 1) * (1 - u) + at(a0 + 1, b0 + 1) * u) * v;
   };
-  const left = canvas();
-  left.ctx.drawImage(plain, 0, 0, left.c.width, left.c.height);
-  const right = canvas();
-  right.ctx.save();
-  right.ctx.translate(right.c.width, 0);
-  right.ctx.scale(-1, 1);
-  right.ctx.drawImage(blank, 0, 0, right.c.width, right.c.height);
-  right.ctx.restore();
-  right.ctx.drawImage(mark, 0, 0, right.c.width, right.c.height);
-  return { right: texture(right.c), left: texture(left.c) };
+  const E = 0.06;
+  for (const { geometry } of meshes) {
+    const p = geometry.getAttribute("position").array as Float32Array;
+    const n = geometry.getAttribute("normal").array as Float32Array;
+    for (let i = 0; i < p.length; i += 3) {
+      let [x, y, z] = [p[i] - cx, p[i + 1] - cy, p[i + 2] - cz];
+      const l = Math.hypot(x, y, z);
+      /* 0 at the rubber round the bottom edge, 1 above it. */
+      const hem = (p[i + 1] - 0.21 * (0.45 - p[i + 2]) - 0.02) / 0.1;
+      const w = Math.max(0, Math.min(1, hem));
+      if (!w) continue;
+      x /= l;
+      y /= l;
+      z /= l;
+      /* Two directions across the surface, and the field a step along each. */
+      const q = Math.hypot(x, z) || 1;
+      const [ax, az] = [z / q, -x / q];
+      const [bx, by, bz] = [y * az, z * ax - x * az, -y * ax];
+      const spot = (s: number, t: number) => {
+        const d = [x + ax * s + bx * t, y + by * t, z + az * s + bz * t];
+        const r = reach(d[0], d[1], d[2]) / Math.hypot(d[0], d[1], d[2]);
+        return [d[0] * r, d[1] * r, d[2] * r];
+      };
+      const [e, g, c, d] = [spot(E, 0), spot(-E, 0), spot(0, E), spot(0, -E)];
+      const s = [e[0] - g[0], e[1] - g[1], e[2] - g[2]];
+      const t = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+      const m = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
+      const k = (Math.sign(m[0] * x + m[1] * y + m[2] * z) * w) / Math.hypot(m[0], m[1], m[2]);
+      for (let o = 0; o < 3; o++) n[i + o] = n[i + o] * (1 - w) + m[o] * k;
+      const r = l + (reach(x, y, z) - l) * w;
+      p[i] = cx + x * r;
+      p[i + 1] = cy + y * r;
+      p[i + 2] = cz + z * r;
+    }
+    geometry.computeBoundingSphere();
+  }
 }
 
 export function loadHelmet(onProgress?: (f: number) => void): Promise<HelmetAsset> {
   asset ??= (async () => {
     const [buffer, livery, decoder] = await Promise.all([
       fetchWithProgress(HELMET_URL, (f) => onProgress?.(f)),
-      liveryTextures(),
+      paintLivery(HOME_LIVERY, HOME_DETAIL),
       meshopt(),
     ]);
-    return { model: readGlb(buffer, decoder), livery };
+    const model = readGlb(buffer, decoder);
+    const t0 = performance.now();
+    ease(model);
+    console.error("ease ms", performance.now() - t0);
+    return { model, livery };
   })();
   asset.catch(() => {
     asset = null;
